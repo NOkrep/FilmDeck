@@ -1,0 +1,1844 @@
+/**
+ * injected.css - FilmDeck by NOk v0.8.7
+ * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
+ * Geliştirici: NOkrep
+ */
+
+/* Reference palette: opaque petrol surfaces; brighter text accent for small labels. */
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast, #pvc-pip-activation-container) {
+  --pvc-bg: #0a1418;
+  --pvc-surface: #142127;
+  --pvc-elevated: #1b2a33;
+  --pvc-border: #3d5661;
+  --pvc-text: #edf2f3;
+  --pvc-muted: #a2b6c0;
+  --pvc-accent: #6099b9;
+  --pvc-accent-ink: #92bfd5;
+  --pvc-scheme: dark;
+  --pvc-accent-on: #0a1418;
+  --pvc-success: #34d399;
+  --pvc-warning: #f59e0b;
+  --pvc-danger: #f43f5e;
+  color-scheme: var(--pvc-scheme, dark) !important;
+}
+
+#pvc-pip-activation-container {
+  position: fixed !important; top: 12px !important; right: 12px !important;
+  z-index: 2147483647 !important; display: flex !important; flex-wrap: wrap !important;
+  align-items: center !important; gap: 8px !important; max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important; padding: 12px !important; border-radius: 10px !important;
+  background: var(--pvc-bg) !important; color: var(--pvc-text) !important;
+  border: 1px solid var(--pvc-border) !important; font: 14px/1.4 system-ui !important;
+}
+#pvc-pip-activation-container span { flex: 1 1 100% !important; }
+#pvc-pip-activation-container button {
+  appearance: none !important; min-height: 36px !important; padding: 6px 12px !important;
+  border: 1px solid var(--pvc-border) !important; border-radius: 6px !important;
+  background: var(--pvc-surface) !important; color: var(--pvc-text) !important;
+  font: inherit !important; cursor: pointer !important;
+}
+#pvc-pip-activation-container #pvc-pip-activation { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+#pvc-pip-activation-container button:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
+#pvc-pip-activation-container.pvc-a11y-large-text { font-size: 16px !important; }
+#pvc-pip-activation-container.pvc-a11y-contrast { border-width: 2px !important; }
+
+/* 1. Gezdirilebilir & Yüzen Ana Kontrol HUD Paneli */
+#pvc-controller-popup {
+  position: fixed !important;
+  top: 16px !important;
+  right: 16px !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 388px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  max-height: calc(100vh - 24px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: var(--pvc-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-accent) 35%, transparent) !important;
+  border-radius: 14px !important;
+  padding: 12px !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+  z-index: 2147483647 !important;
+  user-select: none !important;
+  box-sizing: border-box !important;
+  opacity: 1 !important;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease, box-shadow 0.25s ease !important;
+}
+
+/* Sürükleme sırasında geçişleri kapat ve tutma imlecini göster */
+#pvc-controller-popup.pvc-dragging {
+  cursor: grabbing !important;
+  transition: none !important;
+}
+
+/* Mıknatıslı Kenar Hizalama (Magnetic Snap) Görsel Geri Bildirimi */
+#pvc-controller-popup.pvc-snapped-edge {
+  border-color: color-mix(in srgb, var(--pvc-accent) 75%, transparent) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 2-Kademeli Akıllı Transparanlık */
+#pvc-controller-popup.pvc-idle-semi {
+  opacity: 0.12 !important;
+  border-color: color-mix(in srgb, var(--pvc-accent) 15%, transparent) !important;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4) !important;
+}
+
+#pvc-controller-popup.pvc-idle-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#pvc-controller-popup:hover,
+#pvc-controller-popup.pvc-idle-semi:hover {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  border-color: color-mix(in srgb, var(--pvc-accent) 50%, transparent) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Küçültülmüş (Mini Pill + Detaylı Bilgi Barı) Modu */
+#pvc-controller-popup.pvc-collapsed {
+  width: 310px !important;
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+}
+
+#pvc-controller-popup.pvc-collapsed .pvc-menu-section,
+#pvc-controller-popup.pvc-collapsed .pvc-menu-footer,
+#pvc-controller-popup.pvc-collapsed .pvc-hide-on-collapse,
+#pvc-controller-popup.pvc-collapsed #pvc-adapter-bar,
+#pvc-controller-popup.pvc-collapsed #pvc-realtime-res-container {
+  display: none !important;
+}
+
+#pvc-collapsed-summary-bar {
+  display: none !important;
+}
+
+#pvc-controller-popup.pvc-collapsed #pvc-collapsed-summary-bar {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  margin-top: 2px !important;
+}
+
+.pvc-mini-metrics-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  background: var(--pvc-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important;
+  border-radius: 8px !important;
+  padding: 5px 8px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+}
+
+.pvc-mini-quick-controls {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 4px !important;
+}
+
+#pvc-controller-popup * {
+  box-sizing: border-box !important;
+}
+
+/* 2. Sürüklenebilir Başlık Çubuğu (Drag Handle) */
+.pvc-menu-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
+  cursor: grab !important;
+}
+
+#pvc-controller-popup.pvc-collapsed .pvc-menu-header {
+  margin-bottom: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.pvc-menu-header:active {
+  cursor: grabbing !important;
+}
+
+.pvc-menu-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  pointer-events: none !important;
+}
+
+.pvc-brand-logo {
+  height: 24px !important;
+  width: auto !important;
+  display: inline-block !important;
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+  user-select: none !important;
+}
+
+#pvc-controller-popup .pvc-product-logo {
+  display: block !important;
+  width: 118px !important;
+  height: 32px !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  filter: var(--pvc-logo-filter, brightness(0) invert(1)) !important;
+}
+
+.pvc-brand-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  margin-top: 6px !important;
+  padding-top: 4px !important;
+  color: var(--pvc-muted) !important;
+  font: 11px/1.4 system-ui !important;
+}
+
+#pvc-about .pvc-brand-footer { justify-content: flex-start !important; margin: 12px 0 !important; padding: 0 !important; }
+#pvc-about .pvc-brand-logo { height: 24px !important; }
+.pvc-brand-footer .pvc-menu-title { font-size: 11px !important; font-weight: 400 !important; color: var(--pvc-muted) !important; }
+#pvc-controller-popup .pvc-ui-icon { display: inline-block !important; width: 18px !important; height: 18px !important; flex: 0 0 18px !important; vertical-align: middle !important; color: currentColor !important; pointer-events: none !important; }
+#pvc-controller-popup [data-pvc-ui-label] { vertical-align: middle !important; }
+#pvc-controller-popup button:has(.pvc-ui-icon), #pvc-controller-popup .pvc-label { gap: 5px !important; }
+#pvc-controller-popup .pvc-label { display: inline-flex !important; align-items: center !important; }
+#pvc-controller-popup .pvc-icon-btn { min-width: 30px !important; min-height: 30px !important; justify-content: center !important; }
+#pvc-controller-popup .pvc-icon-btn { transition: color 150ms ease-out, background-color 150ms ease-out !important; }
+#pvc-controller-popup .pvc-about { margin-top: 10px !important; padding-top: 8px !important; border-top: 1px solid var(--pvc-border) !important; color: var(--pvc-muted) !important; font: 12px/1.6 system-ui !important; }
+#pvc-controller-popup .pvc-about summary { cursor: pointer !important; color: var(--pvc-text) !important; }
+#pvc-controller-popup .pvc-about p { margin: 6px 0 !important; }
+#pvc-controller-popup .pvc-about a { color: var(--pvc-accent-ink) !important; }
+
+.pvc-menu-badge {
+  background: var(--pvc-elevated, #1b2a33) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  letter-spacing: 0.3px !important;
+}
+
+.pvc-menu-title {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--pvc-text, #edf2f3) !important;
+}
+
+.pvc-header-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  gap: 3px !important;
+}
+
+.pvc-icon-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  font-size: 13px !important;
+  cursor: pointer !important;
+  padding: 3px 6px !important;
+  border-radius: 5px !important;
+  transition: all 0.15s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.pvc-icon-btn:hover {
+  background: color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+}
+
+.pvc-icon-btn.pvc-btn-active {
+  background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important;
+  border-color: color-mix(in srgb, var(--pvc-accent) 45%, transparent) !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+}
+
+.pvc-icon-btn.pvc-close:hover {
+  background: color-mix(in srgb, var(--pvc-danger) 25%, transparent) !important;
+  color: #f87171 !important;
+}
+
+/* 3. Bölüm ve Slider Stilleri */
+.pvc-menu-section {
+  margin-bottom: 8px !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 8px !important;
+  padding: 6px 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.pvc-section-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  cursor: pointer !important;
+  user-select: none !important;
+}
+
+.pvc-section-title-wrap {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.pvc-section-arrow {
+  font-size: 9px !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  transition: transform 0.2s ease !important;
+  display: inline-block !important;
+}
+
+#pvc-controller-popup .pvc-section-arrow .pvc-ui-icon,
+#pvc-controller-popup #pvc-change-adapter-btn .pvc-ui-icon {
+  width: 12px !important;
+  height: 12px !important;
+  flex-basis: 12px !important;
+}
+
+#pvc-controller-popup #pvc-mini-drm-icon .pvc-ui-icon {
+  width: 11px !important;
+  height: 11px !important;
+  flex-basis: 11px !important;
+}
+
+.pvc-section-collapsed .pvc-section-arrow {
+  transform: rotate(-90deg) !important;
+}
+
+.pvc-section-content {
+  margin-top: 8px !important;
+  transition: max-height 0.25s ease, opacity 0.2s ease !important;
+}
+
+.pvc-section-collapsed .pvc-section-content {
+  display: none !important;
+}
+
+.pvc-label {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+}
+
+.pvc-subtext {
+  font-size: 10px !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+}
+
+.pvc-val-badge {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+  background: color-mix(in srgb, var(--pvc-accent) 12%, transparent) !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-accent) 25%, transparent) !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+  overflow: hidden !important;
+  max-width: 140px !important;
+  display: inline-block !important;
+}
+
+.pvc-audio-mode-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  background: color-mix(in srgb, var(--pvc-text) 6%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent) !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  padding: 3px 8px !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+}
+
+.pvc-audio-mode-btn.pvc-audio-active {
+  background: color-mix(in srgb, var(--pvc-accent) 20%, transparent) !important;
+  border-color: var(--pvc-accent-ink, #92bfd5) !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+}
+
+.pvc-slider-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+.pvc-slider-bound {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  min-width: 28px !important;
+}
+
+.pvc-range-slider {
+  flex: 1 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  height: 6px !important;
+  border-radius: 3px !important;
+  background: var(--pvc-elevated, #1b2a33) !important;
+  outline: none !important;
+  cursor: pointer !important;
+  transition: background 0.2s ease !important;
+}
+
+.pvc-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: var(--pvc-thumb-color, var(--pvc-accent-ink, #92bfd5)) !important;
+  border: 2px solid var(--pvc-text, #edf2f3) !important;
+  box-shadow: 0 0 8px var(--pvc-thumb-glow, color-mix(in srgb, var(--pvc-accent) 80%, transparent)) !important;
+  cursor: pointer !important;
+  transition: background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.pvc-range-slider::-moz-range-thumb {
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50% !important;
+  background: var(--pvc-thumb-color, var(--pvc-accent-ink, #92bfd5)) !important;
+  border: 2px solid var(--pvc-text, #edf2f3) !important;
+  box-shadow: 0 0 8px var(--pvc-thumb-glow, color-mix(in srgb, var(--pvc-accent) 80%, transparent)) !important;
+  cursor: pointer !important;
+  transition: background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+/* Firefox: yerel iz (track) görünümü slider'ın kendi arka planını (kazanç dolgusu) örtmesin */
+.pvc-range-slider::-moz-range-track {
+  background: transparent !important;
+  border: none !important;
+  height: 6px !important;
+}
+
+/* Ses Kazanç (Gain) Renk Geçiş Sınıfları (%0-100 Cyan, %101-200 Amber, %201-300 Rose) */
+.pvc-range-slider.pvc-gain-normal {
+  --pvc-thumb-color: var(--pvc-accent-ink, #92bfd5);
+  --pvc-thumb-glow: color-mix(in srgb, var(--pvc-accent) 85%, transparent);
+}
+
+.pvc-range-slider.pvc-gain-warm {
+  --pvc-thumb-color: var(--pvc-warning);
+  --pvc-thumb-glow: color-mix(in srgb, var(--pvc-warning) 90%, transparent);
+}
+
+.pvc-range-slider.pvc-gain-hot {
+  --pvc-thumb-color: var(--pvc-danger);
+  --pvc-thumb-glow: color-mix(in srgb, var(--pvc-danger) 95%, transparent);
+}
+
+/* 4. Buton Grupları ve Gridler */
+.pvc-quick-speed-buttons {
+  display: flex !important;
+  gap: 4px !important;
+}
+
+.pvc-chip-btn {
+  flex: 1 !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 5px 3px !important;
+  min-height: 26px !important;
+  box-sizing: border-box !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  text-align: center !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.pvc-chip-btn:hover {
+  background: color-mix(in srgb, var(--pvc-accent) 30%, transparent) !important;
+  border-color: var(--pvc-accent-ink, #92bfd5) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+}
+
+.pvc-chip-btn.pvc-chip-active {
+  background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important;
+  border-color: var(--pvc-accent-ink, #92bfd5) !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+}
+
+.pvc-btn-grid-2 {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+  margin-top: 4px !important;
+}
+
+.pvc-btn-grid-3 {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 5px !important;
+  margin-top: 4px !important;
+}
+
+.pvc-action-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  padding: 6px 2px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.pvc-action-btn:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+}
+
+#pvc-controller-popup #pvc-puhu-retry-source-btn { margin-top: 6px !important; width: 100% !important; }
+#pvc-controller-popup #pvc-puhu-retry-source-btn[hidden] { display: none !important; }
+#pvc-controller-popup #pvc-puhu-retry-source-btn:disabled { opacity: .55 !important; cursor: wait !important; }
+
+.pvc-action-btn.pvc-active {
+  background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important;
+  border-color: var(--pvc-accent-ink, #92bfd5) !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+}
+
+.pvc-btn-grid-4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 5px !important;
+  margin-top: 4px !important;
+}
+
+.pvc-quality-chip-btn {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent) !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  padding: 3px 7px !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  text-align: center !important;
+  transition: all 0.15s ease !important;
+  white-space: nowrap !important;
+  display: inline-block !important;
+  box-sizing: border-box !important;
+}
+
+.pvc-quality-chip-btn:hover {
+  background: color-mix(in srgb, var(--pvc-accent) 25%, transparent) !important;
+  border-color: var(--pvc-accent-ink, #92bfd5) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+}
+
+.pvc-quality-chip-btn.pvc-active {
+  background: var(--pvc-elevated, #1b2a33) !important;
+  border-color: #60a5fa !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pvc-accent) 50%, transparent) !important;
+}
+
+/* 5. Harici Altyazı Overlay Katmanı */
+#pvc-subtitle-overlay {
+  position: fixed !important;
+  bottom: 9% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  max-width: 82vw !important;
+  background: rgba(9, 13, 22, 0.82) !important;
+  color: #ffffff !important;
+  padding: 6px 16px !important;
+  border-radius: 8px !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95) !important;
+  z-index: 2147483646 !important;
+  pointer-events: none !important;
+  display: none !important;
+  white-space: pre-line !important;
+}
+
+.pvc-quality-inventory-note {
+  display: block !important;
+  flex-basis: 100% !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  margin-bottom: 4px !important;
+}
+
+#pvc-controller-popup .pvc-sub-appearance { margin-top: 12px !important; }
+#pvc-controller-popup .pvc-sub-appearance summary { cursor: pointer !important; font-size: 12px !important; color: var(--pvc-text) !important; }
+#pvc-controller-popup .pvc-sub-appearance label { display: block !important; margin: 10px 0 !important; color: var(--pvc-muted) !important; font-size: 12px !important; }
+#pvc-controller-popup .pvc-sub-appearance output { float: right !important; color: var(--pvc-text) !important; }
+#pvc-controller-popup .pvc-sub-appearance input { display: block !important; margin-top: 6px !important; }
+#pvc-controller-popup .pvc-sub-appearance select { background: var(--pvc-surface) !important; color: var(--pvc-text) !important; border: 1px solid var(--pvc-border) !important; border-radius: 6px !important; min-height: 30px !important; }
+
+#pvc-controller-popup .pvc-quality-chip-btn.pvc-requested { border-style: dashed !important; border-color: var(--pvc-warning) !important; }
+#pvc-controller-popup .pvc-video-target-row { display: grid !important; gap: 4px !important; margin-bottom: 8px !important; color: var(--pvc-muted) !important; font: 11px/1.5 system-ui !important; }
+/* The track rows are hidden while the video offers no tracks; the row's own display rule must not undo that. */
+#pvc-controller-popup .pvc-video-target-row[hidden] { display: none !important; }
+#pvc-controller-popup :is(#pvc-video-target, #pvc-audio-tracks-select, #pvc-sub-tracks-select) { min-width: 0 !important; width: 100% !important; min-height: 30px !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; border: 1px solid var(--pvc-border) !important; border-radius: 6px !important; }
+
+/* 6. Footer & Ping / İzinler / Hata Butonları */
+.pvc-menu-footer {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1.1fr !important;
+  gap: 4px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
+}
+
+.pvc-footer-btn {
+  padding: 6px 4px !important;
+  border-radius: 6px !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.pvc-btn-emerald {
+  background: color-mix(in srgb, var(--pvc-success) 15%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-success) 30%, transparent) !important;
+  color: #34d399 !important;
+}
+
+.pvc-btn-emerald:hover {
+  background: color-mix(in srgb, var(--pvc-success) 30%, transparent) !important;
+  color: #ffffff !important;
+}
+
+.pvc-btn-sky {
+  background: color-mix(in srgb, var(--pvc-accent) 15%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-accent) 30%, transparent) !important;
+  color: #38bdf8 !important;
+}
+
+.pvc-btn-sky:hover {
+  background: color-mix(in srgb, var(--pvc-accent) 30%, transparent) !important;
+  color: #ffffff !important;
+}
+
+.pvc-btn-amber {
+  background: color-mix(in srgb, var(--pvc-warning) 15%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-warning) 30%, transparent) !important;
+  color: #fbbf24 !important;
+}
+
+.pvc-btn-amber:hover {
+  background: color-mix(in srgb, var(--pvc-warning) 30%, transparent) !important;
+  color: #ffffff !important;
+}
+
+/* 7. Toast Bildirimi (Evrensel & Tam Ekran Uyumlu) */
+#pvc-quick-toast,
+#pvc-toast-notice,
+.pvc-toast {
+  position: fixed !important;
+  top: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  background: var(--pvc-surface) !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-accent) 45%, transparent) !important;
+  padding: 8px 20px !important;
+  border-radius: 24px !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+  display: block !important;
+  opacity: 1 !important;
+  letter-spacing: 0.3px !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+
+/* 8. Hata, İzinler, Adaptör ve Kısayol Modalları */
+#pvc-error-modal,
+#pvc-permissions-modal,
+#pvc-adapter-modal,
+#pvc-drm-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+/* The report stays readable with its dim backdrop; do not re-filter every playing frame. */
+#pvc-error-modal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.pvc-perm-card {
+  background: color-mix(in srgb, var(--pvc-text) 4%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--pvc-accent) 20%, transparent) !important;
+  border-radius: 8px !important;
+  padding: 10px 12px !important;
+  margin-bottom: 8px !important;
+}
+
+.pvc-perm-title {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+  margin-bottom: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.pvc-perm-step {
+  font-size: 11px !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  line-height: 1.5 !important;
+  margin: 3px 0 !important;
+}
+
+.pvc-modal-card {
+  background: var(--pvc-surface, #142127) !important;
+  border: 1px solid var(--pvc-border, #3d5661) !important;
+  border-radius: 12px !important;
+  width: 90% !important;
+  max-width: 520px !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  overflow: hidden !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7) !important;
+}
+
+.pvc-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 12px 16px !important;
+  border-bottom: 1px solid var(--pvc-elevated, #1b2a33) !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+}
+
+.pvc-modal-header button {
+  background: transparent !important;
+  border: none !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  font-size: 16px !important;
+  cursor: pointer !important;
+}
+
+/* These dialogs live outside the HUD; their title icons keep the same compact alignment. */
+#pvc-permissions-modal .pvc-modal-header > span,
+#pvc-adapter-modal .pvc-modal-header > span,
+#pvc-error-modal .pvc-modal-header > span,
+#pvc-drm-modal .pvc-modal-header > span,
+#pvc-permissions-modal .pvc-perm-title,
+#pvc-error-modal .pvc-modal-footer button,
+#pvc-error-modal .pvc-modal-footer a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+#pvc-permissions-modal .pvc-modal-header .pvc-ui-icon,
+#pvc-adapter-modal .pvc-modal-header .pvc-ui-icon,
+#pvc-error-modal .pvc-ui-icon,
+#pvc-drm-modal .pvc-ui-icon,
+#pvc-permissions-modal .pvc-perm-title .pvc-ui-icon {
+  flex-shrink: 0 !important;
+}
+
+.pvc-modal-body {
+  padding: 14px 16px !important;
+}
+
+.pvc-modal-desc {
+  font-size: 12px !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  margin: 0 0 10px 0 !important;
+  line-height: 1.5 !important;
+}
+
+/* Rapor paneli küçük ekranlarda da kaydırılabilir; önizleme seçilip kopyalanabilir. */
+#pvc-error-modal .pvc-modal-card {
+  max-height: calc(100vh - 24px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#pvc-error-modal .pvc-modal-body {
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
+#pvc-error-modal .pvc-modal-header,
+#pvc-error-modal .pvc-modal-footer {
+  flex-shrink: 0 !important;
+  flex-wrap: wrap !important;
+}
+
+#pvc-error-modal .pvc-modal-code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  user-select: text !important;
+}
+
+#pvc-error-modal .pvc-report-field {
+  position: relative !important; /* The invisible native checkbox must scroll with its row. */
+  display: block !important;
+  margin: 8px 0 !important;
+  font-size: 12px !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+}
+
+#pvc-error-modal select {
+  margin-left: 8px !important;
+  background: var(--pvc-surface, #142127) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  border: 1px solid var(--pvc-border, #3d5661) !important;
+  border-radius: 6px !important;
+  padding: 4px !important;
+}
+
+#pvc-error-modal textarea {
+  box-sizing: border-box !important;
+  user-select: text !important;
+}
+
+.pvc-modal-code {
+  background: var(--pvc-bg) !important;
+  border: 1px solid var(--pvc-elevated, #1b2a33) !important;
+  border-radius: 8px !important;
+  padding: 10px !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11px !important;
+  color: var(--pvc-accent-ink, #92bfd5) !important;
+  max-height: 200px !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+}
+
+.pvc-modal-footer {
+  padding: 10px 16px !important;
+  background: var(--pvc-elevated) !important;
+  border-top: 1px solid var(--pvc-elevated, #1b2a33) !important;
+  display: flex !important;
+  gap: 8px !important;
+  justify-content: flex-end !important;
+}
+
+.pvc-modal-btn-secondary {
+  background: var(--pvc-elevated) !important;
+  color: var(--pvc-text) !important;
+  border: none !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+.pvc-modal-btn-primary {
+  color: var(--pvc-text) !important;
+  text-decoration: none !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+#pvc-controller-popup :focus-visible,
+#pvc-error-modal :focus-visible,
+#pvc-permissions-modal :focus-visible,
+#pvc-adapter-modal :focus-visible,
+#pvc-drm-modal :focus-visible {
+  outline: 2px solid var(--pvc-accent-ink, #92bfd5) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pvc-accent) 35%, transparent) !important;
+}
+
+.pvc-language-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 0 8px !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+  font-size: 12px !important;
+}
+#pvc-language-select {
+  min-height: 28px !important;
+  max-width: 150px !important;
+  padding: 3px 8px !important;
+  border: 1px solid var(--pvc-muted, #a2b6c0) !important;
+  border-radius: 6px !important;
+  background: var(--pvc-surface, #142127) !important;
+  color: var(--pvc-text, #edf2f3) !important;
+  font: inherit !important;
+  cursor: pointer !important;
+  color-scheme: var(--pvc-scheme, dark) !important;
+}
+
+.pvc-adapter-option:hover {
+  background: color-mix(in srgb, var(--pvc-accent) 10%, transparent) !important;
+  border-color: color-mix(in srgb, var(--pvc-accent) 40%, transparent) !important;
+}
+
+.pvc-adapter-selected {
+  background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important;
+  border-color: var(--pvc-accent-ink, #92bfd5) !important;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pvc-accent) 25%, transparent) !important;
+}
+
+/* Task navigation: hidden panels must not be restored by host-page display rules. */
+#pvc-controller-popup .pvc-hud-panel[hidden] { display: none !important; }
+#pvc-controller-popup .pvc-hud-body {
+  display: grid !important;
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  gap: 0 !important;
+  align-items: start !important;
+}
+#pvc-controller-popup .pvc-hud-content,
+#pvc-controller-popup .pvc-hud-panel { min-width: 0 !important; }
+#pvc-controller-popup .pvc-hud-content {
+  background: var(--pvc-surface) !important; border-radius: 10px !important; padding: 10px !important;
+}
+#pvc-controller-popup .pvc-hud-tabs {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  align-self: stretch !important;
+  padding: 12px 0 !important;
+  border-right: none !important;
+}
+#pvc-controller-popup .pvc-hud-tab {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 8px 2px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px 0 0 10px !important;
+  background: transparent !important;
+  color: var(--pvc-muted) !important;
+  font: 600 10px/1.3 system-ui, sans-serif !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  cursor: pointer !important;
+}
+#pvc-controller-popup .pvc-hud-tab:hover { background: var(--pvc-surface) !important; }
+#pvc-controller-popup .pvc-tab-icon { display: flex !important; }
+#pvc-controller-popup .pvc-tab-icon svg { width: 20px !important; height: 20px !important; }
+#pvc-controller-popup .pvc-hud-tab[aria-selected="true"] {
+  background: var(--pvc-surface) !important;
+  color: var(--pvc-accent-ink) !important;
+  border-color: transparent !important;
+  box-shadow: inset 3px 0 0 var(--pvc-accent-ink) !important;
+  z-index: 1 !important;
+}
+/* german_7619 / Spacious74: selected label joins the content surface vertically. */
+#pvc-controller-popup .pvc-hud-tab[aria-selected="true"]::before,
+#pvc-controller-popup .pvc-hud-tab[aria-selected="true"]::after {
+  content: "" !important; position: absolute !important; right: -1px !important;
+  width: 10px !important; height: 10px !important; pointer-events: none !important; background: transparent !important;
+}
+#pvc-controller-popup .pvc-hud-tab[aria-selected="true"]::before {
+  top: -11px !important; border-radius: 0 0 10px 0 !important; box-shadow: 0 5px 0 0 var(--pvc-surface) !important;
+}
+#pvc-controller-popup .pvc-hud-tab[aria-selected="true"]::after {
+  bottom: -11px !important; border-radius: 0 10px 0 0 !important; box-shadow: 0 -5px 0 0 var(--pvc-surface) !important;
+}
+#pvc-controller-popup #pvc-menu-footer { flex-wrap: wrap !important; }
+#pvc-controller-popup #pvc-ping-btn { white-space: normal !important; overflow-wrap: anywhere !important; min-width: 0 !important; }
+#pvc-controller-popup .pvc-section-header { flex-wrap: wrap !important; gap: 4px !important; }
+#pvc-controller-popup .pvc-section-title-wrap { min-width: 0 !important; }
+#pvc-controller-popup .pvc-label { font-size: 12px !important; }
+#pvc-controller-popup .pvc-menu-section { background: var(--pvc-surface) !important; border-color: var(--pvc-border) !important; }
+#pvc-controller-popup #pvc-realtime-res-container,
+#pvc-controller-popup #pvc-adapter-bar { background: var(--pvc-elevated) !important; border-color: var(--pvc-border) !important; }
+#pvc-controller-popup.pvc-collapsed .pvc-hud-body,
+#pvc-controller-popup.pvc-collapsed .pvc-hud-tabs,
+#pvc-controller-popup.pvc-collapsed .pvc-hud-panel { display: none !important; }
+@media (max-width: 380px) {
+  #pvc-controller-popup .pvc-hud-body { grid-template-columns: 56px minmax(0, 1fr) !important; gap: 0 !important; }
+  #pvc-controller-popup .pvc-btn-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #pvc-controller-popup .pvc-quick-speed-buttons { flex-wrap: wrap !important; }
+  #pvc-controller-popup .pvc-chip-btn { flex-basis: 40% !important; }
+}
+#pvc-controller-popup .pvc-accessibility {
+  margin: 0 0 10px !important;
+  padding: 8px !important;
+  border: 1px solid var(--pvc-muted, #a2b6c0) !important;
+  border-radius: 8px !important;
+  color: var(--pvc-text, #edf2f3) !important;
+}
+#pvc-controller-popup .pvc-accessibility summary {
+  min-height: 28px !important;
+  font: 600 13px/1.5 system-ui, sans-serif !important;
+  cursor: pointer !important;
+}
+#pvc-controller-popup .pvc-setting-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  min-height: 32px !important;
+  margin: 5px 0 !important;
+  font: 400 13px/1.5 system-ui, sans-serif !important;
+}
+#pvc-controller-popup .pvc-setting-row input[type="checkbox"] {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  accent-color: var(--pvc-accent-ink, #92bfd5) !important;
+}
+#pvc-controller-popup .pvc-settings-note {
+  font: 400 12px/1.5 system-ui, sans-serif !important;
+  color: var(--pvc-muted, #a2b6c0) !important;
+}
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-large-text :is(span, button, select, input, p, label, summary, textarea, pre) {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-large-text :is(button, select) { min-height: 32px !important; }
+#pvc-controller-popup.pvc-a11y-large-text .pvc-section-header {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-contrast { background: #080c14 !important; border-color: var(--pvc-muted, #a2b6c0) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-contrast :is(span, p, label, summary, button, select, input, textarea, pre, a) { color: var(--pvc-text, #edf2f3) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-contrast :is(button, select, textarea) { background: #182235 !important; border-color: var(--pvc-muted, #a2b6c0) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-contrast :focus-visible { outline-color: #fde047 !important; }
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-reduce-motion, :is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-reduce-motion * {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+:is(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal, #pvc-quick-toast).pvc-a11y-contrast {
+  --pvc-bg: #080c14 !important;
+  --pvc-accent-on: #080c14 !important;
+  --pvc-scheme: dark !important;
+  --pvc-success: #6ee7b7 !important;
+  --pvc-warning: #fbbf24 !important;
+  --pvc-danger: #fda4af !important;
+  --pvc-surface: #111d26 !important;
+  --pvc-elevated: #182b37 !important;
+  --pvc-border: #b9ced8 !important;
+  --pvc-text: #ffffff !important;
+  --pvc-muted: #e2edf2 !important;
+  --pvc-accent: #92bfd5 !important;
+  --pvc-accent-ink: #bfe8ff !important;
+}
+#pvc-controller-popup.pvc-a11y-contrast .pvc-hud-tab[aria-selected="true"],
+#pvc-controller-popup.pvc-a11y-contrast .pvc-hud-tab[aria-selected="true"] span { color: var(--pvc-accent-on, #0a1418) !important; background: var(--pvc-accent) !important; }
+
+/* Uiverse adaptations: original authors and MIT notices in THIRD_PARTY_NOTICES.md. */
+#pvc-controller-popup .pvc-themes { margin-bottom: 10px !important; padding: 8px !important; border: 1px solid var(--pvc-border) !important; border-radius: 8px !important; }
+#pvc-controller-popup .pvc-themes summary { cursor: pointer !important; min-height: 28px !important; font: 600 13px/1.5 system-ui !important; color: var(--pvc-text) !important; }
+#pvc-controller-popup #pvc-theme-name { float: right !important; color: var(--pvc-accent-ink) !important; }
+#pvc-controller-popup .pvc-theme-field { display: grid !important; gap: 6px !important; margin: 8px 0 !important; color: var(--pvc-muted) !important; font: 12px/1.5 system-ui !important; }
+#pvc-controller-popup #pvc-theme-select { min-width: 0 !important; width: 100% !important; min-height: 34px !important; padding: 5px !important; border: 1px solid var(--pvc-border) !important; border-radius: 6px !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; font: inherit !important; color-scheme: var(--pvc-scheme) !important; }
+#pvc-controller-popup .pvc-theme-controls { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; }
+#pvc-controller-popup #pvc-theme-position { color: var(--pvc-muted) !important; font: 11px/1.5 system-ui !important; }
+#pvc-controller-popup .pvc-theme-swatches { display: flex !important; gap: 4px !important; margin-top: 10px !important; }
+#pvc-controller-popup .pvc-theme-swatches span { width: 22px !important; height: 14px !important; border: 1px solid var(--pvc-border) !important; border-radius: 4px !important; }
+#pvc-controller-popup #pvc-theme-contrast-note[hidden] { display: none !important; }
+
+/* Voxybuns/lucky-fireant-71: raised outline and pressed travel, without replacing button text nodes. */
+:is(#pvc-controller-popup, #pvc-error-modal) .pvc-raised-button {
+  border: 1px solid var(--pvc-border) !important; border-radius: 8px !important;
+  color: var(--pvc-text) !important; background: var(--pvc-elevated) !important;
+  box-shadow: 0 3px 0 var(--pvc-border) !important; transform: translateY(-2px) !important;
+  transition: transform 0.1s ease, box-shadow 0.1s ease !important;
+}
+:is(#pvc-controller-popup, #pvc-error-modal) .pvc-raised-button:hover { transform: translateY(-3px) !important; border-color: var(--pvc-accent-ink) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal) .pvc-raised-button:active { transform: translateY(1px) !important; box-shadow: 0 0 0 var(--pvc-border) !important; }
+#pvc-controller-popup .pvc-raised-button:is(.pvc-active, .pvc-chip-active) { border-color: var(--pvc-accent-ink) !important; color: var(--pvc-accent-ink) !important; }
+
+/* gharsh11032000/brave-pug-20: outlined pill switch. Native input remains focusable and clickable. */
+#pvc-controller-popup .pvc-switch { position: relative !important; flex: 0 0 44px !important; width: 44px !important; height: 26px !important; }
+#pvc-controller-popup .pvc-switch input[type="checkbox"] { position: absolute !important; inset: 0 !important; margin: 0 !important; width: 44px !important; height: 26px !important; opacity: 0 !important; z-index: 1 !important; cursor: pointer !important; }
+#pvc-controller-popup .pvc-switch-track { position: absolute !important; inset: 0 !important; border: 2px solid var(--pvc-border) !important; border-radius: 50px !important; background: var(--pvc-surface) !important; transition: border-color 0.2s ease !important; }
+#pvc-controller-popup .pvc-switch-track::before { content: "" !important; position: absolute !important; width: 16px !important; height: 16px !important; left: 3px !important; top: 3px !important; border-radius: 50% !important; background: var(--pvc-text) !important; transition: transform 0.2s ease !important; }
+#pvc-controller-popup .pvc-switch input:checked + .pvc-switch-track { border-color: var(--pvc-accent-ink) !important; }
+#pvc-controller-popup .pvc-switch input:checked + .pvc-switch-track::before { transform: translateX(18px) !important; background: var(--pvc-accent-ink) !important; }
+#pvc-controller-popup .pvc-switch input:focus-visible + .pvc-switch-track { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 3px !important; }
+
+/* WhiteNervosa/green-donkey-82, variation of mrhyddenn: circular stroke/check animation. */
+#pvc-error-modal .pvc-check-input { position: absolute !important; width: 20px !important; height: 20px !important; opacity: 0 !important; cursor: pointer !important; }
+#pvc-error-modal .pvc-check-visual { position: relative !important; display: inline-block !important; width: 20px !important; height: 20px !important; vertical-align: middle !important; margin-right: 6px !important; pointer-events: none !important; }
+#pvc-error-modal .pvc-check-visual::before { content: "" !important; position: absolute !important; top: -14px !important; left: -14px !important; width: 48px !important; height: 48px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-accent) 14%, transparent) !important; opacity: 0 !important; transition: opacity 0.2s ease !important; }
+#pvc-error-modal .pvc-check-visual svg { width: 20px !important; height: 20px !important; fill: none !important; stroke: var(--pvc-muted) !important; stroke-width: 1.5 !important; stroke-linecap: round !important; stroke-linejoin: round !important; transition: stroke 0.2s ease !important; }
+@media (hover: hover) {
+  #pvc-error-modal .pvc-report-field:hover .pvc-check-visual::before { opacity: 1 !important; }
+  #pvc-error-modal .pvc-report-field:hover .pvc-check-visual svg { stroke: var(--pvc-accent-ink) !important; }
+}
+#pvc-error-modal .pvc-check-visual path { stroke-dasharray: 60 !important; stroke-dashoffset: 0 !important; }
+#pvc-error-modal .pvc-check-visual polyline { stroke-dasharray: 22 !important; stroke-dashoffset: 66 !important; }
+#pvc-error-modal .pvc-check-input:checked + .pvc-check-visual svg { stroke: var(--pvc-accent-ink) !important; }
+#pvc-error-modal .pvc-check-input:checked + .pvc-check-visual path { stroke-dashoffset: 60 !important; transition: stroke-dashoffset 0.3s linear !important; }
+#pvc-error-modal .pvc-check-input:checked + .pvc-check-visual polyline { stroke-dashoffset: 42 !important; transition: stroke-dashoffset 0.2s linear 0.15s !important; }
+#pvc-error-modal .pvc-check-input:focus-visible + .pvc-check-visual { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 3px !important; }
+
+/* eslam-hany/strange-goose-48: offset outline and focus underline; visible labels retained. */
+#pvc-error-modal .pvc-feedback-frame { position: relative !important; display: block !important; margin-bottom: 4px !important; }
+#pvc-error-modal .pvc-feedback-frame::before,
+#pvc-error-modal .pvc-feedback-frame::after {
+  content: "" !important;
+  position: absolute !important;
+  right: 6px !important;
+  height: 2px !important;
+  background: var(--pvc-accent-ink) !important;
+  transform: scaleX(0) !important;
+  transform-origin: right center !important;
+  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1) !important;
+  pointer-events: none !important;
+}
+#pvc-error-modal .pvc-feedback-frame::before { top: 0 !important; width: 35% !important; }
+#pvc-error-modal .pvc-feedback-frame::after { bottom: 0 !important; left: 6px !important; }
+#pvc-error-modal .pvc-feedback-frame:focus-within::before,
+#pvc-error-modal .pvc-feedback-frame:focus-within::after { transform: scaleX(1) !important; }
+#pvc-error-modal .pvc-feedback-field { display: block !important; border: 2px solid var(--pvc-border) !important; border-radius: 7px !important; box-shadow: 3px 3px 0 var(--pvc-border) !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; transition: box-shadow 0.2s ease !important; }
+#pvc-error-modal .pvc-feedback-field:focus { box-shadow: none !important; }
+/* A full-strength ring would hide the focus lines; the lines carry the indicator, high contrast keeps its own ring. */
+#pvc-error-modal:not(.pvc-a11y-contrast) .pvc-feedback-field:focus-visible { outline: 1px solid color-mix(in srgb, var(--pvc-accent-ink) 45%, transparent) !important; }
+#pvc-error-modal .pvc-feedback-field:disabled { box-shadow: none !important; cursor: not-allowed !important; }
+/* From Uiverse.io by Nawsome - Tags: loader */
+.pvc-loading-grid {
+  --square: 4px;
+  --offset: 5px;
+  --duration: 2.4s;
+  --delay: 0.2s;
+  --timing-function: ease-in-out;
+  --in-duration: 0.4s;
+  --in-delay: 0.1s;
+  --in-timing-function: ease-out;
+  width: calc( 3 * var(--offset) + var(--square));
+  height: calc( 2 * var(--offset) + var(--square));
+  padding: 0px;
+  margin-left: 3px;
+  margin-right: 3px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  position: relative;
+}
+
+.pvc-loading-grid i {
+  display: inline-block;
+  background: var(--pvc-accent-ink);
+    /*background: var(--text-color);*/
+    /*box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);*/
+  border: none;
+  border-radius: 2px;
+  width: var(--square);
+  height: var(--square);
+  position: absolute;
+  padding: 0px;
+  margin: 0px;
+  font-size: 6pt;
+  color: var(--pvc-text);
+}
+
+.pvc-loading-grid i:nth-child(1) {
+  left: calc( 0 * var(--offset) );
+  top: calc( 0 * var(--offset) );
+  animation: pvc-square1 var(--duration) var(--delay) var(--timing-function) infinite,
+               pvc-squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.pvc-loading-grid i:nth-child(2) {
+  left: calc( 0 * var(--offset) );
+  top: calc( 1 * var(--offset) );
+  animation: pvc-square2 var(--duration) var(--delay) var(--timing-function) infinite,
+              pvc-squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.pvc-loading-grid i:nth-child(3) {
+  left: calc( 1 * var(--offset) );
+  top: calc( 1 * var(--offset) );
+  animation: pvc-square3 var(--duration) var(--delay) var(--timing-function) infinite,
+               pvc-squarefadein var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.pvc-loading-grid i:nth-child(4) {
+  left: calc( 2 * var(--offset) );
+  top: calc( 1 * var(--offset) );
+  animation: pvc-square4 var(--duration) var(--delay) var(--timing-function) infinite,
+               pvc-squarefadein var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.pvc-loading-grid i:nth-child(5) {
+  left: calc( 3 * var(--offset) );
+  top: calc( 1 * var(--offset) );
+  animation: pvc-square5 var(--duration) var(--delay) var(--timing-function) infinite,
+               pvc-squarefadein var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+@keyframes pvc-square1 {
+  0% {
+    left: calc( 0 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+
+  8.333% {
+    left: calc( 0 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  100% {
+    left: calc( 0 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+}
+
+@keyframes pvc-square2 {
+  0% {
+    left: calc( 0 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  8.333% {
+    left: calc( 0 * var(--offset) );
+    top: calc( 2 * var(--offset) );
+  }
+
+  16.67% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 2 * var(--offset) );
+  }
+
+  25.00% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  83.33% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  91.67% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+
+  100% {
+    left: calc( 0 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+}
+
+@keyframes pvc-square3 {
+  0%,100% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  16.67% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  25.00% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+
+  33.33% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+
+  41.67% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  66.67% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  75.00% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 2 * var(--offset) );
+  }
+
+  83.33% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 2 * var(--offset) );
+  }
+
+  91.67% {
+    left: calc( 1 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+}
+
+@keyframes pvc-square4 {
+  0% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  33.33% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  41.67% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 2 * var(--offset) );
+  }
+
+  50.00% {
+    left: calc( 3 * var(--offset) );
+    top: calc( 2 * var(--offset) );
+  }
+
+  58.33% {
+    left: calc( 3 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  100% {
+    left: calc( 3 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+}
+
+@keyframes pvc-square5 {
+  0% {
+    left: calc( 3 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  50.00% {
+    left: calc( 3 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  58.33% {
+    left: calc( 3 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+
+  66.67% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 0 * var(--offset) );
+  }
+
+  75.00% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+
+  100% {
+    left: calc( 2 * var(--offset) );
+    top: calc( 1 * var(--offset) );
+  }
+}
+
+@keyframes pvc-squarefadein {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.0;
+  }
+
+  100% {
+    transform: scale(1.0);
+    opacity: 1.0;
+  }
+}
+
+.pvc-loading-grid { display: inline-block; vertical-align: middle; }
+#pvc-controller-popup .pvc-btn-emerald { color: var(--pvc-success) !important; }
+#pvc-controller-popup .pvc-btn-sky { color: var(--pvc-accent-ink) !important; }
+#pvc-controller-popup .pvc-btn-amber { color: var(--pvc-warning) !important; }
+#pvc-controller-popup :is(.pvc-btn-emerald, .pvc-btn-sky, .pvc-btn-amber):hover { color: var(--pvc-text) !important; background: var(--pvc-elevated) !important; }
+#pvc-controller-popup .pvc-icon-btn.pvc-close:hover { color: var(--pvc-danger) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal).pvc-a11y-reduce-motion .pvc-raised-button { transform: none !important; transition: none !important; }
+#pvc-controller-popup.pvc-a11y-reduce-motion .pvc-switch-track::before,
+#pvc-controller-popup.pvc-a11y-reduce-motion .pvc-switch-track,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual path,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual polyline,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-input:checked + .pvc-check-visual path,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-input:checked + .pvc-check-visual polyline,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual::before,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-feedback-frame::before,
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-feedback-frame::after { transition: none !important; }
+#pvc-controller-popup #pvc-frame-loss-notice { padding: 8px 10px !important; margin-bottom: 8px !important; border: 1px solid color-mix(in srgb, var(--pvc-warning) 40%, transparent) !important; border-radius: 6px !important; background: color-mix(in srgb, var(--pvc-warning) 12%, transparent) !important; }
+#pvc-controller-popup #pvc-frame-loss-text { margin: 0 0 8px !important; color: var(--pvc-text) !important; font-size: 11px !important; line-height: 1.4 !important; }
+#pvc-controller-popup .pvc-frame-loss-actions { display: flex !important; gap: 6px !important; }
+/* Panel tooltip: fixed, so the panel's scrolling does not clip it; the panel's theme and settings still apply. */
+#pvc-controller-popup .pvc-tooltip {
+  position: fixed !important;
+  z-index: 1 !important;
+  box-sizing: border-box !important;
+  width: max-content !important;
+  max-width: min(260px, calc(100vw - 16px)) !important;
+  padding: 6px 8px !important;
+  border: 1px solid var(--pvc-border) !important;
+  border-radius: 6px !important;
+  background: var(--pvc-elevated) !important;
+  color: var(--pvc-text) !important;
+  font: 400 11.5px/1.4 system-ui, sans-serif !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+  opacity: 0 !important;
+  transform: scale(0.97) !important;
+  transition: opacity 0.125s cubic-bezier(0.23, 1, 0.32, 1), transform 0.125s cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+#pvc-controller-popup .pvc-tooltip[data-open] { opacity: 1 !important; transform: none !important; }
+/* Toolbar layout: a tooltip below the bar lies over the status strip, so it must not catch the click meant for
+   the strip's buttons (play/pause, shield, Yes/No). The hoverable tooltip stays in the classic (Easy-read) panel. */
+#pvc-controller-popup.pvc-layout-toolbar .pvc-tooltip { pointer-events: none !important; }
+#pvc-controller-popup .pvc-tooltip[data-instant] { transition-duration: 0s !important; }
+#pvc-controller-popup .pvc-tooltip[hidden] { display: none !important; }
+#pvc-controller-popup #pvc-sub-why { margin: 0 0 6px !important; }
+#pvc-controller-popup #pvc-sub-why[hidden] { display: none !important; }
+#pvc-controller-popup.pvc-a11y-reduce-motion .pvc-tooltip { transition: none !important; transform: none !important; }
+#pvc-controller-popup:is(.pvc-a11y-scale-125, .pvc-a11y-scale-150):not(.pvc-layout-toolbar) .pvc-tooltip { font-size: 14px !important; max-width: min(320px, calc(100vw - 16px)) !important; }
+#pvc-controller-popup.pvc-a11y-reduce-motion .pvc-loading-grid { display: none !important; }
+#pvc-controller-popup .pvc-val-badge { background: var(--pvc-surface) !important; }
+#pvc-controller-popup .pvc-audio-mode-btn.pvc-audio-active,
+#pvc-controller-popup .pvc-icon-btn.pvc-btn-active { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+
+/* Easy-read controls in the toolbar's B3 language at Easy-read size (design unification, 12 Dec 2026).
+   One look per kind; the older per-class rules above are overridden here.
+   Option and action buttons: flat pill, fixed 30px, regular weight. Selected: theme accent fill (as .pvc-tb-opt.pvc-tb-on). */
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn, .pvc-footer-btn) {
+  min-height: 30px !important; padding: 5px 9px !important; border: 0 !important; border-radius: 15px !important;
+  background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; color: var(--pvc-text) !important;
+  font-size: 12px !important; font-weight: 500 !important; line-height: 18px !important; box-shadow: none !important; transform: none !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;
+  transition: background-color 150ms ease-out, color 150ms ease-out !important;
+}
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn, .pvc-footer-btn):hover { background: color-mix(in srgb, var(--pvc-text) 13%, transparent) !important; color: var(--pvc-text) !important; }
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn):is(.pvc-chip-active, .pvc-active),
+#pvc-controller-popup :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn):is(.pvc-chip-active, .pvc-active):hover { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+/* Quality: a requested but not yet confirmed level gets the warning ring (as .pvc-tb-opt.pvc-tb-pending). */
+#pvc-controller-popup .pvc-quality-chip-btn { flex: 0 1 auto !important; }
+#pvc-controller-popup .pvc-quality-chip-btn.pvc-requested { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
+/* Footer: neutral like the other buttons; each keeps its colour only in the icon. */
+#pvc-controller-popup .pvc-btn-emerald .pvc-ui-icon { color: var(--pvc-success) !important; }
+#pvc-controller-popup .pvc-btn-sky .pvc-ui-icon { color: var(--pvc-accent-ink) !important; }
+#pvc-controller-popup .pvc-btn-amber .pvc-ui-icon { color: var(--pvc-warning) !important; }
+/* Stereo / Mono: two-choice segment (as .pvc-tb-segment). */
+#pvc-controller-popup .pvc-segment { display: inline-flex !important; gap: 2px !important; padding: 2px !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
+#pvc-controller-popup .pvc-segment .pvc-audio-mode-btn { min-height: 26px !important; gap: 5px !important; padding: 3px 10px !important; border: 0 !important; border-radius: 8px !important; background: transparent !important; color: var(--pvc-muted) !important; font-size: 12px !important; font-weight: 650 !important; }
+#pvc-controller-popup .pvc-segment .pvc-audio-mode-btn:hover { color: var(--pvc-text) !important; }
+#pvc-controller-popup .pvc-segment .pvc-audio-mode-btn.pvc-audio-active { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+/* Small action button beside a value or inside an alert (as .pvc-tb-mini / .pvc-tb-mini-strong). */
+#pvc-controller-popup .pvc-mini-btn { display: inline-flex !important; align-items: center !important; gap: 4px !important; flex: 0 0 auto !important; padding: 4px 9px !important; border: 0 !important; border-radius: 8px !important;
+  background: color-mix(in srgb, var(--pvc-text) 8%, transparent) !important; color: var(--pvc-text) !important; font-size: 11.5px !important; font-weight: 500 !important; line-height: 16px !important; cursor: pointer !important; transition: background-color 150ms ease-out !important; }
+#pvc-controller-popup .pvc-mini-btn:hover { background: color-mix(in srgb, var(--pvc-text) 14%, transparent) !important; }
+#pvc-controller-popup .pvc-mini-btn.pvc-mini-icon { padding: 4px !important; }
+#pvc-controller-popup .pvc-mini-btn:not(.pvc-mini-icon) .pvc-ui-icon { width: 14px !important; height: 14px !important; flex: 0 0 14px !important; }
+/* The adapter name is long ("GenericAdapter (Tier 3)"): a compact badge and button keep it whole in the 388px panel. */
+#pvc-controller-popup #pvc-active-adapter-badge { padding: 1px 5px !important; font-size: 10.5px !important; font-weight: 600 !important; }
+#pvc-controller-popup #pvc-adapter-bar .pvc-mini-btn { padding: 4px 7px !important; }
+#pvc-controller-popup .pvc-mini-btn-strong { background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; font-weight: 650 !important; }
+#pvc-controller-popup .pvc-alert-actions { display: flex !important; gap: 6px !important; }
+#pvc-controller-popup .pvc-alert-actions .pvc-mini-btn { flex: 1 1 0 !important; justify-content: center !important; }
+/* Header icons: same round shape as the toolbar icons. The Apply button matches its 28px input. */
+#pvc-controller-popup .pvc-icon-btn { border-radius: 15px !important; }
+#pvc-controller-popup .pvc-sub-field-row .pvc-action-btn { min-height: 28px !important; height: 28px !important; border-radius: 14px !important; }
+#pvc-controller-popup .pvc-full-btn { width: 100% !important; margin: 4px 0 6px !important; }
+/* One drop-down look for every Easy-read list (the toolbar uses its own lists, not <select>). */
+#pvc-controller-popup :is(select, #pvc-language-select, #pvc-theme-select, #pvc-video-target, #pvc-audio-tracks-select, #pvc-sub-tracks-select, #pvc-sub-color) {
+  min-height: 30px !important; height: 30px !important; padding: 0 6px 0 9px !important; border: 1px solid var(--pvc-border) !important; border-radius: 8px !important;
+  background: var(--pvc-surface) !important; color: var(--pvc-text) !important; font: 500 12px/1.4 system-ui, sans-serif !important; color-scheme: var(--pvc-scheme) !important; cursor: pointer !important;
+}
+/* Switch: the toolbar's filled switch at Easy-read size. Off: neutral track; on: accent track with the knob on the right. */
+#pvc-controller-popup .pvc-switch { flex: 0 0 40px !important; width: 40px !important; height: 22px !important; }
+#pvc-controller-popup .pvc-switch input[type="checkbox"] { width: 40px !important; height: 22px !important; }
+#pvc-controller-popup .pvc-switch-track { border: 0 !important; border-radius: 11px !important; background: color-mix(in srgb, var(--pvc-text) 22%, transparent) !important; transition: background-color 150ms ease-out !important; }
+#pvc-controller-popup .pvc-switch-track::before { width: 16px !important; height: 16px !important; left: 3px !important; top: 3px !important; background: var(--pvc-text) !important; transition: transform 150ms ease-out !important; }
+#pvc-controller-popup .pvc-switch input:checked + .pvc-switch-track { background: var(--pvc-accent) !important; }
+#pvc-controller-popup .pvc-switch input:checked + .pvc-switch-track::before { transform: translateX(18px) !important; background: var(--pvc-accent-on) !important; }
+/* On/off buttons (night mode, invert, subtitles) as switch rows like the Accessibility list; the switch is drawn by ::after. */
+#pvc-controller-popup .pvc-switch-btn {
+  display: flex !important; align-items: center !important; gap: 8px !important; width: 100% !important; min-height: 32px !important; margin: 2px 0 !important; padding: 0 2px 0 4px !important;
+  border: 0 !important; border-radius: 8px !important; background: transparent !important; color: var(--pvc-text) !important; box-shadow: none !important; transform: none !important;
+  font: 400 13px/1.5 system-ui, sans-serif !important; text-align: left !important; cursor: pointer !important;
+}
+#pvc-controller-popup .pvc-switch-btn:hover { background: color-mix(in srgb, var(--pvc-text) 6%, transparent) !important; }
+#pvc-controller-popup .pvc-switch-btn:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
+#pvc-controller-popup .pvc-switch-btn::after {
+  content: "" !important; flex: 0 0 40px !important; width: 40px !important; height: 22px !important; margin-left: auto !important; border-radius: 11px !important;
+  background: radial-gradient(circle at 11px 50%, var(--pvc-text) 8px, transparent 8.5px), color-mix(in srgb, var(--pvc-text) 22%, transparent) !important;
+}
+#pvc-controller-popup .pvc-switch-btn.pvc-active::after { background: radial-gradient(circle at 29px 50%, var(--pvc-accent-on) 8px, transparent 8.5px), var(--pvc-accent) !important; }
+/* Sliders: the toolbar's plain knob and a filled part on every slider (painted by scheduleEasyReadRangePaint / the volume gain colours). */
+#pvc-controller-popup .pvc-range-slider { height: 6px !important; border-radius: 3px !important; background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; }
+#pvc-controller-popup .pvc-range-slider::-webkit-slider-thumb { width: 16px !important; height: 16px !important; border: 0 !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-controller-popup .pvc-range-slider::-moz-range-thumb { width: 16px !important; height: 16px !important; border: 0 !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-controller-popup .pvc-sub-appearance input[type="range"] { width: 100% !important; }
+/* Value badges: one look. The adapter and channel badges use the class instead of repeating it inline. */
+#pvc-controller-popup .pvc-val-badge { padding: 2px 7px !important; border: 1px solid color-mix(in srgb, var(--pvc-accent) 30%, transparent) !important; border-radius: 6px !important; color: var(--pvc-accent-ink) !important; font-size: 11px !important; font-weight: 650 !important; white-space: nowrap !important; }
+/* Information bars (playing size, adapter) and alerts, formerly inline styles. */
+#pvc-controller-popup .pvc-info-bar { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; margin-bottom: 6px !important; padding: 5px 6px 5px 12px !important; border: 1px solid var(--pvc-border) !important; border-radius: 8px !important; background: var(--pvc-elevated) !important; }
+#pvc-controller-popup .pvc-info-value { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; color: var(--pvc-accent-ink) !important; font: 600 11px/1.5 ui-monospace, SFMono-Regular, monospace !important; }
+#pvc-controller-popup .pvc-info-group { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; }
+#pvc-controller-popup .pvc-info-label { color: var(--pvc-muted) !important; font-size: 11px !important; }
+#pvc-controller-popup .pvc-alert { width: 100% !important; margin-bottom: 8px !important; padding: 8px 10px !important; border-radius: 8px !important; font: 400 11px/1.45 system-ui, sans-serif !important; text-align: left !important; }
+#pvc-controller-popup .pvc-alert-warning { border: 1px solid color-mix(in srgb, var(--pvc-warning) 40%, transparent) !important; background: color-mix(in srgb, var(--pvc-warning) 12%, transparent) !important; color: var(--pvc-warning) !important; }
+#pvc-controller-popup .pvc-alert-danger { border: 1px solid color-mix(in srgb, var(--pvc-danger) 35%, transparent) !important; background: color-mix(in srgb, var(--pvc-danger) 12%, transparent) !important; color: var(--pvc-danger) !important; }
+#pvc-controller-popup button.pvc-alert { font-weight: 600 !important; cursor: pointer !important; }
+#pvc-controller-popup .pvc-alert-title { margin-bottom: 2px !important; font-weight: 700 !important; }
+#pvc-controller-popup .pvc-alert-text { margin-bottom: 6px !important; color: var(--pvc-muted) !important; font-size: 10.5px !important; }
+#pvc-controller-popup .pvc-quality-chips { display: flex !important; flex-wrap: wrap !important; gap: 4px !important; margin-top: 4px !important; }
+/* Subtitle status line: the script colours it for success and errors, so its colour is not !important. */
+#pvc-controller-popup .pvc-status-line { margin-bottom: 6px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 11px !important; color: var(--pvc-muted); }
+#pvc-controller-popup.pvc-a11y-reduce-motion :is(.pvc-chip-btn, .pvc-action-btn, .pvc-quality-chip-btn, .pvc-footer-btn, .pvc-mini-btn) { transition: none !important; }
+
+/* Compact toolbar (preview, TOOLBAR_REDESIGN.md). Every colour comes from the active theme's --pvc-* palette.
+   The toolbar lives inside the panel root; in its layout the root becomes a transparent frame. */
+#pvc-controller-popup.pvc-layout-toolbar,
+#pvc-controller-popup.pvc-layout-toolbar.pvc-collapsed,
+#pvc-controller-popup.pvc-layout-toolbar.pvc-a11y-contrast {
+  width: auto !important; max-width: none !important; max-height: none !important;
+  overflow: visible !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+}
+#pvc-controller-popup.pvc-layout-toolbar > :not(#pvc-toolbar):not(#pvc-tooltip) { display: none !important; }
+#pvc-controller-popup:not(.pvc-layout-toolbar) #pvc-toolbar { display: none !important; }
+#pvc-controller-popup.pvc-toolbar-measure:not(.pvc-layout-toolbar) #pvc-toolbar { display: block !important; visibility: hidden !important; position: absolute !important; left: 0 !important; top: 0 !important; }
+#pvc-controller-popup #pvc-toolbar { position: relative !important; display: block !important; color: var(--pvc-text) !important; font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+#pvc-controller-popup #pvc-toolbar [hidden] { display: none !important; }
+#pvc-toolbar .pvc-tb-bar {
+  position: relative !important; display: flex !important; align-items: center !important; gap: 4px !important;
+  padding: 6px 6px 6px 8px !important; white-space: nowrap !important; border-radius: 24px !important;
+  /* Fully opaque: page text showing through the bar or its popovers is hard to read past. */
+  background: var(--pvc-bg) !important;
+  border: 1px solid var(--pvc-border) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+}
+#pvc-toolbar button, #pvc-toolbar .pvc-tb-brand {
+  all: unset !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important;
+  gap: 6px !important; cursor: pointer !important; color: var(--pvc-text) !important; font: inherit !important;
+  border-radius: 16px !important; white-space: nowrap !important;
+  transition: background-color 150ms ease-out, color 150ms ease-out !important;
+}
+#pvc-toolbar .pvc-ui-icon { width: 16px !important; height: 16px !important; flex: 0 0 16px !important; }
+#pvc-toolbar button:hover, #pvc-toolbar .pvc-tb-brand:hover { background: color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
+#pvc-toolbar button:focus-visible, #pvc-toolbar .pvc-tb-brand:focus-visible, #pvc-toolbar select:focus-visible, #pvc-toolbar input:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
+#pvc-toolbar .pvc-tb-brand { font-weight: 650 !important; font-size: 14px !important; padding: 5px 8px !important; cursor: grab !important; border-radius: 14px !important; }
+#pvc-controller-popup.pvc-dragging #pvc-toolbar .pvc-tb-brand { cursor: grabbing !important; }
+#pvc-toolbar .pvc-tb-sep { flex: 0 0 1px !important; width: 1px !important; height: 18px !important; background: var(--pvc-border) !important; }
+#pvc-toolbar .pvc-tb-icon { padding: 6px !important; }
+#pvc-toolbar .pvc-tb-chip { padding: 6px 9px !important; }
+#pvc-toolbar .pvc-tb-chip > .pvc-ui-icon:last-child { width: 12px !important; height: 12px !important; flex-basis: 12px !important; color: var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-group { display: inline-flex !important; align-items: center !important; gap: 4px !important; }
+#pvc-toolbar .pvc-tb-icon.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-seek { display: inline-flex !important; align-items: center !important; padding: 2px !important; border: 1px solid var(--pvc-border) !important; border-radius: 16px !important; }
+#pvc-toolbar .pvc-tb-seek .pvc-tb-icon { padding: 5px 7px !important; border-radius: 13px !important; }
+#pvc-toolbar .pvc-tb-step { padding: 5px 8px !important; border-radius: 13px !important; gap: 4px !important; font-weight: 650 !important; background: color-mix(in srgb, var(--pvc-text) 12%, transparent) !important; }
+#pvc-toolbar .pvc-tb-step .pvc-ui-icon { width: 11px !important; height: 11px !important; flex-basis: 11px !important; color: var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-pending { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
+#pvc-toolbar .pvc-tb-mode { padding: 6px 10px !important; gap: 8px !important; font-weight: 650 !important; color: var(--pvc-accent-ink) !important; background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 70%, transparent) !important; border-radius: 18px !important; }
+#pvc-toolbar .pvc-tb-mode:hover { background: color-mix(in srgb, var(--pvc-accent) 28%, transparent) !important; }
+#pvc-toolbar .pvc-tb-mode-icon { display: inline-flex !important; }
+#pvc-toolbar .pvc-tb-dots { display: inline-flex !important; align-items: center !important; gap: 3px !important; padding-left: 2px !important; }
+#pvc-toolbar .pvc-tb-dots > span { width: 5px !important; height: 5px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 35%, transparent) !important; }
+#pvc-toolbar .pvc-tb-dots > span.pvc-tb-on { width: 7px !important; height: 7px !important; background: var(--pvc-accent) !important; }
+#pvc-toolbar .pvc-tb-note { color: var(--pvc-muted) !important; font-size: 11px !important; font-weight: 400 !important; line-height: 1.4 !important; white-space: normal !important; }
+#pvc-toolbar .pvc-tb-bar .pvc-tb-note { white-space: nowrap !important; padding: 0 4px !important; }
+/* Accessibility switches: a chip with a small track; on uses the accent like the classic switches. */
+#pvc-toolbar .pvc-tb-toggle { padding: 5px 7px 5px 10px !important; gap: 7px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
+#pvc-toolbar .pvc-tb-toggle.pvc-tb-on { color: var(--pvc-accent-ink) !important; background: color-mix(in srgb, var(--pvc-accent) 14%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-switch { position: relative !important; flex: 0 0 26px !important; width: 26px !important; height: 15px !important; border-radius: 8px !important; background: color-mix(in srgb, var(--pvc-text) 22%, transparent) !important; transition: background-color 150ms ease-out !important; }
+#pvc-toolbar .pvc-tb-switch::after { content: "" !important; position: absolute !important; top: 2px !important; left: 2px !important; width: 11px !important; height: 11px !important; border-radius: 50% !important; background: var(--pvc-text) !important; transition: transform 150ms ease-out !important; }
+#pvc-toolbar .pvc-tb-on > .pvc-tb-switch { background: var(--pvc-accent) !important; }
+#pvc-toolbar .pvc-tb-on > .pvc-tb-switch::after { transform: translateX(11px) !important; background: var(--pvc-accent-on) !important; }
+
+/* Close bubble: to the left of the bar; stacked over or under the name when the bar touches the left edge. */
+/* A plain circle holding only the X; hovering or focusing it lights a red ring (the theme's danger colour). */
+#pvc-toolbar .pvc-tb-bubble { position: absolute !important; right: calc(100% + 8px) !important; top: 50% !important; transform: translateY(-50%) !important; box-sizing: border-box !important; width: 34px !important; height: 34px !important; padding: 0 !important; border-radius: 50% !important; background: var(--pvc-surface) !important; border: 1px solid var(--pvc-border) !important; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38) !important; transition: box-shadow 150ms ease-out, border-color 150ms ease-out !important; }
+#pvc-toolbar .pvc-tb-bubble:hover, #pvc-toolbar .pvc-tb-bubble:focus-within { border-color: var(--pvc-danger) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--pvc-danger) 55%, transparent), 0 0 14px color-mix(in srgb, var(--pvc-danger) 55%, transparent), 0 8px 22px rgba(0, 0, 0, 0.38) !important; }
+#pvc-toolbar .pvc-tb-bubble.pvc-tb-bubble-stack { right: auto !important; left: 0 !important; top: calc(100% + 8px) !important; transform: none !important; }
+#pvc-toolbar.pvc-tb-above .pvc-tb-bubble.pvc-tb-bubble-stack { top: auto !important; bottom: calc(100% + 8px) !important; }
+#pvc-toolbar .pvc-tb-close { width: 100% !important; height: 100% !important; justify-content: center !important; border-radius: 50% !important; background: transparent !important; color: var(--pvc-text) !important; box-shadow: none !important; }
+#pvc-toolbar .pvc-tb-close:hover, #pvc-toolbar .pvc-tb-close:focus-visible { background: transparent !important; color: var(--pvc-danger) !important; outline: none !important; }
+/* The name has no hover area; keyboard focus still gets its outline. */
+#pvc-toolbar .pvc-tb-brand:hover { background: transparent !important; }
+/* The product logo from the classic header; the name text stays only as its fallback. */
+/* The 2172x724 logo at 20px tall, in a fixed box so the bar does not change width when the image loads. */
+#pvc-toolbar .pvc-tb-brand .pvc-product-logo { display: block !important; width: 60px !important; height: 20px !important; max-width: none !important; object-fit: contain !important; }
+#pvc-toolbar .pvc-tb-brand.pvc-tb-logo-ready #pvc-tb-brand-text { display: none !important; }
+#pvc-toolbar .pvc-tb-brand .pvc-product-logo { pointer-events: none !important; -webkit-user-drag: none !important; }
+#pvc-toolbar .pvc-tb-close .pvc-ui-icon { width: 14px !important; height: 14px !important; flex-basis: 14px !important; }
+
+/* Status strip and popovers: below the bar in the screen's upper half, above it in the lower half (offsets set by script). */
+#pvc-toolbar .pvc-tb-strip { position: absolute !important; right: 0 !important; display: flex !important; align-items: center !important; gap: 7px !important; padding: 5px 6px 5px 9px !important; border-radius: 14px !important; white-space: nowrap !important; background: var(--pvc-surface) !important; border: 1px solid var(--pvc-border) !important; color: var(--pvc-accent-ink) !important; font-size: 11px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-strip .pvc-ui-icon { width: 14px !important; height: 14px !important; flex-basis: 14px !important; }
+#pvc-toolbar .pvc-tb-mini { padding: 3px 7px !important; gap: 4px !important; border-radius: 8px !important; font-size: 10.5px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 8%, transparent) !important; }
+#pvc-toolbar .pvc-tb-mini .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
+/* B3 popover style (user choice, 15 Nov): the bar's own material, one layer, a quiet accent link to its button. */
+#pvc-toolbar .pvc-tb-popover { position: absolute !important; display: flex !important; flex-direction: column !important; gap: 10px !important; padding: 14px !important; border-radius: 18px !important; background: var(--pvc-bg) !important; border: 1px solid var(--pvc-border) !important; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.30) !important; white-space: normal !important; }
+#pvc-toolbar #pvc-tb-pop-speed { width: 250px !important; }
+#pvc-toolbar #pvc-tb-pop-seek { width: 260px !important; }
+#pvc-toolbar #pvc-tb-pop-volume { width: 280px !important; }
+#pvc-toolbar #pvc-tb-pop-quality { width: 300px !important; }
+#pvc-toolbar .pvc-tb-grouplist { padding: 4px !important; gap: 2px !important; width: max-content !important; }
+#pvc-toolbar .pvc-tb-group-item { width: 100% !important; gap: 8px !important; padding: 7px 10px 7px 8px !important; border-radius: 9px !important; font-weight: 650 !important; font-size: 12px !important; }
+#pvc-toolbar .pvc-tb-group-item.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 20%, transparent) !important; color: var(--pvc-accent-ink) !important; }
+#pvc-toolbar .pvc-tb-card { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; }
+#pvc-toolbar .pvc-tb-card + .pvc-tb-card { padding-top: 10px !important; border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
+#pvc-toolbar .pvc-tb-card-head > span:first-child, #pvc-toolbar .pvc-tb-help-title { color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; }
+#pvc-toolbar .pvc-tb-card-head { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; font-size: 12px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-badge { padding: 2px 6px !important; border-radius: 4px !important; border: 1px solid var(--pvc-border) !important; color: var(--pvc-muted) !important; font-size: 10px !important; font-weight: 500 !important; }
+#pvc-toolbar .pvc-tb-opts { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)) !important; gap: 5px !important; }
+#pvc-toolbar .pvc-tb-opt { justify-content: center !important; padding: 5px 6px !important; border-radius: 14px !important; font-size: 11px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; box-shadow: none !important; }
+#pvc-toolbar .pvc-tb-opt.pvc-tb-on, #pvc-toolbar .pvc-tb-seg.pvc-tb-on { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; box-shadow: none !important; }
+#pvc-toolbar .pvc-tb-opt.pvc-tb-pending { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
+#pvc-toolbar .pvc-tb-range { display: flex !important; align-items: center !important; gap: 7px !important; font-size: 10px !important; color: var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-range input { flex: 1 1 auto !important; min-width: 0 !important; }
+#pvc-toolbar .pvc-tb-segment { display: inline-flex !important; padding: 2px !important; border-radius: 9px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
+#pvc-toolbar .pvc-tb-seg { padding: 3px 8px !important; border-radius: 7px !important; font-size: 10.5px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; font-size: 11px !important; }
+#pvc-toolbar .pvc-tb-row-end { display: inline-flex !important; align-items: center !important; gap: 6px !important; }
+#pvc-toolbar .pvc-tb-muted { color: var(--pvc-muted) !important; font-weight: 400 !important; }
+#pvc-toolbar select { max-width: 60% !important; padding: 3px 6px !important; border-radius: 5px !important; border: 1px solid var(--pvc-border) !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; font: 500 11px system-ui, sans-serif !important; }
+#pvc-controller-popup.pvc-a11y-reduce-motion #pvc-toolbar * { transition: none !important; }
+/* Subtitles group: offset marker on the timing control, status strip with the offset, appearance colours. */
+#pvc-toolbar .pvc-tb-seek { position: relative !important; }
+#pvc-toolbar .pvc-tb-dot { position: absolute !important; top: -2px !important; right: -2px !important; width: 8px !important; height: 8px !important; border-radius: 50% !important; background: var(--pvc-warning) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }
+#pvc-toolbar .pvc-tb-strip-text { display: inline-flex !important; max-width: 380px !important; min-width: 0 !important; overflow: hidden !important; }
+#pvc-toolbar .pvc-tb-strip-name { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+#pvc-toolbar .pvc-tb-strip-count { flex: 0 0 auto !important; white-space: pre !important; }
+#pvc-toolbar .pvc-tb-iconbox { display: inline-flex !important; }
+#pvc-toolbar .pvc-tb-strip.pvc-tb-strip-muted { color: var(--pvc-muted) !important; font-weight: 500 !important; }
+#pvc-toolbar .pvc-tb-offset { display: inline-flex !important; align-items: center !important; gap: 6px !important; padding: 2px 4px 2px 7px !important; border-radius: 8px !important; color: var(--pvc-warning) !important; font-weight: 650 !important; background: color-mix(in srgb, var(--pvc-warning) 16%, transparent) !important; }
+#pvc-toolbar .pvc-tb-big { font-size: 16px !important; font-weight: 650 !important; color: var(--pvc-accent-ink) !important; }
+#pvc-toolbar #pvc-tb-pop-subtiming { width: 290px !important; }
+#pvc-toolbar #pvc-tb-pop-subtiming .pvc-tb-opts { grid-template-columns: repeat(5, 1fr) !important; }
+#pvc-toolbar #pvc-tb-pop-subtiming .pvc-tb-opts.pvc-tb-drift-opts { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important; }
+#pvc-toolbar .pvc-tb-drift-opts .pvc-tb-opt { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; }
+#pvc-controller-popup .pvc-sub-drift { margin-top: 8px !important; }
+#pvc-controller-popup .pvc-sub-drift .pvc-settings-note { margin: 0 0 6px !important; }
+#pvc-controller-popup .pvc-sub-drift [hidden] { display: none !important; }
+/* Typed offset and "now this line": shared by the toolbar popover and the Easy-read panel. */
+#pvc-toolbar #pvc-tb-pop-subtiming { width: 320px !important; }
+#pvc-controller-popup .pvc-sub-field { display: flex !important; flex-direction: column !important; gap: 4px !important; margin: 0 0 8px !important; font-size: 11px !important; color: var(--pvc-muted) !important; }
+#pvc-controller-popup .pvc-sub-field-row { display: flex !important; gap: 6px !important; align-items: center !important; }
+#pvc-controller-popup .pvc-sub-input { flex: 1 1 auto !important; min-width: 0 !important; width: 100% !important; box-sizing: border-box !important; height: 28px !important; padding: 0 9px !important; border-radius: 8px !important; border: 1px solid color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; background: color-mix(in srgb, var(--pvc-text) 6%, transparent) !important; color: var(--pvc-text) !important; font: inherit !important; font-size: 12px !important; outline: none !important; }
+#pvc-controller-popup .pvc-sub-input:focus-visible { border-color: var(--pvc-accent-ink) !important; box-shadow: 0 0 0 2px color-mix(in srgb, var(--pvc-accent-ink) 30%, transparent) !important; }
+#pvc-controller-popup .pvc-sub-input[aria-invalid="true"] { border-color: var(--pvc-danger, #f43f5e) !important; }
+#pvc-controller-popup .pvc-sub-input::placeholder { color: var(--pvc-muted) !important; opacity: 0.8 !important; }
+#pvc-controller-popup .pvc-sub-field-row .pvc-action-btn { flex: 0 0 auto !important; width: auto !important; }
+/* Rows keep their height and the list scrolls: as shrinkable flex items, a long file squeezed two-line rows onto each other (v0.8.6.1). */
+#pvc-controller-popup .pvc-sub-lines { display: flex !important; flex-direction: column !important; gap: 2px !important; max-height: 168px !important; overflow-y: auto !important; overscroll-behavior: contain !important; margin: 0 0 6px !important; }
+#pvc-controller-popup button.pvc-sub-line { display: flex !important; flex: 0 0 auto !important; align-items: baseline !important; justify-content: flex-start !important; gap: 8px !important; width: 100% !important; height: auto !important; min-height: 0 !important; padding: 5px 8px !important; border: 0 !important; border-radius: 8px !important; background: none !important; color: var(--pvc-text) !important; text-align: left !important; font-size: 11.5px !important; font-weight: 400 !important; line-height: 1.35 !important; white-space: normal !important; cursor: pointer !important; }
+#pvc-controller-popup button.pvc-sub-line:hover, #pvc-controller-popup button.pvc-sub-line:focus-visible { background: color-mix(in srgb, var(--pvc-text) 9%, transparent) !important; }
+#pvc-controller-popup .pvc-sub-line-time { flex: 0 0 auto !important; color: var(--pvc-muted) !important; font-variant-numeric: tabular-nums !important; }
+#pvc-controller-popup .pvc-sub-line-text { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; }
+#pvc-controller-popup .pvc-sub-lines-empty { padding: 6px 8px !important; color: var(--pvc-muted) !important; font-size: 11px !important; }
+#pvc-toolbar #pvc-tb-pop-sublook { width: 300px !important; }
+#pvc-toolbar .pvc-tb-card > .pvc-tb-opt { width: 100% !important; }
+/* The shared slider class grows with flex: 1; inside a card's column that made it a tall bar. Keep the
+   classic panel's 6 px track here too. */
+#pvc-toolbar .pvc-tb-card > input[type="range"] { flex: 0 0 auto !important; width: 100% !important; margin: 5px 0 !important; }
+#pvc-toolbar .pvc-tb-seg { gap: 5px !important; }
+#pvc-toolbar .pvc-tb-swatch { width: 9px !important; height: 9px !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--pvc-border) !important; }
+#pvc-toolbar .pvc-tb-swatch-white { background: #ffffff !important; }
+#pvc-toolbar .pvc-tb-swatch-yellow { background: #fde047 !important; }
+/* Settings group: language list, picture filters, theme picker and the Help panel that stays open. */
+#pvc-toolbar .pvc-tb-marked { position: relative !important; }
+#pvc-toolbar #pvc-tb-pop-language { width: 170px !important; }
+#pvc-toolbar #pvc-tb-pop-picture { width: 300px !important; }
+#pvc-toolbar #pvc-tb-pop-theme { width: 280px !important; }
+#pvc-toolbar .pvc-tb-list { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+#pvc-toolbar .pvc-tb-radio { gap: 9px !important; padding: 6px 8px !important; border-radius: 7px !important; font-size: 12px !important; }
+#pvc-toolbar .pvc-tb-radio-mark { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-radio.pvc-tb-on { color: var(--pvc-accent-ink) !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-radio.pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-elevated) !important; }
+#pvc-toolbar .pvc-tb-filter { display: grid !important; grid-template-columns: 96px 1fr 38px !important; align-items: center !important; gap: 8px !important; font-size: 11px !important; }
+#pvc-toolbar .pvc-tb-filter-name { display: inline-flex !important; align-items: center !important; gap: 6px !important; color: var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-filter-name .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
+#pvc-toolbar .pvc-tb-filter input { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
+#pvc-toolbar .pvc-tb-filter > .pvc-tb-muted { text-align: right !important; font-variant-numeric: tabular-nums !important; }
+#pvc-toolbar .pvc-tb-opts.pvc-tb-opts-2 { grid-template-columns: 1fr 1fr !important; }
+#pvc-toolbar .pvc-tb-opts-2 .pvc-tb-opt { gap: 6px !important; padding: 7px 6px !important; }
+#pvc-toolbar .pvc-tb-opts-2 .pvc-ui-icon { width: 14px !important; height: 14px !important; flex-basis: 14px !important; }
+#pvc-toolbar .pvc-tb-accent { color: var(--pvc-accent-ink) !important; }
+#pvc-toolbar .pvc-tb-theme-nav { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: center !important; gap: 8px !important; font-size: 11px !important; }
+#pvc-toolbar .pvc-tb-swatches { display: flex !important; gap: 6px !important; }
+#pvc-toolbar .pvc-tb-swatches > span { width: 14px !important; height: 14px !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--pvc-border) !important; }
+#pvc-toolbar .pvc-tb-help { width: 270px !important; gap: 6px !important; }
+#pvc-toolbar .pvc-tb-help-title { padding: 0 2px 2px !important; font-size: 12px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-help-item { display: flex !important; align-items: flex-start !important; gap: 10px !important; padding: 8px 6px !important; border-radius: 10px !important; background: none !important; border: 0 !important; box-sizing: border-box !important; width: 100% !important; white-space: normal !important; }
+#pvc-toolbar .pvc-tb-help-item + .pvc-tb-help-item { border-top: 1px solid color-mix(in srgb, var(--pvc-text) 8%, transparent) !important; border-radius: 0 0 10px 10px !important; }
+#pvc-toolbar button.pvc-tb-help-item:hover { background: color-mix(in srgb, var(--pvc-text) 6%, transparent) !important; }
+#pvc-toolbar .pvc-tb-help-item > .pvc-ui-icon { margin-top: 1px !important; color: var(--pvc-accent-ink) !important; }
+#pvc-toolbar .pvc-tb-help-text { display: flex !important; flex-direction: column !important; gap: 2px !important; min-width: 0 !important; }
+#pvc-toolbar .pvc-tb-help-text strong { font-size: 12px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-help-text > span { color: var(--pvc-muted) !important; font-size: 10.5px !important; font-weight: 400 !important; line-height: 1.35 !important; }
+#pvc-toolbar .pvc-tb-help-text a { color: var(--pvc-accent-ink) !important; text-decoration: underline !important; }
+#pvc-toolbar .pvc-tb-help-item.pvc-tb-busy { opacity: 0.75 !important; cursor: progress !important; }
+
+/* B3 popover parts. Sliders: a thin track with a plain thumb, as in the chosen model. */
+#pvc-toolbar .pvc-tb-popover input[type="range"] { height: 4px !important; border-radius: 2px !important; }
+#pvc-toolbar .pvc-tb-popover input[type="range"]::-webkit-slider-thumb { width: 13px !important; height: 13px !important; border: 0 !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-toolbar .pvc-tb-popover input[type="range"]::-moz-range-thumb { width: 13px !important; height: 13px !important; border: 0 !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-toolbar .pvc-tb-popover input[type="range"]::-moz-range-track { height: 4px !important; }
+/* Night mode and Invert: a row with a switch, like the Accessibility switches. */
+#pvc-toolbar .pvc-tb-switchrow { width: 100% !important; justify-content: flex-start !important; gap: 8px !important; padding: 5px 4px !important; border-radius: 10px !important; font-size: 12px !important; font-weight: 500 !important; }
+#pvc-toolbar .pvc-tb-switchrow > .pvc-tb-switch { margin-left: auto !important; }
+#pvc-toolbar .pvc-tb-switchrow.pvc-tb-on > .pvc-ui-icon { color: var(--pvc-accent-ink) !important; }
+/* Our own list instead of a native select. */
+#pvc-toolbar .pvc-tb-select { gap: 6px !important; padding: 5px 8px 5px 10px !important; border-radius: 14px !important; font-size: 11px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; max-width: 62% !important; }
+#pvc-toolbar .pvc-tb-select > span { overflow: hidden !important; text-overflow: ellipsis !important; }
+#pvc-toolbar .pvc-tb-select .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; color: var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-select[aria-expanded="true"] .pvc-ui-icon { transform: rotate(180deg) !important; }
+#pvc-toolbar .pvc-tb-listbox { position: relative !important; display: flex !important; flex-direction: column !important; gap: 1px !important; max-height: 190px !important; overflow-y: auto !important; padding: 4px !important; border-radius: 12px !important; background: color-mix(in srgb, var(--pvc-text) 5%, transparent) !important; scrollbar-width: thin !important; }
+#pvc-toolbar .pvc-tb-list-head { padding: 6px 8px 3px !important; color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; }
+#pvc-toolbar .pvc-tb-option { width: 100% !important; gap: 8px !important; padding: 5px 8px !important; border-radius: 9px !important; font-size: 11.5px !important; }
+#pvc-toolbar .pvc-tb-option > span:last-child { overflow: hidden !important; text-overflow: ellipsis !important; }
+#pvc-toolbar .pvc-tb-option.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important; color: var(--pvc-accent-ink) !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-option.pvc-tb-on::after { content: "✓" !important; margin-left: auto !important; }
+#pvc-toolbar .pvc-tb-option-dot { flex: 0 0 10px !important; width: 10px !important; height: 10px !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--pvc-border) !important; }
+#pvc-toolbar .pvc-tb-stepper { display: inline-flex !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
+#pvc-toolbar .pvc-tb-round { width: 24px !important; height: 24px !important; justify-content: center !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; }
+#pvc-toolbar .pvc-tb-round .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
+/* The link: the open button takes the popover's colour with a short accent line under its label, and the
+   popover carries the same line on its edge right under that button. No arrows, no tip. */
+#pvc-toolbar .pvc-tb-chip, #pvc-toolbar .pvc-tb-step { position: relative !important; }
+#pvc-toolbar .pvc-tb-bar [data-pvc-popover][aria-expanded="true"] { background: var(--pvc-bg) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important; }
+#pvc-toolbar .pvc-tb-bar [data-pvc-popover][aria-expanded="true"]::after { content: "" !important; position: absolute !important; left: 50% !important; bottom: 3px !important; width: 18px !important; height: 2px !important; margin-left: -9px !important; border-radius: 1px !important; background: var(--pvc-accent-ink) !important; }
+#pvc-toolbar .pvc-tb-popover[data-pvc-linked]::before { content: "" !important; position: absolute !important; top: -1px !important; left: var(--pvc-tb-link-left, 16px) !important; width: var(--pvc-tb-link-width, 40px) !important; height: 2.5px !important; border-radius: 2px !important; background: var(--pvc-accent-ink) !important; }
+#pvc-toolbar.pvc-tb-above .pvc-tb-popover[data-pvc-linked]::before { top: auto !important; bottom: -1px !important; }
+/* A short rise as a popover opens; none with Reduce motion. */
+@keyframes pvc-tb-pop-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@keyframes pvc-tb-pop-in-up { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+#pvc-toolbar .pvc-tb-popover:not([hidden]) { animation: pvc-tb-pop-in 150ms cubic-bezier(0.23, 1, 0.32, 1) both !important; }
+#pvc-toolbar.pvc-tb-above .pvc-tb-popover:not([hidden]) { animation-name: pvc-tb-pop-in-up !important; }
+#pvc-controller-popup.pvc-a11y-reduce-motion #pvc-toolbar .pvc-tb-popover { animation: none !important; }
+
+/* Transient states (user choices, 16 Nov): play/pause and DRM shield in the Playing strip, a shield on every
+   control DRM limits, alert strips for "waiting for a video" and the frame-loss question, a retry mark on Quality. */
+#pvc-toolbar .pvc-tb-play { width: 22px !important; height: 22px !important; justify-content: center !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; }
+#pvc-toolbar .pvc-tb-play .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
+/* The strip is anchored at its right end and the shield is its last item; the name opens to the shield's left,
+   so the shield stays under the pointer while the strip grows. */
+#pvc-toolbar .pvc-tb-shield { flex-direction: row-reverse !important; gap: 0 !important; padding: 2px 6px !important; border-radius: 8px !important; color: var(--pvc-warning) !important; background: color-mix(in srgb, var(--pvc-warning) 14%, transparent) !important; }
+#pvc-toolbar .pvc-tb-shield .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
+#pvc-toolbar .pvc-tb-shield-label { max-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; opacity: 0 !important; font-size: 11px !important; font-weight: 650 !important; transition: max-width 180ms ease-out, opacity 150ms ease-out, margin 180ms ease-out !important; }
+#pvc-toolbar .pvc-tb-shield:hover .pvc-tb-shield-label, #pvc-toolbar .pvc-tb-shield:focus-visible .pvc-tb-shield-label { max-width: 140px !important; opacity: 1 !important; margin-right: 5px !important; }
+#pvc-toolbar .pvc-tb-limit { display: inline-flex !important; color: var(--pvc-warning) !important; }
+#pvc-toolbar .pvc-tb-limit .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
+#pvc-toolbar .pvc-tb-limit-note { display: flex !important; align-items: flex-start !important; gap: 6px !important; color: var(--pvc-warning) !important; font-size: 11px !important; line-height: 1.35 !important; }
+#pvc-toolbar .pvc-tb-limit-note .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; margin-top: 1px !important; }
+#pvc-toolbar .pvc-tb-mark { position: absolute !important; top: -3px !important; right: -3px !important; width: 14px !important; height: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }
+#pvc-toolbar .pvc-tb-mark .pvc-ui-icon { width: 9px !important; height: 9px !important; flex-basis: 9px !important; }
+#pvc-toolbar .pvc-tb-wide { width: 100% !important; gap: 6px !important; padding: 6px 10px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-wide .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
+#pvc-toolbar .pvc-tb-alert { white-space: normal !important; }
+#pvc-toolbar .pvc-tb-alert-danger { color: var(--pvc-danger) !important; background: color-mix(in srgb, var(--pvc-danger) 14%, var(--pvc-bg)) !important; border-color: color-mix(in srgb, var(--pvc-danger) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-alert-warning { color: var(--pvc-warning) !important; background: color-mix(in srgb, var(--pvc-warning) 14%, var(--pvc-bg)) !important; border-color: color-mix(in srgb, var(--pvc-warning) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-alert-text { display: flex !important; flex-direction: column !important; gap: 1px !important; max-width: 360px !important; font-size: 11px !important; line-height: 1.35 !important; }
+#pvc-toolbar .pvc-tb-alert-text > span { font-weight: 500 !important; color: var(--pvc-text) !important; opacity: 0.85 !important; }
+#pvc-toolbar .pvc-tb-alert .pvc-tb-mini { color: var(--pvc-text) !important; flex: 0 0 auto !important; }
+#pvc-toolbar .pvc-tb-mini-strong { background: color-mix(in srgb, currentColor 22%, transparent) !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-alert .pvc-tb-mini-strong { background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; }
+
+/* Easy-read stepwise enlargement (user decision, 14 Nov): the classic panel's contents are zoomed by the step and
+   the panel widens by the same step, so its own left/top placement stays exact; the height keeps the existing
+   scroll. The tooltip (fixed) and the toolbar are not zoomed. Widths follow CLASSIC_PANEL_WIDTH in injected.js. */
+#pvc-controller-popup.pvc-a11y-scale-125:not(.pvc-layout-toolbar) { width: 485px !important; }
+#pvc-controller-popup.pvc-a11y-scale-150:not(.pvc-layout-toolbar) { width: 582px !important; }
+#pvc-controller-popup.pvc-collapsed.pvc-a11y-scale-125:not(.pvc-layout-toolbar) { width: 388px !important; }
+#pvc-controller-popup.pvc-collapsed.pvc-a11y-scale-150:not(.pvc-layout-toolbar) { width: 465px !important; }
+#pvc-controller-popup.pvc-a11y-scale-125:not(.pvc-layout-toolbar) > :not(#pvc-tooltip):not(#pvc-toolbar) { zoom: 1.25 !important; }
+#pvc-controller-popup.pvc-a11y-scale-150:not(.pvc-layout-toolbar) > :not(#pvc-tooltip):not(#pvc-toolbar) { zoom: 1.5 !important; }
+#pvc-controller-popup .pvc-scale-row { flex-wrap: wrap !important; gap: 8px !important; }
+#pvc-controller-popup .pvc-scale-options { display: inline-flex !important; gap: 4px !important; }
+#pvc-controller-popup .pvc-scale-btn { min-width: 52px !important; justify-content: center !important; }
+#pvc-controller-popup .pvc-scale-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !important; }
+
+/* Stereo/Mono sliding switch (user choice, 16 Nov; Figma "Stereo / Mono · models"). At rest: the name and a plain
+   knob. On hover or keyboard focus the icons fade in (headphones = stereo, one source sending both ways = mono)
+   and the tooltip explains; the chosen side's icon sits on the knob. */
+#pvc-toolbar .pvc-tb-channel { display: inline-flex !important; align-items: center !important; gap: 7px !important; }
+#pvc-toolbar .pvc-tb-channel-name { min-width: 34px !important; text-align: right !important; color: var(--pvc-accent-ink) !important; font-size: 11px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-channel-switch { position: relative !important; display: inline-block !important; width: 58px !important; height: 26px !important; padding: 0 !important; border-radius: 13px !important; background: color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; transition: background-color 150ms ease-out, box-shadow 150ms ease-out !important; }
+#pvc-toolbar .pvc-tb-channel-switch:hover, #pvc-toolbar .pvc-tb-channel-switch:focus-visible { background: color-mix(in srgb, var(--pvc-text) 14%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 70%, transparent) !important; }
+#pvc-toolbar .pvc-tb-channel-knob { position: absolute !important; top: 2px !important; left: 2px !important; width: 28px !important; height: 22px !important; border-radius: 11px !important; background: var(--pvc-accent) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1) !important; }
+#pvc-toolbar .pvc-tb-channel-switch[aria-checked="true"] .pvc-tb-channel-knob { transform: translateX(26px) !important; }
+#pvc-toolbar .pvc-tb-channel-icon { position: absolute !important; top: 5px !important; display: inline-flex !important; color: var(--pvc-muted) !important; opacity: 0 !important; transition: opacity 150ms ease-out !important; pointer-events: none !important; }
+#pvc-toolbar .pvc-tb-channel-stereo { left: 8px !important; }
+#pvc-toolbar .pvc-tb-channel-mono { left: 34px !important; }
+#pvc-toolbar .pvc-tb-channel-switch:is(:hover, :focus-visible) .pvc-tb-channel-icon { opacity: 1 !important; }
+#pvc-toolbar .pvc-tb-channel-switch[aria-checked="false"] .pvc-tb-channel-stereo, #pvc-toolbar .pvc-tb-channel-switch[aria-checked="true"] .pvc-tb-channel-mono { color: var(--pvc-accent-on) !important; }

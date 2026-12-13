@@ -1,0 +1,15 @@
+# Generated synthetic browser evidence; regenerate with tests/browser-integration.cjs.
+tests/artifacts/
+dist/
+node_modules/
+
+# Private site compatibility and user testing notes (keep local).
+/SITE_COMPATIBILITY.md
+/ACCEPTANCE_STATUS.md
+/PRIVATE_TEST_NOTES.md
+# Local cross-agent operating procedure; do not publish operator context.
+/LOCAL_AGENT_PROCEDURE.md
+/icons/kullanıldı
+/icons/old
+/icons/eski ikonlar/
+icons/Minimalist Siyah Fil Logosu ve “deck”.png

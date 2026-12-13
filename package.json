@@ -1,0 +1,19 @@
+{
+  "name": "filmdeck",
+  "version": "0.8.7",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "Development checks for the FilmDeck browser extension",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node scripts/check-extension.cjs && npm test",
+    "test:browser": "node tests/ui-smoke.cjs",
+    "version:set": "node scripts/set-version.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
