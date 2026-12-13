@@ -1,5 +1,10 @@
 # Third-party notices
 
+Thank you to everyone below for sharing their work openly. We enjoyed using
+it and happily recommend it; a friendlier list with links is in the
+"Teşekkürler" section of the README at https://github.com/NOkrep/FilmDeck.
+The notices that follow are kept exactly as their licenses require.
+
 The following MIT-licensed Uiverse components were adapted in v0.5.10:
 
 - Voxybuns — https://uiverse.io/Voxybuns/lucky-fireant-71
