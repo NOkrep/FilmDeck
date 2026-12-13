@@ -17,7 +17,7 @@ function section(from, to) {
 }
 function harness(libraries = {}) {
   const context = vm.createContext({ uiLanguage: 'en', Intl, uiText: text => text.replace(/^Parça (\d+)$/, 'Track $1'),
-    findLibraryPlayer: (_video, kind) => libraries[kind] || null, findVideoJsPlayer: () => libraries.vjs || null });
+    findLibraryPlayer: (_video, kind) => libraries[kind] || null, findVideoJsPlayer: () => libraries.vjs || null, findJwPlayer: () => libraries.jw || null });
   vm.runInContext(section('  // MEDIA TRACKS (D-06)', '  // END MEDIA TRACKS'), context);
   return { context, run: (text, values = {}) => { Object.assign(context, values); return vm.runInContext(text, context); } };
 }
@@ -36,6 +36,49 @@ test('Hls.js tracks come first, with names, languages or a numbered fallback', (
   hls.subtitleDisplay = false;
   assert.equal(h.run('selectMediaTrack(video, null, key)', { key: tracks.text[0].key }), true); assert.equal(hls.subtitleTrack, 0); assert.equal(hls.subtitleDisplay, true);
   assert.equal(h.run('selectMediaTrack(video, null, "hls:t:-1")'), true); assert.equal(hls.subtitleTrack, -1);
+});
+
+// A small JW Player 8 stand-in: the public API calls FilmDeck uses, and its caption list's own "Off" entry first.
+function jwFake() {
+  return { audioTrack: 0, captions: 0,
+    getAudioTracks() { return [{ name: 'Türkçe', language: 'tr' }, { name: 'English', language: 'en' }]; },
+    getCurrentAudioTrack() { return this.audioTrack; }, setCurrentAudioTrack(index) { this.audioTrack = index; },
+    getCaptionsList() { return [{ id: 'off', label: 'Off' }, { id: 'c1', label: 'Türkçe', language: 'tr' }, { id: 'c2', label: '', language: 'en' }]; },
+    getCurrentCaptions() { return this.captions; }, setCurrentCaptions(index) { this.captions = index; } };
+}
+
+test('JW Player tracks come through its own API, before an Hls.js it may run inside (v0.8.7.1)', () => {
+  const jw = jwFake(), hls = { audioTracks: [{ name: 'X' }, { name: 'Y' }], audioTrack: 0, subtitleTracks: [], subtitleTrack: -1 };
+  const h = harness({ jw, hls });
+  const tracks = plain(h.run('readMediaTracks(video, null)', { video: { textTracks: [] } }));
+  assert.equal(tracks.source, 'jw');
+  assert.deepEqual(tracks.audio.map(item => [item.label, item.active]), [['Türkçe', true], ['English', false]]);
+  assert.deepEqual(tracks.text.map(item => [item.label, item.active]), [['Türkçe', false], ['English', false]], '"Off" is not a track');
+  for (const item of [...tracks.audio, ...tracks.text]) assert.ok(protocol.cleanCommand({ name: 'media-track', value: item.key, owner: 'a'.repeat(32), revision: 1 }), item.key);
+  assert.equal(h.run('selectMediaTrack(video, null, key)', { key: tracks.audio[1].key }), true); assert.equal(jw.audioTrack, 1);
+  assert.equal(h.run('selectMediaTrack(video, null, key)', { key: tracks.text[1].key }), true); assert.equal(jw.captions, 2, 'JW index counts its "Off" entry');
+  assert.equal(h.run('readMediaTracks(video, null)').text[1].active, true);
+  assert.equal(h.run('selectMediaTrack(video, null, "jw:t:-1")'), true); assert.equal(jw.captions, 0);
+  assert.equal(h.run('selectMediaTrack(video, null, "jw:a:-1")'), false); assert.equal(hls.audioTrack, 0, 'its Hls.js is left alone');
+  // One audio track and no captions: nothing to choose, the next source is asked.
+  const quiet = Object.assign(jwFake(), { getAudioTracks: () => [{ name: 'Only' }], getCaptionsList: () => [{ id: 'off', label: 'Off' }] });
+  assert.equal(harness({ jw: quiet }).run('readMediaTracks(video, null)', { video: { audioTracks: [], textTracks: [] } }).source, 'native');
+});
+
+test('the JW instance is the one whose container holds this video', () => {
+  const finder = section('  // JW Player keeps its audio', '  function findYouTubePlayer');
+  const make = (holds) => ({ getAudioTracks: () => [], getCaptionsList: () => [], getContainer: () => ({ contains: node => holds.includes(node) }) });
+  const video = { closest: () => ({ id: 'player-1' }) }, other = {};
+  const ours = make([video]), foreign = make([other]);
+  const calls = [];
+  const view = { jwplayer: id => { calls.push(id); return id === 'player-1' ? ours : foreign; } };
+  const context = vm.createContext({ window: view }); vm.runInContext(finder, context);
+  Object.assign(video, { ownerDocument: { defaultView: view } });
+  assert.equal(vm.runInContext('findJwPlayer', context)(video), ours);
+  assert.deepEqual(calls, ['player-1', undefined]);
+  view.jwplayer = () => foreign; assert.equal(vm.runInContext('findJwPlayer', context)(video), null, 'another player\'s instance is not used');
+  view.jwplayer = undefined; assert.equal(vm.runInContext('findJwPlayer', context)(video), null);
+  view.jwplayer = () => { throw new Error('PRIVATE'); }; assert.equal(vm.runInContext('findJwPlayer', context)(video), null);
 });
 
 test('a stale, foreign or malformed key changes nothing', () => {

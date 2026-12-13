@@ -38,9 +38,9 @@
   const preferences = shape({ theme: themeId, layout: choice(['classic', 'toolbar']), keepVisible: bool, textScale: choice([100, 125, 150]), highContrast: bool, reduceMotion: bool });
   // The video's own audio and subtitle tracks (D-06): a short plain-text label per track, never in a report.
   // Source, kind, index and the track's short fingerprint; "-1" (subtitles off) has none.
-  const mediaTrackKey = value => typeof value === 'string' && /^(hls|shaka|vjs|native):[at]:(?:-1|\d{1,3}:[0-9a-z]{1,7})$/.test(value) ? value : undefined;
+  const mediaTrackKey = value => typeof value === 'string' && /^(jw|hls|shaka|vjs|native):[at]:(?:-1|\d{1,3}:[0-9a-z]{1,7})$/.test(value) ? value : undefined;
   const mediaTrackItem = shape({ key: mediaTrackKey, label: value => typeof value === 'string' && value.length <= 90 ? value : undefined, active: bool });
-  const mediaTracks = shape({ source: choice(['none', 'hls', 'shaka', 'vjs', 'native']), audio: array(mediaTrackItem, 16), text: array(mediaTrackItem, 32) });
+  const mediaTracks = shape({ source: choice(['none', 'jw', 'hls', 'shaka', 'vjs', 'native']), audio: array(mediaTrackItem, 16), text: array(mediaTrackItem, 32) });
   const stateSpec = {
     owner: value => cleanSession(value) || undefined, revision, hasVideo: bool, fullscreen: bool, hudCollapsed: bool, hudPlacement: nullable(placement), hudPreferences: preferences, paused: bool, muted: bool, pipActive: bool,
     width: num(0, 16384, true), height: num(0, 8640, true), rate: num(0, 16), requestedRate: num(0.25, 3),
@@ -55,7 +55,7 @@
   };
   function cleanState(value) { return record(value, stateSpec) || null; }
   const commandValues = {
-    speed: num(0.25, 3), volume: num(0, 300), seek: choice([-30, -10, 10, 30]),
+    speed: num(0.25, 3), volume: num(0, 300), seek: choice([-60, -30, -10, -5, 5, 10, 30, 60]),
     audio: choice(['stereo', 'mono']), quality: num(0, 127, true), target: num(-1, 31, true),
     adapter: choice(adapters.filter(item => item !== 'unknown')), filters, appearance,
     'subtitle-visible': bool, 'subtitle-offset': choice([-1000, -500, -250, -100, -50, 0, 50, 100, 250, 500, 1000]),
@@ -119,7 +119,7 @@
       level: choice(['INFO', 'WARN', 'ERROR']), event: choice(Object.keys(eventFields)) });
     if (!event || !value.details || typeof value.details !== 'object') return undefined;
     event.details = {};
-    const ranges = { rate: [0.25, 3], percent: [0, 300], mono: [0, 1], delta: [-30, 30], height: [0, 4320], reactInvoked: [0, 1], ivsInvoked: [0, 1],
+    const ranges = { rate: [0.25, 3], percent: [0, 300], mono: [0, 1], delta: [-60, 60], height: [0, 4320], reactInvoked: [0, 1], ivsInvoked: [0, 1],
       offsetMs: [-21600000, 21600000], driftMsPerMinute: [-3000, 3000] };
     for (const key of eventFields[event.event]) {
       if (!Object.hasOwn(value.details, key)) continue;
@@ -145,7 +145,7 @@
         adaptiveMode: choice(['auto', 'manual', 'unknown']), playerLevelCount: nullable(choice(count)), knownResolutionCount: nullable(choice(count)),
         manifestObserved: bool, declaredLevelCount: nullable(choice(count)), playlistMapping: choice(['unknown', 'shared-playlist', 'distinct-playlists']) }),
       cdnMeasurementStatus: choice(['not-tested', 'no-video', 'no-source', 'timing-unavailable', 'resource-timing', 'head', 'http-rejected', 'timeout', 'blocked', 'unknown']),
-      trackInventory: shape({ source: choice(['none', 'hls', 'shaka', 'vjs', 'native']), audioCount: choice(count), textCount: choice(count),
+      trackInventory: shape({ source: choice(['none', 'jw', 'hls', 'shaka', 'vjs', 'native']), audioCount: choice(count), textCount: choice(count),
         trackElementCount: choice(count), nativeAudioApi: bool }),
       playerLibraries: array(choice(['hlsjs', 'shaka', 'videojs', 'dashjs', 'jwplayer', 'plyr', 'clappr', 'playerjs', 'artplayer', 'dplayer', 'fluidplayer', 'flowplayer', 'mediaelement']), 13),
       recentEvents: array(cleanEvent, 20), problem: choice(['unspecified', 'detection', 'quality', 'speed', 'volume', 'subtitles', 'pip', 'hud'])
