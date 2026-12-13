@@ -126,6 +126,12 @@ test('events reject unknown fields, nested objects, invalid values and prototype
   assert.deepEqual(events[4].details, { percent: 125 });
 });
 
+test('a 60-second seek keeps its step in the report (v0.8.7.1)', () => {
+  const h = harness();
+  h.run(`addDiagnosticLog('INFO', 'SEEK_REQUESTED', { delta: -60 }); addDiagnosticLog('INFO', 'SEEK_REQUESTED', { delta: 5 }); addDiagnosticLog('INFO', 'SEEK_REQUESTED', { delta: 61 });`);
+  assert.deepEqual(h.payload().recentEvents.map(event => event.details), [{ delta: -60 }, { delta: 5 }, {}]);
+});
+
 test('PiP diagnostics retain only fixed categories, never exception content',()=>{
   const h=harness();h.run(`for(const event of ['PIP_ACTIVATION_REQUIRED','PIP_POLICY_BLOCKED','PIP_NOT_READY','PIP_UNSUPPORTED'])addDiagnosticLog('WARN',event,{message:'PRIVATE_URL',stack:'PRIVATE_STACK'});`);
   const events=h.payload().recentEvents;assert.equal(events.length,4);assert.ok(events.every(event=>Object.keys(event.details).length===0));
@@ -275,6 +281,9 @@ test('track inventory tells where tracks were looked for and how many, never a l
   assert.equal(broken.trackInventory.source, 'none');
   const vjs = harness({ tracks: { source: 'vjs', audio: [{}, {}], text: [{ label: 'PRIVATE_LABEL' }] } }).payload();
   assert.deepEqual([vjs.trackInventory.source, vjs.trackInventory.audioCount, vjs.trackInventory.textCount], ['vjs', '2-4', '1']);
+  const jw = harness({ tracks: { source: 'jw', audio: [{}, {}], text: [{ label: 'PRIVATE_LABEL' }, {}, {}, {}, {}], offset: 1 } }).payload();
+  assert.deepEqual([jw.trackInventory.source, jw.trackInventory.audioCount, jw.trackInventory.textCount], ['jw', '2-4', '5+']);
+  assert.equal(JSON.stringify(jw).includes('PRIVATE'), false);
 });
 
 test('diagnostics discard an old adapter, inventory and requested quality after a source change', () => {

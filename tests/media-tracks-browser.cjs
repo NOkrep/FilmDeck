@@ -2,6 +2,7 @@
 // Real Hls.js (tests/artifacts/runtime, checksum-verified by prepare-browser-fixtures.cjs) plays the committed
 // tests/fixtures/hls-tracks stream (two audio and two subtitle renditions). A plain <video> with two <track>
 // elements covers the browser's own lists, and a cross-origin frame covers the top panel driving the frame.
+// A JW Player stand-in in a cross-origin frame covers JW's own track API and the 5/60 s seek steps crossing frames.
 // node tests/media-tracks-browser.cjs --engine=firefox|chromium [--shaka]
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const {createDriver,easyRead,until}=require('./resource-driver.cjs');
@@ -29,18 +30,30 @@ const nativePage=`<!doctype html><meta charset="utf-8"><style>body{margin:0;back
 <track kind="subtitles" srclang="tr" label="Türkçe" src="/fixtures/hls-tracks/sub-tr.vtt"><track kind="subtitles" srclang="en" label="English" src="/fixtures/hls-tracks/sub-en.vtt"></video><script>
 const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');setInterval(()=>{ctx.fillStyle='#213847';ctx.fillRect(0,0,640,360);},100);
 const video=document.querySelector('video');video.srcObject=canvas.captureStream(10);video.play().catch(()=>{});</script>`;
+// JW Player itself is licensed and not fetched; this stand-in exposes the public API calls FilmDeck uses (getAudioTracks,
+// getCaptionsList with its "Off" entry first, get/setCurrent…). The video records every position it is sent to.
+const jwPage=`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}video{width:640px;height:360px}</style>
+<div class="jwplayer" id="jw-1"><video muted autoplay playsinline></video></div><script>
+const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');setInterval(()=>{ctx.fillStyle='#213847';ctx.fillRect(0,0,640,360);},100);
+const video=document.querySelector('video');video.srcObject=canvas.captureStream(10);video.play().catch(()=>{});
+let position=300;window.seeks=[];Object.defineProperty(video,'currentTime',{configurable:true,get(){return position;},set(value){window.seeks.push(value);position=value;}});
+const api=window.jwApi={audio:0,captions:0,getContainer:()=>document.getElementById('jw-1'),
+  getAudioTracks:()=>[{name:'Türkçe',language:'tr'},{name:'English',language:'en'}],getCurrentAudioTrack(){return this.audio;},setCurrentAudioTrack(index){this.audio=index;},
+  getCaptionsList:()=>[{id:'off',label:'Off'},{id:'1',label:'Türkçe',language:'tr'},{id:'2',label:'English',language:'en'}],getCurrentCaptions(){return this.captions;},setCurrentCaptions(index){this.captions=index;}};
+window.jwplayer=id=>id===undefined||id==='jw-1'?api:{};</script>`;
 const serve=(req,res)=>{const url=new URL(req.url,'http://x');
   if(url.pathname==='/runtime/hls.min.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(runtime));return;}
   if(url.pathname==='/runtime/video.min.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(vjsRuntime));return;}
   if(includeShaka&&url.pathname==='/runtime/shaka-player.compiled.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(shakaRuntime));return;}
   if(includeShaka&&url.pathname==='/shaka'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(shakaPage);return;}
+  if(url.pathname==='/jw'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(jwPage);return;}
   if(url.pathname==='/vjs'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(vjsPage);return;}
   if(url.pathname.startsWith('/fixtures/')){const file=path.join(root,path.normalize(url.pathname.slice(10)));
     if(!file.startsWith(root)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}
     res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Access-Control-Allow-Origin':'*'});res.end(fs.readFileSync(file));return;}
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(url.pathname==='/native'?nativePage:hlsPage);};
 const media=http.createServer(serve),parent=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
-  res.end(`<!doctype html><body style="margin:0"><iframe style="width:700px;height:420px" allow="autoplay" src="http://127.0.0.1:${media.address().port}/hls"></iframe></body>`);});
+  res.end(`<!doctype html><body style="margin:0"><iframe style="width:700px;height:420px" allow="autoplay" src="http://127.0.0.1:${media.address().port}/${new URL(req.url,'http://x').searchParams.get('p')==='jw'?'jw':'hls'}"></iframe></body>`);});
 const visible=id=>{const node=document.getElementById(id);return !!node&&node.getClientRects().length>0;};
 const options=id=>[...document.querySelectorAll(`#${id} [data-pvc-value]`)].map(node=>({label:node.textContent,on:node.classList.contains('pvc-tb-on')}));
 const pick=([id,label])=>{const node=[...document.querySelectorAll(`#${id} [data-pvc-value]`)].find(item=>item.textContent===label);if(!node)return false;node.click();return true;};
@@ -136,6 +149,42 @@ try{
   assert.ok(relayed.playerLibraries.includes('hlsjs'),'the report names Hls.js among the frame\'s libraries');
   assert.equal(/Türkçe|English/.test(JSON.stringify(relayed)),false,'no track label reaches the report');
   await driver.pointerClick(top,'#pvc-close-modal-btn');
+
+  // JW Player in a cross-origin frame: its own track API, and every toolbar seek step reaches the frame (v0.8.7.1).
+  const jwTop=await driver.open(`http://127.0.0.1:${parent.address().port}/?p=jw`);
+  let jwFrame=null;
+  for(let i=0;i<100&&!jwFrame;i++){await new Promise(resolve=>setTimeout(resolve,100));for(const frame of await driver.frames(jwTop))if(await driver.evaluate(frame.target,()=>!!window.jwApi&&document.querySelector('video').readyState>=2).catch(()=>false))jwFrame=frame.target;}
+  assert.ok(jwFrame,'JW frame ready');
+  await driver.toolbar(jwTop);
+  await until(driver,jwTop,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','JW top panel opens');
+  await driver.evaluate(jwTop,()=>document.getElementById('pvc-a11y-keepVisible').click());
+  await until(driver,jwTop,()=>document.querySelectorAll('#pvc-tb-audiotracks-list [data-pvc-value]').length===2,'the frame reports JW\'s audio tracks');
+  assert.deepEqual(await driver.evaluate(jwTop,options,'pvc-tb-audiotracks-list'),[{label:'Türkçe',on:true},{label:'English',on:false}]);
+  assert.equal(await driver.evaluate(jwTop,pick,['pvc-tb-audiotracks-list','English']),true);
+  await until(driver,jwFrame,()=>window.jwApi.audio===1,'JW switches to the English audio');
+  await until(driver,jwTop,()=>document.querySelectorAll('#pvc-tb-subtracks-list [data-pvc-value]').length===3,'JW captions listed');
+  assert.deepEqual(await driver.evaluate(jwTop,options,'pvc-tb-subtracks-list'),[{label:'Off',on:true},{label:'Türkçe',on:false},{label:'English',on:false}],'JW\'s own "Off" entry is not a second Off');
+  assert.equal(await driver.evaluate(jwTop,pick,['pvc-tb-subtracks-list','English']),true);
+  await until(driver,jwFrame,()=>window.jwApi.captions===2,'JW shows the English captions');
+  await until(driver,jwTop,()=>document.querySelector('#pvc-tb-subtracks-list .pvc-tb-on')?.textContent==='English','the top list follows JW');
+  assert.equal(await driver.evaluate(jwTop,pick,['pvc-tb-subtracks-list','Off']),true);
+  await until(driver,jwFrame,()=>window.jwApi.captions===0,'Off turns JW captions off');
+  for(const step of [60,5]){
+    await driver.evaluate(jwTop,step=>document.querySelector(`[data-pvc-step="${step}"]`).click(),step);
+    await driver.evaluate(jwTop,()=>document.getElementById('pvc-tb-seek-fwd').click());
+    await until(driver,jwFrame,step=>window.seeks.at(-1)===300+step,`+${step} s reaches the frame`,step);
+    await driver.evaluate(jwTop,()=>document.getElementById('pvc-tb-seek-back').click());
+    await until(driver,jwFrame,()=>window.seeks.at(-1)===300,`-${step} s reaches the frame`);
+  }
+  await easyRead(driver,jwTop);
+  await driver.pointerClick(jwTop,'#pvc-tab-settings');await driver.pointerClick(jwTop,'#pvc-report-err-btn');
+  await until(driver,jwTop,()=>!!document.querySelector('#pvc-modal-code-block')?.textContent,'JW frame report preview');
+  const jwReport=await driver.evaluate(jwTop,()=>JSON.parse(document.querySelector('#pvc-modal-code-block').textContent));
+  assert.deepEqual({source:jwReport.trackInventory.source,audio:jwReport.trackInventory.audioCount,text:jwReport.trackInventory.textCount},{source:'jw',audio:'2-4',text:'2-4'});
+  assert.ok(jwReport.playerLibraries.includes('jwplayer'));
+  assert.deepEqual(jwReport.recentEvents.filter(event=>event.event==='SEEK_REQUESTED').map(event=>event.details.delta),[60,-60,5,-5],'the report keeps the 60 s steps');
+  assert.equal(/Türkçe|English/.test(JSON.stringify(jwReport)),false,'no JW track label reaches the report');
+  await driver.pointerClick(jwTop,'#pvc-close-modal-btn');
 
   if(includeShaka){
     const shaka=await driver.open(`http://127.0.0.1:${media.address().port}/shaka`);

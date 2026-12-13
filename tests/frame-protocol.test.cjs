@@ -70,9 +70,12 @@ test('report relay strips comments, deletion preferences, DOM/URL extras and fre
   assert.deepEqual(cleaned.recentEvents[0].details, { rate: 1.5 });
   assert.equal(cleaned.userComments, undefined); assert.equal(cleaned.deleteAfterResolutionRequested, undefined);
   input.recentEvents[0].ageSeconds = 1; assert.equal(protocol.cleanReport(input), null);
+  const seek = delta => protocol.cleanReport(report({ recentEvents: [{ ageSeconds: 5, level: 'INFO', event: 'SEEK_REQUESTED', details: { delta } }] }));
+  assert.deepEqual(json(seek(60)).recentEvents[0].details, { delta: 60 }); assert.equal(seek(61), null);
   assert.equal(protocol.cleanReport(report({ platform: 'PRIVATE_DOMAIN' })), null);
   // Track inventory: counts and fixed library names only (v0.8.6.2).
   assert.deepEqual(protocol.cleanReport(report()).playerLibraries, ['jwplayer']);
+  assert.equal(protocol.cleanReport(report({ trackInventory: { source: 'jw', audioCount: '2-4', textCount: '5+', trackElementCount: '0', nativeAudioApi: false } })).trackInventory.source, 'jw');
   for (const bad of [{ playerLibraries: ['PRIVATE_LIB'] }, { playerLibraries: 'jwplayer' },
     { trackInventory: { source: 'native', audioCount: 2, textCount: '0', trackElementCount: '0', nativeAudioApi: false } },
     { trackInventory: { source: 'native', audioCount: '0', textCount: '0', trackElementCount: '0' } },
@@ -95,6 +98,12 @@ test('reply relay permits only bounded manual timing and validated diagnostic pa
   assert.equal(protocol.cleanCommand({ name: 'hud-preferences', value: { ...preferences, layout: 'https://private.invalid/' }, owner, revision: 1 }), null);
   for (const step of [-1000, -250, -50, 0, 50, 250, 1000]) assert.equal(protocol.cleanCommand({ name: 'subtitle-offset', value: step, owner, revision: 1 }).value, step);
   for (const step of [200, 5000, 0.5]) assert.equal(protocol.cleanCommand({ name: 'subtitle-offset', value: step, owner, revision: 1 }), null);
+  // Every seek the toolbar offers must cross into an embedded player's frame: 5 s and 60 s steps were dropped there (v0.8.7.1).
+  const source = fs.readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+  const steps = JSON.parse(/const TOOLBAR_SEEK_STEPS = (\[[\d,\s]+\]);/.exec(source)[1]);
+  const jumps = JSON.parse(/opts\('seek', (\[[-\d,\s]+\])/.exec(source)[1]);
+  for (const step of [...steps.flatMap(value => [value, -value]), ...jumps, -10, 10, -30, 30]) assert.equal(protocol.cleanCommand({ name: 'seek', value: step, owner, revision: 1 })?.value, step, `seek ${step}`);
+  for (const step of [0, 15, -61, 120, 0.5, '10']) assert.equal(protocol.cleanCommand({ name: 'seek', value: step, owner, revision: 1 }), null);
   assert.equal(protocol.cleanState({ ...state(), hudPreferences: { ...preferences, theme: 'x'.repeat(33) } }), null);
   assert.deepEqual(Object.keys(protocol.cleanState({ ...state(), hudPreferences: { ...preferences, privateText: 'PRIVATE' } }).hudPreferences).sort(), Object.keys(preferences).sort());
   assert.equal(protocol.cleanReply({ id: 1, owner, ok: false, code: 'failed', pingStatus: 'blocked' }).pingStatus, 'blocked');

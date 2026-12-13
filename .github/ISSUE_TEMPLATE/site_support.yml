@@ -1,0 +1,54 @@
+name: Site uyumluluğu ve oynatıcı hatası · Site compatibility and player bug
+description: Bir sitede FilmDeck videoyu bulamıyor ya da bir denetim çalışmıyor. · FilmDeck cannot find the video on a site, or a control does not work.
+title: "[Hata / Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Türkçe.** Teşhis raporunu almak için FilmDeck araç çubuğunda **Sorun bildir** düğmesine basın (Kolay okunur düzende: Ayarlar sekmesindeki Teşhis düğmesi). Önizlemeyi okuyun, sonra JSON'u kopyalayıp aşağıya yapıştırın.
+
+        Rapor (şema 3, v0.8.6.2 ve sonrası) teknik durum, sayılar ve sabit olay kodları içerir. Sayfa adresi, sayfa başlığı, video adı, ses ve altyazı parçalarının adları ve altyazı metni rapora girmez. Sitenin alan adı yalnız **Site bilgisini rapora ekle** kutusunu işaretlerseniz, açıklamanız yalnız **Kendi açıklamamı rapora ekle** kutusunu işaretlerseniz eklenir. Açıklama kendiliğinden anonimleştirilmez: ad, e-posta, IP, izleme bağlantısı, token veya hesap bilgisi yazmayın. Bu issue GitHub hesabınızla ilişkilendirilir.
+
+        **English.** To get the diagnostic report, press **Report a problem** on the FilmDeck toolbar (in the Easy-read layout: the report button on the Settings tab). Read the preview, then copy the JSON and paste it below.
+
+        The report (schema 3, v0.8.6.2 and later) holds technical state, counts and fixed event codes. The page address, page title, video name, the names of audio and subtitle tracks and subtitle text never enter it. The site's domain is added only if you tick **Include site information in the report**, and your comment only if you tick **Include my comment in the report**. Comments are not anonymised automatically: do not write names, email addresses, IP addresses, tracking links, tokens or account details. This issue is linked to your GitHub account.
+  - type: textarea
+    id: report
+    attributes:
+      label: Teşhis raporu (JSON) · Diagnostic report (JSON)
+      description: FilmDeck'ten kopyaladığınız JSON; kod bloğu olarak kalır. · The JSON copied from FilmDeck; it stays a code block.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Ne oldu? · What happened?
+      description: |
+        Ne yaptınız, ne bekliyordunuz, ne oldu? Örnek: "Araç çubuğunda 60 sn ileri sardım, video yerinde kaldı." Sitenin oynatıcısında görünüp FilmDeck'te görünmeyen seçenekleri (ör. 2 ses, 5 altyazı) sayıyla yazın.
+        What did you do, what did you expect, and what happened? Example: "I skipped 60 s forward on the toolbar and the video stayed where it was." List options the site's player shows but FilmDeck does not (e.g. 2 audio, 5 subtitles) by count.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Tarayıcı ve sürümü (isteğe bağlı) · Browser and version (optional)
+      description: Rapor yalnız tarayıcı ailesini içerir. · The report names only the browser family.
+      placeholder: "Firefox 162, Chrome 152, Edge 152…"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Paylaşmadan önce · Before sharing
+      options:
+        - label: Önizlemeyi okudum; raporda ve açıklamada kişisel bilgi yok. · I read the preview; the report and comment contain no personal information.
+          required: true
+  - type: checkboxes
+    id: deletion
+    attributes:
+      label: İsteğe bağlı silme talebi · Optional deletion request
+      description: |
+        Bu bir taleptir, otomatik silme garantisi değildir. Silme, platformun olanaklarına ve yetkili kişinin işlemine bağlıdır; daha önce alınmış kopyaların kaldırılması garanti edilemez.
+        This is a request, not an automatic deletion guarantee. Deletion depends on the platform and an authorised maintainer; removal of existing copies is not guaranteed.
+      options:
+        - label: Sorun çözüldüğünde bu issue'nun ve raporun silinmesini talep ediyorum. · I request deletion of this issue and report after the problem is resolved.

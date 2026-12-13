@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.7 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.7.1 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.7';
+  const EXTENSION_VERSION = '0.8.7.1';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -1843,6 +1843,27 @@
     return null;
   }
 
+  // JW Player keeps its audio and caption lists to itself: no exposed Hls.js, no <track>, no audioTracks (v0.8.7.1).
+  // Its container is the ".jwplayer" element whose id names the instance; the instance must contain this very video.
+  function findJwPlayer(video) {
+    if (!video) return null;
+    const view = video.ownerDocument?.defaultView || window;
+    let jw = null;
+    try { jw = view.jwplayer; } catch (_) { return null; }
+    if (typeof jw !== 'function') return null;
+    const container = video.closest?.('.jwplayer');
+    const candidates = [];
+    try { if (container?.id) candidates.push(jw(container.id)); } catch (_) {}
+    try { candidates.push(jw()); } catch (_) {}
+    for (const candidate of candidates) {
+      try {
+        if (candidate && typeof candidate.getAudioTracks === 'function' && typeof candidate.getCaptionsList === 'function'
+            && candidate.getContainer?.()?.contains?.(video)) return candidate;
+      } catch (_) {}
+    }
+    return null;
+  }
+
   function findYouTubePlayer(video, hint) {
     if (!video || video.readyState === 0) return null;
     const doc = video.ownerDocument || document;
@@ -2061,7 +2082,7 @@
     const safeDetails = {};
     const ranges = {
       rate: [0.25, 3, 0.01], percent: [0, 300, 1], mono: [0, 1, 1],
-      delta: [-30, 30, 1], height: [0, 4320, 1],
+      delta: [-60, 60, 1], height: [0, 4320, 1],
       reactInvoked: [0, 1, 1], ivsInvoked: [0, 1, 1],
       offsetMs: [-21600000, 21600000, 10], driftMsPerMinute: [-3000, 3000, 1]
     };
@@ -3357,7 +3378,7 @@
   // A key names the source, the kind, the index and a short fingerprint of the track ("hls:a:1:k3x9q2",
   // "native:t:-1" is subtitles off). The fingerprint ties a key to that very track: if the player reorders or
   // replaces its list, an old key no longer matches and nothing is chosen. Labels are plain text for the panel only.
-  const MEDIA_TRACK_KEY = /^(hls|shaka|vjs|native):([at]):(?:(-1)|(\d{1,3}):([0-9a-z]{1,7}))$/;
+  const MEDIA_TRACK_KEY = /^(jw|hls|shaka|vjs|native):([at]):(?:(-1)|(\d{1,3}):([0-9a-z]{1,7}))$/;
   function mediaTrackFingerprint(...parts) {
     let hash = 0x811c9dc5; // FNV-1a over the track's own identity fields; never shown, only compared.
     for (const char of parts.map(part => String(part ?? '')).join('\u0001')) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
@@ -3375,7 +3396,16 @@
   function isOwnSubtitleTrack(track, video) {
     return ['subtitles', 'captions'].includes(track?.kind) && track !== video.__nokSubtitleTrack && track.label !== 'NOk Harici Altyazı';
   }
+  // JW Player's caption list starts with its own "Off" entry; FilmDeck's list holds only real tracks.
+  function jwCaptionOffset(list) { return String(list?.[0]?.id ?? '').toLowerCase() === 'off' ? 1 : 0; }
   function mediaTrackSources(video, player) {
+    // JW first: it may run an Hls.js of its own, and switching that directly would leave JW's menu out of step.
+    const jw = findJwPlayer(video);
+    if (jw) {
+      const audio = Array.from(jw.getAudioTracks() || []), captions = Array.from(jw.getCaptionsList() || []);
+      const offset = jwCaptionOffset(captions), text = captions.slice(offset);
+      if (audio.length > 1 || text.length > 0) return { source: 'jw', jw, audio, text, offset };
+    }
     const hls = findLibraryPlayer(video, 'hls', player);
     if (hls && (hls.audioTracks?.length > 1 || hls.subtitleTracks?.length > 0)) return { source: 'hls', hls };
     const shaka = findLibraryPlayer(video, 'shaka', player);
@@ -3393,7 +3423,13 @@
     try {
       const found = mediaTrackSources(video, player);
       let audio = [], text = [];
-      if (found.source === 'hls') {
+      if (found.source === 'jw') {
+        const currentAudio = found.jw.getCurrentAudioTrack?.(), currentCaptions = found.jw.getCurrentCaptions?.();
+        audio = found.audio.map((track, i) => ({ label: mediaTrackLabel(track.name ?? track.label, track.language, i), active: currentAudio === i,
+          id: mediaTrackFingerprint(track.name, track.label, track.language, track.groupid) }));
+        text = found.text.map((track, i) => ({ label: mediaTrackLabel(track.label ?? track.name, track.language, i), active: currentCaptions === i + found.offset,
+          id: mediaTrackFingerprint(track.id, track.label, track.language, track.kind) }));
+      } else if (found.source === 'hls') {
         const hls = found.hls;
         audio = (hls.audioTracks || []).map((track, i) => ({ label: mediaTrackLabel(track.name, track.lang, i), active: hls.audioTrack === i,
           id: mediaTrackFingerprint(track.id, track.groupId, track.name, track.lang, track.url) }));
@@ -3437,7 +3473,12 @@
     if (live.source !== source || (index >= 0 && list[index]?.key !== key)) return false;
     try {
       const found = mediaTrackSources(video, player);
-      if (source === 'hls') {
+      if (source === 'jw') {
+        if (kind === 'a') found.jw.setCurrentAudioTrack(index);
+        else if (index >= 0) found.jw.setCurrentCaptions(index + found.offset);
+        else if (found.offset === 1) found.jw.setCurrentCaptions(0);
+        else return false;
+      } else if (source === 'hls') {
         if (kind === 'a') found.hls.audioTrack = index;
         else { found.hls.subtitleTrack = index; if (index >= 0) found.hls.subtitleDisplay = true; }
       } else if (source === 'shaka') {
@@ -5903,10 +5944,11 @@
     try {
       const found = mediaTrackSources(video, player);
       let audio = 0, text = 0;
-      if (found.source === 'hls') { audio = found.hls.audioTracks?.length || 0; text = found.hls.subtitleTracks?.length || 0; }
+      if (found.source === 'jw') { audio = found.audio.length; text = found.text.length; }
+      else if (found.source === 'hls') { audio = found.hls.audioTracks?.length || 0; text = found.hls.subtitleTracks?.length || 0; }
       else if (found.source === 'shaka') { audio = found.shaka.getAudioLanguagesAndRoles?.()?.length || 0; text = found.shaka.getTextTracks?.()?.length || 0; }
       else { audio = found.audio.length; text = found.text.length; }
-      result.source = diagnosticChoice(found.source, ['hls', 'shaka', 'vjs', 'native'], 'none');
+      result.source = diagnosticChoice(found.source, ['jw', 'hls', 'shaka', 'vjs', 'native'], 'none');
       result.audioCount = diagnosticCount(audio); result.textCount = diagnosticCount(text);
       result.trackElementCount = diagnosticCount(video.querySelectorAll?.('track').length || 0);
     } catch (_) {}
