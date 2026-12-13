@@ -158,7 +158,7 @@ Uiverse is a great place for anyone looking for free and open UI components; the
 
 ### License
 
-FilmDeck is distributed under the GNU General Public License, version 3 or (at your option) any later version: [GPL-3.0-or-later](LICENSE). Anyone who modifies and distributes it must also provide the source code under the same license. The copyright notice is in the [Lisans](#lisans) section above.
+FilmDeck is distributed under the GNU General Public License, version 3 or, at your option, any later version: [GPL-3.0-or-later](LICENSE). Anyone who modifies and distributes it must also provide the source code under the same license. The copyright notice is in the [Lisans](#lisans) section above.
 
 Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Both files are included in the release packages. v0.8.6.2 and earlier were released under the MIT license; MIT still applies to those versions.
 
