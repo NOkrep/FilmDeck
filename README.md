@@ -1,8 +1,8 @@
 # FilmDeck by NOk (v0.8.7 — kaynak geliştirmesi)
 
-Sitelerin farklı ve eksik video denetimleri yerine her sitede aynı, tek bir denetim çubuğu. Firefox ve Chromium (Chrome, Edge, Brave, Opera) için Manifest V3 eklentisi.
+**Türkçe** · [English](#english)
 
-*One control bar for every video site: speed, volume, quality, subtitles, picture and themes — in Firefox and Chromium.*
+Sitelerin farklı ve eksik video denetimleri yerine her sitede aynı, tek bir denetim çubuğu. Firefox ve Chromium (Chrome, Edge, Brave, Opera) için Manifest V3 eklentisi.
 
 ## Neler var
 
@@ -89,3 +89,77 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
 Geliştirici: NOkrep ([GitHub](https://github.com/NOkrep/FilmDeck)). Sorun bildirmek için eklentideki Teşhis Raporu veya [GitHub Issues](https://github.com/NOkrep/FilmDeck/issues).
+
+---
+
+## English
+
+One control bar that works the same on every video site, instead of each site's different and often incomplete controls. A Manifest V3 extension for Firefox and Chromium (Chrome, Edge, Brave, Opera).
+
+### Features
+
+- **Toolbar with four groups:** Player (speed, `« 10s »` seek, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, help), Accessibility.
+- **Easy-read layout:** the classic panel, with 100/125/150% size steps.
+- **Embedded players:** videos inside iframes are controlled from a single panel on the top page; in fullscreen the panel comes along with the video.
+- **Picture-in-picture, keyboard shortcuts and a privacy-preserving diagnostic report.**
+
+### Install
+
+FilmDeck is not in any store yet; it is installed as a ZIP from the [GitHub releases](https://github.com/NOkrep/FilmDeck/releases). Download the ZIP for your browser: `filmdeck-chrome-…zip` for Chrome, Edge, Brave and Opera, `filmdeck-firefox-…zip` for Firefox.
+
+**Chrome / Edge / Brave / Opera (121+):**
+
+1. Right-click the ZIP, choose *Extract All* and extract it to a **permanent folder**, for example `C:\FilmDeck`. The browser reads the extension from this folder every time it starts; do not delete or move it.
+2. Type `chrome://extensions` in the address bar (`edge://extensions` in Edge) and turn on *Developer mode*.
+3. Click *Load unpacked* and select the folder that contains `manifest.json`. Do not drag the ZIP onto the page; the browser does not install from a ZIP.
+4. Reload any open video pages. The panel opens from the FilmDeck icon in the toolbar (if the icon is hidden, pin it from the puzzle-piece icon).
+
+**Firefox (121+):** extract the ZIP to a folder → `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → `manifest.json` in the folder. A temporary add-on is removed when Firefox closes and has to be loaded again each time.
+
+**From source (for developers):** follow the same steps but select the repository folder instead of the extracted ZIP.
+
+#### If installation goes wrong
+
+- **"Manifest file is missing or unreadable":** the selected folder must contain `manifest.json` directly. You may have picked the folder one level above or below.
+- **The extension looks broken or shows errors, then fixes itself after a while:** if you extracted the ZIP into a folder synced by OneDrive (Desktop, Documents), the files may not have been downloaded to the computer yet. Extract the ZIP into a folder that is not synced and load it again. Do the same if you extracted it into a temporary folder.
+- **The extension shows errors:** click the reload (↻) button on the FilmDeck card on the extensions page, then reload the video page.
+- **The panel opens and disappears at once:** reload the page that was already open before you installed FilmDeck.
+- If the problem continues, report it with the extension's Diagnostic report or on [GitHub Issues](https://github.com/NOkrep/FilmDeck/issues).
+
+### Privacy
+
+- **Zero storage:** no cookies, `localStorage` or `chrome.storage`; preferences stay in memory only while the page is open.
+- **Permissions:** `activeTab` and `scripting`; `host_permissions` is empty. Content scripts load automatically on matching pages and frames; the panel opens only when you ask for it.
+- **Diagnostic report:** contains no full address, domain name, time, playback position or page text. Nothing is sent automatically; you preview the report first and share it only if you want to.
+
+### Thanks
+
+FilmDeck is what it is thanks to people who share their work openly. Thank you to all of them; we enjoyed using their work and happily recommend it.
+
+**Components whose code we adapted** (via [Uiverse](https://uiverse.io/), under the MIT license; the license text is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
+
+- [Voxybuns — buttons](https://uiverse.io/Voxybuns/lucky-fireant-71): the pressed feel of the dialog buttons.
+- [WhiteNervosa — checkboxes](https://uiverse.io/WhiteNervosa/green-donkey-82) (a variation of work by @mrhyddenn): the checkboxes in the diagnostic report.
+- [gharsh11032000 (Harsh Gupta) — switches](https://uiverse.io/gharsh11032000/brave-pug-20): the accessibility preferences.
+- [Nawsome — loader](https://uiverse.io/Nawsome/slimy-tiger-93): shown while a CDN measurement runs.
+- [eslam-hany (Eslam Hany) — text field](https://uiverse.io/eslam-hany/strange-goose-48): the report comment.
+- [german_7619 (German Rozó) — tabs](https://uiverse.io/german_7619/brown-sloth-50), a variation by Spacious74 (VishalS): the vertical tabs in the panel.
+
+Uiverse is a great place for anyone looking for free and open UI components; the components' code is also kept in the [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) archive.
+
+**What inspired us:**
+
+- [SevenGrid](https://sevengrid.app/): the names and colour palettes of the 20 themes come from its themes, with contrast adjusted for readability. No code, text or images from the site are used.
+- [GitHub Octicons](https://github.com/primer/octicons): the GitHub mark in the diagnostic dialog. The mark is subject to GitHub's [logo guidelines](https://github.com/logos) and does not imply that GitHub endorses FilmDeck.
+
+**Open-source players FilmDeck works with:** on sites that use these players, FilmDeck controls quality and tracks through their own interfaces; their code is not included in the package: [Video.js](https://github.com/videojs/video.js), [hls.js](https://github.com/video-dev/hls.js), [Shaka Player](https://github.com/shaka-project/shaka-player), [dash.js](https://github.com/Dash-Industry-Forum/dash.js).
+
+**During development:** tests run in real Firefox and Chromium with [Playwright](https://playwright.dev/). The W3C [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/) and [ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) guides shaped our keyboard, focus and contrast decisions.
+
+### License
+
+FilmDeck is distributed under the GNU General Public License, version 3 or (at your option) any later version: [GPL-3.0-or-later](LICENSE). Anyone who modifies and distributes it must also provide the source code under the same license. The copyright notice is in the [Lisans](#lisans) section above.
+
+Third-party notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Both files are included in the release packages. v0.8.6.2 and earlier were released under the MIT license; MIT still applies to those versions.
+
+Developer: NOkrep ([GitHub](https://github.com/NOkrep/FilmDeck)). To report a problem, use the extension's Diagnostic report or [GitHub Issues](https://github.com/NOkrep/FilmDeck/issues).
