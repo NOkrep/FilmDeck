@@ -12,9 +12,10 @@ const refuseConsent=()=>{if(!/consent\./.test(location.hostname)&&!document.quer
 const watchLinks=()=>[...new Set([...document.querySelectorAll('a[href*="/watch?v="]')].map(link=>new URL(link.href).searchParams.get('v')).filter(Boolean))].slice(0,25).map(id=>'https://www.youtube.com/watch?v='+id);
 const nextVideo=()=>{const current=new URLSearchParams(location.search).get('v');const link=[...document.querySelectorAll('a[href*="/watch?v="]')].find(node=>{const rect=node.getBoundingClientRect();return rect.width>0&&rect.height>0&&new URL(node.href).searchParams.get('v')!==current;});link?.click();return !!link;};
 const sample=()=>{const video=document.querySelector('.html5-video-player video'),root=video?.closest('.html5-video-player');
-  return {ad:!!root?.classList.contains('ad-showing'),panelOpen:document.getElementById('pvc-controller-popup')?.style.display==='block',rate:video?.playbackRate??null,muted:video?.muted??null,volume:video?+video.volume.toFixed(2):null,paused:video?.paused??null,panelSpeed:document.getElementById('pvc-speed-slider')?.value??null,badge:document.getElementById('pvc-hdr-speed-badge')?.textContent??null,panelVolume:document.getElementById('pvc-volume-slider')?.value??null};};
+  const skip=[...(root?.querySelectorAll('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern')||[])].some(node=>{const rect=node.getBoundingClientRect(),style=getComputedStyle(node);return rect.width>0&&rect.height>0&&style.display!=='none'&&style.visibility!=='hidden';});
+  return {ad:!!root?.classList.contains('ad-showing'),skipShown:skip,height:video?.videoHeight??null,panelOpen:document.getElementById('pvc-controller-popup')?.style.display==='block',rate:video?.playbackRate??null,muted:video?.muted??null,volume:video?+video.volume.toFixed(2):null,paused:video?.paused??null,panelSpeed:document.getElementById('pvc-speed-slider')?.value??null,badge:document.getElementById('pvc-hdr-speed-badge')?.textContent??null,panelVolume:document.getElementById('pvc-volume-slider')?.value??null};};
 (async()=>{
-  const out={engine,videos:0,unpressedAdSamples:0,unpressedPeakRate:0,ads:0,adSeconds:0,peakRate:0,panelOpenInAd:false,after:[],status:'running'};
+  const out={engine,videos:0,skipShownSamples:0,skipClicks:0,adSeeks:0,adPeakHeight:0,unpressedAdSamples:0,unpressedPeakRate:0,ads:0,adSeconds:0,peakRate:0,panelOpenInAd:false,after:[],status:'running'};
   const finish=status=>{out.status=status;console.log(JSON.stringify(out));};
   const watchdog=setTimeout(()=>{finish('watchdog');process.exit(3);},limitMs+150000);
   const driver=await createDriver(engine,executable,args.packages||path.resolve(__dirname,'../node_modules'),{allowWeb:true,toolbarControls:true,visible:args.visible==='true',viewport:{width:1400,height:900}});
@@ -34,7 +35,11 @@ const sample=()=>{const video=document.querySelector('.html5-video-player video'
       const state=await driver.evaluate(page,sample);
       if(state.ad){out.unpressedAdSamples++;out.unpressedPeakRate=Math.max(out.unpressedPeakRate,state.rate);}
     }
-    await driver.evaluate(page,()=>{window.__nokSameDocument=true;return true;});
+    await driver.evaluate(page,()=>{window.__nokSameDocument=true;window.__nokSkipClicks=0;
+      // Measurement only (19 Dec 2026): presses of YouTube's own Skip, by anyone. FilmDeck does not press it; two tries failed (ACTIVE_WORK.md).
+      document.addEventListener('click',event=>{if(event.target?.closest?.('.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern'))window.__nokSkipClicks++;},true);
+      // Measurement only: seeks made while an ad shows.
+      window.__nokAdSeeks=0;document.addEventListener('seeking',event=>{if(event.target?.closest?.('.html5-video-player')?.classList.contains('ad-showing'))window.__nokAdSeeks++;},true);return true;});
     // One press, then a closed panel for the rest of the run. Next videos stay in the same document.
     await driver.toolbar(page);await delay(1000);
     await driver.evaluate(page,()=>{document.getElementById('pvc-close-popup-btn')?.click();return true;});
@@ -42,7 +47,7 @@ const sample=()=>{const video=document.querySelector('.html5-video-player video'
       const entered=Date.now();let inAd=false;
       while((inAd||Date.now()-entered<perVideoMs)&&Date.now()-started<limitMs+90000){
         const state=await driver.evaluate(page,sample);
-        if(state.ad){if(!inAd)out.ads++;inAd=true;out.adSeconds++;out.peakRate=Math.max(out.peakRate,state.rate);out.panelOpenInAd||=state.panelOpen;}
+        if(state.ad){if(!inAd)out.ads++;inAd=true;out.adSeconds++;if(state.skipShown)out.skipShownSamples++;out.adPeakHeight=Math.max(out.adPeakHeight,state.height||0);out.peakRate=Math.max(out.peakRate,state.rate);out.panelOpenInAd||=state.panelOpen;}
         else if(inAd){
           // The content can take seconds to load after an ad.
           for(let i=0;i<40;i++){if((await driver.evaluate(page,()=>document.querySelector('.html5-video-player video')?.readyState))>=2)break;await delay(500);}
@@ -55,6 +60,7 @@ const sample=()=>{const video=document.querySelector('.html5-video-player video'
       if(!await driver.evaluate(page,nextVideo)){finish('no-next-link');return;}
       out.videos++;await delay(1500);
     }
+    out.skipClicks=await driver.evaluate(page,()=>window.__nokSkipClicks||0);out.adSeeks=await driver.evaluate(page,()=>window.__nokAdSeeks||0);
     if(!out.after.length){finish('no-ad-seen');return;}
     assert.equal(await driver.evaluate(page,()=>window.__nokSameDocument===true),true,'the run stayed in the pressed document');
     assert.equal(out.unpressedPeakRate<=1,true,'no speed change before the first press');
