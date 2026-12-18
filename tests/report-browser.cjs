@@ -57,12 +57,19 @@ async function main(){
       for(const link of modal.querySelectorAll('a'))assert(!decodeURIComponent(link.href).includes(input.value)&&!link.href.includes('reportSchemaVersion'),'safe sharing URLs');
       let copied;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{copied=value;}}});
       await modal.querySelector('#pvc-copy-payload-btn').onclick({stopPropagation(){}});assert(copied===code.textContent,'copy matches preview');
+      // One press copies the report and opens the bilingual issue form; the report itself never enters the address.
+      const github=modal.querySelector('#pvc-open-github-link'),form=new URL(github.href);
+      assert(form.pathname.endsWith('/issues/new')&&form.searchParams.get('template')==='site_support.yml','GitHub link opens the issue form');
+      assert(!github.href.includes('reportSchemaVersion')&&!decodeURIComponent(github.href).includes(input.value),'form link carries no report');
+      copied=undefined;github.addEventListener('click',e=>e.preventDefault(),{once:true});github.click();
+      for(let i=0;i<20&&copied===undefined;i++)await new Promise(r=>setTimeout(r,25));
+      assert(copied===code.textContent,'opening GitHub copies the report');
       const select=document.querySelector('#pvc-language-select');select.value='tr';select.dispatchEvent(new Event('change',{bubbles:true}));
       assert(modal.lang==='tr'&&parsed().userComments===input.value,'TR keeps machine payload and comment');
       select.value='en';select.dispatchEvent(new Event('change',{bubbles:true}));assert(modal.lang==='en','EN report');
       comment.click();assert(!('userComments'in parsed())&&input.value===''&&input.disabled,'comment withdrawal');
       deletion.click();assert(!('deleteAfterResolutionRequested'in parsed()),'deletion withdrawal');
-      assert(!document.querySelector('video').paused,'video continues');return['no backdrop blur','private defaults','live text-only preview','safe draft links','copy equals preview','EN/TR','opt-in withdrawal','playing video'];
+      assert(!document.querySelector('video').paused,'video continues');return['no backdrop blur','private defaults','live text-only preview','safe draft links','copy equals preview','GitHub copies and opens the form','EN/TR','opt-in withdrawal','playing video'];
     });
     await driver.pointerClick(page,'#pvc-close-modal-btn');
     assert.equal(await driver.evaluate(page,()=>document.querySelectorAll('#pvc-error-modal').length),0);

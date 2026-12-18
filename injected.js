@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.7.1 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.7.2 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.7.1';
+  const EXTENSION_VERSION = '0.8.7.2';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -207,7 +207,10 @@
     'Sorun çözüldüğünde bu issue’nun / raporun silinmesini talep ediyorum.': 'I request deletion of this issue / report after the problem is resolved.',
     'Bu seçim yalnızca bir talep ekler. Silme işlemi platformun olanaklarına ve yetkili kişinin işlemine bağlıdır; otomatik silme veya kopyaların kaldırılması garanti edilmez.': 'This adds a request only. Deletion depends on the platform and an authorised maintainer; automatic deletion or removal of copies is not guaranteed.',
     '📋 JSON Kopyala': '📋 Copy JSON',
-    'Önce JSON’u kopyalayın; açılan taslağa kendiniz ekleyin.': 'Copy the JSON first, then paste it into the draft.',
+    'Kopyala ve GitHub’da aç': 'Copy and open on GitHub',
+    'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın.': 'Report copied. Paste it into the first field of the form that opened.',
+    'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın; silme talebi kutusunu da işaretleyin.': 'Report copied. Paste it into the first field of the form that opened, and tick the deletion request box there too.',
+    'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın, sonra açılan forma yapıştırın.': 'Copy failed. Select the JSON in the preview, copy it manually and paste it into the form that opened.',
     'Teşhis JSON panoya kopyalandı!': 'Diagnostic JSON copied!',
     'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.': 'Copy failed. Select the JSON in the preview and copy it manually.',
     '🔐 İzinler & Klavye Kısayolları Rehberi (v{0})': '🔐 Permissions & keyboard shortcuts (v{0})',
@@ -6153,7 +6156,7 @@
         </div>
         <div class="pvc-modal-footer">
           <button id="pvc-copy-payload-btn" class="pvc-modal-btn-secondary">${uiLabel('copy', 'JSON Kopyala')}</button>
-          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary" style="background:var(--pvc-elevated, #1b2a33);">${uiLabel('github', 'GitHub Issue')}</a>
+          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary" style="background:var(--pvc-elevated, #1b2a33);">${uiLabel('github', 'Kopyala ve GitHub’da aç')}</a>
         </div>
       </div>
     `);
@@ -6185,11 +6188,28 @@
       modal.querySelector('#pvc-site-domain-preview').textContent = payload.siteDomain || '';
       setUiText(modal.querySelector('#pvc-site-scope-note'), window === window.top
         ? 'Sayfa alan adı; tam adres ve içerik yolu eklenmez.' : 'Oynatıcı çerçevesinin alan adı; ana sitenin adı olmayabilir.');
-      const issueTitle = encodeURIComponent(`[Diagnostic/v${EXTENSION_VERSION}]: ${payload.platform} - ${payload.problem}`);
-      // Only a fixed, non-identifying request enters the draft URL, never the report or comment.
-      const deletionBody = payload.deleteAfterResolutionRequested === true
-        ? '&body=' + encodeURIComponent('Deletion request: I request deletion of this issue / report after the problem is resolved.\n\nPlease paste the diagnostic JSON below after reviewing it.\n') : '';
-      ghLink.href = `${GITHUB_REPO_URL}/issues/new?title=${issueTitle}${deletionBody}`;
+      // The bilingual issue form (.github/ISSUE_TEMPLATE/site_support.yml). Only a fixed, non-identifying title enters
+      // the address; the report and comment never do, they travel by the clipboard. A deletion request is marked in the
+      // title because a form ignores a body, and the user ticks the form's own deletion box.
+      const deletion = payload.deleteAfterResolutionRequested === true ? ' (deletion requested)' : '';
+      const issueTitle = encodeURIComponent(`[Diagnostic/v${EXTENSION_VERSION}]: ${payload.platform} - ${payload.problem}${deletion}`);
+      ghLink.href = `${GITHUB_REPO_URL}/issues/new?template=site_support.yml&title=${issueTitle}`;
+    };
+    // Clipboard first, synchronously inside the click, before the new tab takes focus; a page without the
+    // Clipboard API (plain http) falls back to the selection copy.
+    const copyReport = () => {
+      const text = updatePayloadJson();
+      const legacy = () => {
+        const field = document.createElement('textarea');
+        field.value = text; field.setAttribute('readonly', ''); field.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+        modal.appendChild(field); field.select();
+        let done = false;
+        try { done = document.execCommand('copy'); } catch (_) {}
+        field.remove();
+        return done;
+      };
+      try { if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false); } catch (_) {}
+      return Promise.resolve(legacy());
     };
 
     feedbackInput.addEventListener('input', refreshLinks);
@@ -6201,22 +6221,22 @@
       if (!includeComment.checked) feedbackInput.value = '';
       refreshLinks();
     });
-    const prepareShare = (e) => {
+    // The link still opens the form itself (target=_blank); the copy only rides along with the same press.
+    const copyAndOpen = (e) => {
       e.stopPropagation();
-      showToast('Önce JSON’u kopyalayın; açılan taslağa kendiniz ekleyin.');
+      const deletion = payload.deleteAfterResolutionRequested === true;
+      copyReport().then(copied => showToast(copied
+        ? (deletion ? 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın; silme talebi kutusunu da işaretleyin.'
+          : 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın.')
+        : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın, sonra açılan forma yapıştırın.'));
     };
-    ghLink.addEventListener('click', prepareShare);
+    ghLink.addEventListener('click', copyAndOpen);
     refreshLinks();
 
     modal.querySelector('#pvc-close-modal-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     modal.querySelector('#pvc-copy-payload-btn').onclick = async (e) => {
       e.stopPropagation();
-      try {
-        await navigator.clipboard.writeText(updatePayloadJson());
-        showToast('Teşhis JSON panoya kopyalandı!');
-      } catch (_) {
-        showToast('Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.');
-      }
+      showToast(await copyReport() ? 'Teşhis JSON panoya kopyalandı!' : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.');
     };
     // Escape must not discard a comment the user has already typed.
     activateUiDialog(modal, { keepOnEscape: () => feedbackInput.value.length > 0 });
