@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.7.2
+ * injected.css - FilmDeck by NOk v0.8.7.3
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -1803,6 +1803,8 @@
 #pvc-toolbar .pvc-tb-limit-note .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; margin-top: 1px !important; }
 #pvc-toolbar .pvc-tb-mark { position: absolute !important; top: -3px !important; right: -3px !important; width: 14px !important; height: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }
 #pvc-toolbar .pvc-tb-mark .pvc-ui-icon { width: 9px !important; height: 9px !important; flex-basis: 9px !important; }
+#pvc-toolbar .pvc-tb-count { position: absolute !important; top: -4px !important; right: -4px !important; min-width: 15px !important; height: 15px !important; box-sizing: border-box !important; padding: 0 4px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 8px !important; background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; font-size: 9.5px !important; font-weight: 700 !important; line-height: 1 !important; font-variant-numeric: tabular-nums !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }
+#pvc-toolbar .pvc-tb-count:empty { display: none !important; }
 #pvc-toolbar .pvc-tb-wide { width: 100% !important; gap: 6px !important; padding: 6px 10px !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-wide .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
 #pvc-toolbar .pvc-tb-alert { white-space: normal !important; }

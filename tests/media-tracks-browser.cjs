@@ -68,12 +68,21 @@ try{
   await driver.toolbar(page);
   await until(driver,page,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','panel opens');
   await driver.evaluate(page,()=>document.getElementById('pvc-a11y-keepVisible').click());
+  // Audio tracks have their own chip in the Player group (v0.8.7.3): word, track count, current track in the tooltip.
+  await until(driver,page,visible,'the audio track chip appears','pvc-tb-audio-tracks');
+  assert.deepEqual(await driver.evaluate(page,()=>{const chip=document.getElementById('pvc-tb-audio-tracks');return {word:document.getElementById('pvc-tb-audio-tracks-val').textContent,count:document.getElementById('pvc-tb-audio-tracks-count').textContent,tip:chip.getAttribute('data-pvc-tip'),label:chip.getAttribute('aria-label'),after:chip.previousElementSibling?.id,before:chip.nextElementSibling?.id};}),
+    {word:'Audio',count:'2',tip:'Audio track: Türkçe',label:'Audio track: Türkçe',after:'pvc-tb-volume',before:'pvc-tb-quality'},'chip between Volume and Quality, named in English');
   await driver.pointerClick(page,'#pvc-tb-volume');
-  await until(driver,page,visible,'the volume popover shows the audio tracks','pvc-tb-audiotracks-card');
+  await until(driver,page,visible,'volume popover','pvc-tb-pop-volume');
+  assert.equal(await driver.evaluate(page,()=>!!document.querySelector('#pvc-tb-pop-volume #pvc-tb-audiotracks-list')),false,'the volume popover no longer holds the audio tracks');
+  await driver.pointerClick(page,'#pvc-tb-audio-tracks');
+  await until(driver,page,visible,'the audio track popover opens','pvc-tb-pop-audiotracks');
+  assert.equal(await driver.evaluate(page,visible,'pvc-tb-pop-volume'),false,'one popover at a time');
   assert.deepEqual(await driver.evaluate(page,options,'pvc-tb-audiotracks-list'),[{label:'Türkçe',on:true},{label:'English',on:false}],'audio tracks with the playing one marked');
   assert.equal(await driver.evaluate(page,pick,['pvc-tb-audiotracks-list','English']),true);
   await until(driver,page,()=>window.hls.audioTrack===1,'English audio reaches Hls.js');
   await until(driver,page,()=>document.querySelector('#pvc-tb-audiotracks-list .pvc-tb-on')?.textContent==='English','the list follows the choice');
+  await until(driver,page,()=>document.getElementById('pvc-tb-audio-tracks').getAttribute('data-pvc-tip')==='Audio track: English','the tooltip names the playing track');
   await driver.press(page,'Escape');
   await driver.evaluate(page,()=>document.querySelector('[data-pvc-goto="subtitles"]').click());
   await until(driver,page,visible,'the subtitle tracks chip appears','pvc-tb-sub-tracks');
@@ -108,7 +117,7 @@ try{
   assert.equal(await driver.evaluate(native,pick,['pvc-tb-subtracks-list','Türkçe']),true);
   await until(driver,native,()=>{const tracks=[...document.querySelector('video').textTracks];return tracks.find(track=>track.label==='Türkçe').mode==='showing'&&tracks.find(track=>track.label==='English').mode==='disabled';},'the chosen native track shows');
   assert.equal(await driver.evaluate(native,()=>[...document.querySelector('video').textTracks].find(track=>track.label==='NOk Harici Altyazı').mode),'hidden','FilmDeck\'s own track keeps its own mode');
-  assert.equal(await driver.evaluate(native,visible,'pvc-tb-audiotracks-card'),false,'no audio card for a video without audio tracks (the single-track case is in media-tracks.test.cjs)');
+  assert.equal(await driver.evaluate(native,()=>document.getElementById('pvc-tb-audio-tracks').hidden),true,'no audio chip for a video without audio tracks (the single-track case is in media-tracks.test.cjs)');
   // Easy-read: the hidden row must stay hidden; its own display rule once overrode the hidden attribute.
   await easyRead(driver,native);
   assert.deepEqual(await driver.evaluate(native,()=>{const row=document.getElementById('pvc-audio-tracks-row');return {hidden:row.hidden,display:getComputedStyle(row).display};}),
@@ -196,7 +205,8 @@ try{
     await driver.toolbar(shaka);
     await until(driver,shaka,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','Shaka panel opens');
     await driver.evaluate(shaka,()=>document.getElementById('pvc-a11y-keepVisible').click());
-    await driver.pointerClick(shaka,'#pvc-tb-volume');
+    await until(driver,shaka,visible,'Shaka audio track chip','pvc-tb-audio-tracks');
+    await driver.pointerClick(shaka,'#pvc-tb-audio-tracks');
     await until(driver,shaka,visible,'Shaka audio tracks popover','pvc-tb-audiotracks-card');
     assert.deepEqual(await driver.evaluate(shaka,options,'pvc-tb-audiotracks-list'),[{label:'Türkçe',on:true},{label:'English',on:false}]);
     assert.equal(await driver.evaluate(shaka,pick,['pvc-tb-audiotracks-list','English']),true);

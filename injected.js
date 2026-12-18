@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.7.2 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.7.3 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.7.2';
+  const EXTENSION_VERSION = '0.8.7.3';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -422,6 +422,7 @@
     'Parça {0}': 'Track {0}',
     'Oynatıcının sunduğu parçalar; yüklediğiniz dosyadan ayrıdır.': 'Tracks offered by the player; separate from a file you load.',
     'Ses parçası: {0}': 'Audio track: {0}',
+    'Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.': 'Tracks the player reports; FilmDeck does not add new ones.',
     'Videonun altyazısı: {0}': 'Video subtitles: {0}',
     'Bu parça seçilemedi.': 'This track could not be selected.',
     'Uygula': 'Apply',
@@ -531,7 +532,9 @@
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
     pin: '<path d="M9 3h6l-1 6 4 4H6l4-4Z"/><path d="M12 13v8"/>',
     left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>', check: '<path d="m5 12 5 5 9-10"/>',
-    wave: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>'
+    wave: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
+    // Audio track: sound-wave bars (user choice, 18 Dec 2026); headphones stays with Stereo/Mono.
+    audioTrack: '<path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>'
   };
   function uiIcon(name) {
     if (!Object.hasOwn(UI_ICON_PATHS, name)) return '';
@@ -3541,10 +3544,20 @@
     }
     const subList = document.getElementById('pvc-tb-subtracks-list');
     fillToolbarList(subList, textItems); markToolbarList(subList, activeText?.key || offKey);
-    const audioCard = document.getElementById('pvc-tb-audiotracks-card'), audioList = document.getElementById('pvc-tb-audiotracks-list');
-    if (audioCard) audioCard.hidden = audioItems.length === 0;
+    // Audio: its own chip, shown only when the player offers a choice (two or more tracks; one track lists nothing).
+    const audioChip = document.getElementById('pvc-tb-audio-tracks'), audioList = document.getElementById('pvc-tb-audiotracks-list');
+    if (audioChip) {
+      audioChip.hidden = audioItems.length === 0;
+      const word = document.getElementById('pvc-tb-audio-tracks-val'), count = document.getElementById('pvc-tb-audio-tracks-count');
+      // "Ses" alone already means Volume elsewhere, so this word is set here instead of through the dictionary.
+      if (word) word.textContent = uiLanguage === 'tr' ? 'Ses' : 'Audio';
+      if (count) count.textContent = audioItems.length ? String(audioItems.length) : '';
+      const name = activeAudio ? `Ses parçası: ${activeAudio.label}` : 'Ses parçası';
+      setUiTip(audioChip, name); setUiAttribute(audioChip, 'aria-label', name);
+    }
     fillToolbarList(audioList, audioItems); markToolbarList(audioList, activeAudio?.key || '');
     if (textItems.length === 0 && toolbarOpenPopover?.panel?.id === 'pvc-tb-pop-subtracks') closeToolbarPopover();
+    if (audioItems.length === 0 && toolbarOpenPopover?.panel?.id === 'pvc-tb-pop-audiotracks') closeToolbarPopover();
   }
   function bindMediaTrackControls(root) {
     for (const id of ['pvc-sub-tracks-select', 'pvc-audio-tracks-select']) {
@@ -6668,6 +6681,7 @@
             <button type="button" id="pvc-tb-seek-fwd" class="pvc-tb-icon" aria-label="İleri sar">${uiIcon('forward')}</button>
           </div>
           <button type="button" id="pvc-tb-volume" class="pvc-tb-chip" data-pvc-popover="volume">${uiIcon('volume')}<span id="pvc-tb-volume-val" data-pvc-i18n-skip>100%</span><span id="pvc-tb-volume-limit" class="pvc-tb-limit" hidden>${uiIcon('shield')}</span></button>
+          <button type="button" id="pvc-tb-audio-tracks" class="pvc-tb-chip" data-pvc-popover="audiotracks" hidden>${uiIcon('audioTrack')}<span id="pvc-tb-audio-tracks-val" data-pvc-i18n-skip>Ses</span><span id="pvc-tb-audio-tracks-count" class="pvc-tb-count" data-pvc-i18n-skip></span></button>
           <button type="button" id="pvc-tb-quality" class="pvc-tb-chip" data-pvc-popover="quality">${uiIcon('video')}<span id="pvc-tb-quality-val">Kalite</span><span id="pvc-tb-quality-retry" class="pvc-tb-mark" hidden>${uiIcon('refresh')}</span></button>
         </div>
         <div class="pvc-tb-group" data-pvc-group="subtitles" hidden>
@@ -6741,8 +6755,11 @@
             <span class="pvc-tb-channel"><span id="pvc-tb-channel-val" class="pvc-tb-channel-name">Stereo</span><button type="button" id="pvc-tb-channel" class="pvc-tb-channel-switch" role="switch" aria-checked="false" aria-label="Mono"><span class="pvc-tb-channel-knob"></span><span class="pvc-tb-channel-icon pvc-tb-channel-stereo">${uiIcon('headphones')}</span><span class="pvc-tb-channel-icon pvc-tb-channel-mono">${uiIcon('monoSource')}</span></button></span></div>
           <div class="pvc-tb-range"><span>%0</span><input type="range" id="pvc-tb-volume-slider" class="pvc-range-slider" min="0" max="300" step="5" value="100" aria-label="Ses" /><span>%300</span></div>
           <div class="pvc-tb-opts">${opts('vol', [0, 100, 200, 300], value => `%${value}`)}</div></div>
-        <div id="pvc-tb-audiotracks-card" class="pvc-tb-card" hidden><div class="pvc-tb-card-head"><span>Ses parçası</span></div>
-          <div id="pvc-tb-audiotracks-list" class="pvc-tb-list" role="listbox" aria-label="Ses parçası"></div></div>
+      </div>
+      <div id="pvc-tb-pop-audiotracks" class="pvc-tb-popover" aria-label="Ses parçası" hidden>
+        <div id="pvc-tb-audiotracks-card" class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ses parçası</span></div>
+          <div id="pvc-tb-audiotracks-list" class="pvc-tb-list" role="listbox" aria-label="Ses parçası"></div>
+          <span class="pvc-tb-note">Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.</span></div>
       </div>
       <div id="pvc-tb-pop-subtracks" class="pvc-tb-popover" aria-label="Videonun kendi altyazısı" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Videonun kendi altyazısı</span></div>
@@ -6795,7 +6812,7 @@
   }
 
   function toolbarPopoverAnchor(name) {
-    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', volume: 'pvc-tb-volume', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
+    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
       subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme' }[name]);
   }
   // One strip at a time under the bar: a pending alert (no video found, then the frame-loss question) takes
