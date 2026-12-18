@@ -38,7 +38,7 @@ FilmDeck şimdilik mağazada değil; [GitHub sürümlerinden](https://github.com
 
 - **Sıfır depolama:** çerez, `localStorage` veya `chrome.storage` kullanılmaz; tercihler yalnız sayfa açıkken bellekte durur.
 - **İzinler:** `activeTab` ve `scripting`; `host_permissions` boş. İçerik betikleri eşleşen sayfa ve çerçevelerde kendiliğinden yüklenir; panel yalnız kullanıcı isteğiyle açılır.
-- **Teşhis raporu:** tam adres, alan adı, saat, izleme konumu veya sayfa metni içermez. Otomatik gönderim yoktur; kullanıcı önce önizler, isterse paylaşır.
+- **Teşhis raporu:** tam adres, saat, izleme konumu veya sayfa metni içermez. Alan adı ve platform yalnız siz *Site bilgisini rapora ekle* kutusunu işaretlerseniz eklenir; önizlemede görünür. Otomatik gönderim yoktur; kullanıcı önce önizler, isterse paylaşır.
 
 ## Teşekkürler
 
@@ -130,7 +130,7 @@ FilmDeck is not in any store yet; it is installed as a ZIP from the [GitHub rele
 
 - **Zero storage:** no cookies, `localStorage` or `chrome.storage`; preferences stay in memory only while the page is open.
 - **Permissions:** `activeTab` and `scripting`; `host_permissions` is empty. Content scripts load automatically on matching pages and frames; the panel opens only when you ask for it.
-- **Diagnostic report:** contains no full address, domain name, time, playback position or page text. Nothing is sent automatically; you preview the report first and share it only if you want to.
+- **Diagnostic report:** contains no full address, time, playback position or page text. The domain name and platform are added only if you tick *Include site information in the report*, and they appear in the preview. Nothing is sent automatically; you preview the report first and share it only if you want to.
 
 ### Thanks
 
