@@ -127,7 +127,7 @@ function watch(selection, cueList) {
   const context = vm.createContext({
     timers, calls, remotePresentation: null, customSubtitleCues: cueList,
     setTimeout: fn => timers.push(fn), findVideoAndPlayer: () => selection.current,
-    adLifecycle: { tick() {}, stop() {} }, hasSelectedAdMarker: () => false, checkFrameLoss() {}, frameLossPanelOpen: () => false,
+    adLifecycle: { tick() {}, stop() {} }, loopEngine: { check() {} }, toolbarOpenPopover: null, hasSelectedAdMarker: () => false, checkFrameLoss() {}, frameLossPanelOpen: () => false,
     monitorVideoResolution: video => calls.push(['monitor', video.name]), renderCustomSubtitleCue: video => calls.push(['render', video?.name ?? null]),
     startPeriodicPingEngine() {}, testCdnPing() {}, window: { addEventListener() {} }
   });
