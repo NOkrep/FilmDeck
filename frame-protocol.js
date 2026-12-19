@@ -41,6 +41,10 @@
   const mediaTrackKey = value => typeof value === 'string' && /^(jw|hls|shaka|vjs|native):[at]:(?:-1|\d{1,3}:[0-9a-z]{1,7})$/.test(value) ? value : undefined;
   const mediaTrackItem = shape({ key: mediaTrackKey, label: value => typeof value === 'string' && value.length <= 90 ? value : undefined, active: bool });
   const mediaTracks = shape({ source: choice(['none', 'jw', 'hls', 'shaka', 'vjs', 'native']), audio: array(mediaTrackItem, 16), text: array(mediaTrackItem, 32) });
+  // Loop / A–B range (Y4): times in seconds, -1 when unset; a notice code with a counter so the top panel can say why it stopped.
+  const loopOps = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear'];
+  const loopState = shape({ mode: choice(['off', 'whole', 'ab']), a: num(-1, 864000), b: num(-1, 864000), repeats: num(0, 1000000, true),
+    duration: num(-1, 864000), clock: num(-1, 864000), notice: choice(['none', 'ad', 'source', 'gap', 'unavailable']), noticeId: num(0, 2147483647, true) });
   const stateSpec = {
     owner: value => cleanSession(value) || undefined, revision, hasVideo: bool, fullscreen: bool, hudCollapsed: bool, hudPlacement: nullable(placement), hudPreferences: preferences, paused: bool, muted: bool, pipActive: bool,
     width: num(0, 16384, true), height: num(0, 8640, true), rate: num(0, 16), requestedRate: num(0.25, 3),
@@ -50,7 +54,7 @@
     verification: choice(verification), requestedHeight: num(0, 4320), requestedIndex: num(-1, 127, true),
     decodedMatch: nullable(bool), renditionMatch: nullable(bool), playlistMapping: choice(['unknown', 'shared-playlist', 'distinct-playlists']),
     subtitleLoaded: bool, subtitleEnabled: bool, subtitleStatus: choice(subtitleStatus), subtitleOffset: num(-21600000, 21600000),
-    subtitleBuffering: bool, subtitleNextIn: num(-1, 864000), subtitleDriftRate: num(-50, 50), subtitleSyncPoint: num(-1, 864000), subtitleClock: num(-1, 864000), mediaTracks,
+    subtitleBuffering: bool, subtitleNextIn: num(-1, 864000), subtitleDriftRate: num(-50, 50), subtitleSyncPoint: num(-1, 864000), subtitleClock: num(-1, 864000), mediaTracks, loop: loopState,
     appearance, filters, candidates: array(shape({ height: num(0, 8640, true) }), 32), target: num(-1, 31, true), frameLoss: bool
   };
   function cleanState(value) { return record(value, stateSpec) || null; }
@@ -60,6 +64,7 @@
     adapter: choice(adapters.filter(item => item !== 'unknown')), filters, appearance,
     'subtitle-visible': bool, 'subtitle-offset': choice([-1000, -500, -250, -100, -50, 0, 50, 100, 250, 500, 1000]),
     'subtitle-drift': choice(['mark', 'cancel', 'clear']), 'subtitle-offset-set': num(-21600000, 21600000, true), 'subtitle-align': num(0, 864000), 'media-track': mediaTrackKey,
+    loop: shape({ op: choice(loopOps), value: num(-864000, 864000) }),
     'hotkeys': bool, 'presentation-active': bool, 'frame-loss-answered': bool, 'hud-collapsed': bool, 'hud-placement': placement, 'hud-preferences': preferences
   };
   function cleanCues(value) {

@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.7.1 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.8 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.7.1';
+  const EXTENSION_VERSION = '0.8.8';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -207,7 +207,10 @@
     'Sorun çözüldüğünde bu issue’nun / raporun silinmesini talep ediyorum.': 'I request deletion of this issue / report after the problem is resolved.',
     'Bu seçim yalnızca bir talep ekler. Silme işlemi platformun olanaklarına ve yetkili kişinin işlemine bağlıdır; otomatik silme veya kopyaların kaldırılması garanti edilmez.': 'This adds a request only. Deletion depends on the platform and an authorised maintainer; automatic deletion or removal of copies is not guaranteed.',
     '📋 JSON Kopyala': '📋 Copy JSON',
-    'Önce JSON’u kopyalayın; açılan taslağa kendiniz ekleyin.': 'Copy the JSON first, then paste it into the draft.',
+    'Kopyala ve GitHub’da aç': 'Copy and open on GitHub',
+    'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın.': 'Report copied. Paste it into the first field of the form that opened.',
+    'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın; silme talebi kutusunu da işaretleyin.': 'Report copied. Paste it into the first field of the form that opened, and tick the deletion request box there too.',
+    'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın, sonra açılan forma yapıştırın.': 'Copy failed. Select the JSON in the preview, copy it manually and paste it into the form that opened.',
     'Teşhis JSON panoya kopyalandı!': 'Diagnostic JSON copied!',
     'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.': 'Copy failed. Select the JSON in the preview and copy it manually.',
     '🔐 İzinler & Klavye Kısayolları Rehberi (v{0})': '🔐 Permissions & keyboard shortcuts (v{0})',
@@ -419,8 +422,38 @@
     'Parça {0}': 'Track {0}',
     'Oynatıcının sunduğu parçalar; yüklediğiniz dosyadan ayrıdır.': 'Tracks offered by the player; separate from a file you load.',
     'Ses parçası: {0}': 'Audio track: {0}',
+    'Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.': 'Tracks the player reports; FilmDeck does not add new ones.',
     'Videonun altyazısı: {0}': 'Video subtitles: {0}',
     'Bu parça seçilemedi.': 'This track could not be selected.',
+    // Loop / A–B range (Y4).
+    'Döngü': 'Loop',
+    'Döngü menüsü': 'Loop menu',
+    'Döngü aralığı': 'Loop range',
+    'Son kısmı tekrarla': 'Repeat the last…',
+    'Tüm video': 'Whole video',
+    'Tümü': 'Whole',
+    'Şimdi': 'Now',
+    'Temizle': 'Clear',
+    'Ayarlanmadı': 'Not set',
+    'Diğer noktayı işaretleyin': 'Mark the other point',
+    '{0} sn · {1} kez tekrarlandı': '{0} s · repeated {1}×',
+    'Tüm video · {0} kez tekrarlandı': 'Whole video · repeated {0}×',
+    'A noktası': 'Point A',
+    'B noktası': 'Point B',
+    'A noktasını şu anki zamana koy': 'Set point A to the current time',
+    'B noktasını şu anki zamana koy': 'Set point B to the current time',
+    'A noktasını sil': 'Remove point A',
+    'B noktasını sil': 'Remove point B',
+    'A: 1 sn geri': 'A: 1 s back',
+    'A: 1 sn ileri': 'A: 1 s forward',
+    'B: 1 sn geri': 'B: 1 s back',
+    'B: 1 sn ileri': 'B: 1 s forward',
+    'Döngüyü temizle': 'Clear the loop',
+    'Döngü: {0} – {1}': 'Loop: {0} – {1}',
+    'Döngü kapandı: reklam başladı.': 'Loop ended: an ad started.',
+    'Döngü kapandı: video değişti.': 'Loop ended: the video changed.',
+    'A ile B arasında en az 1 saniye olmalı.': 'A and B must be at least 1 second apart.',
+    'Bu videoda döngü kurulamıyor.': 'This video cannot loop.',
     'Uygula': 'Apply',
     'Kaymayı yaz (− erken, + geç)': 'Type the offset (− earlier, + later)',
     'örn. -41:35 veya +2.5': 'e.g. -41:35 or +2.5',
@@ -523,12 +556,15 @@
     shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/>',
     warning: '<path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3h.01"/>',
     chevron: '<path d="m7 10 5 5 5-5"/>',
+    repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
     typeface: '<path d="M4 18 9 6l5 12M6 14h6M14 18l3.5-8 3.5 8M15.2 15.5h4.6"/>',
     access: '<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5l-3 6m3-6 3 6"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
     pin: '<path d="M9 3h6l-1 6 4 4H6l4-4Z"/><path d="M12 13v8"/>',
     left: '<path d="m15 6-6 6 6 6"/>', right: '<path d="m9 6 6 6-6 6"/>', check: '<path d="m5 12 5 5 9-10"/>',
-    wave: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>'
+    wave: '<path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/>',
+    // Audio track: sound-wave bars (user choice, 18 Dec 2026); headphones stays with Stereo/Mono.
+    audioTrack: '<path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>'
   };
   function uiIcon(name) {
     if (!Object.hasOwn(UI_ICON_PATHS, name)) return '';
@@ -1400,7 +1436,7 @@
       subtitleDriftRate: subtitleDrift ? subtitleDrift.rate : 0, subtitleSyncPoint: subtitleSyncPoint ? bounded(subtitleSyncPoint.time, 0, 864000) : -1,
       // The file's clock now, for the top panel's "now this line" list; frame bridge only, never a report.
       subtitleClock: video && customSubtitleCues.length ? bounded(subtitleClockAt(subtitleOffsetMs, subtitleDrift, video.currentTime), -1, 864000, -1) : -1,
-      mediaTracks: readMediaTracks(video, player),
+      mediaTracks: readMediaTracks(video, player), loop: loopFrameState(video),
       appearance: { ...subtitleAppearance }, filters: { ...videoFilterState },
       candidates: candidates.map(item => ({ height: Math.round(bounded(item.videoHeight, 0, 8640)) })), target: candidates.indexOf(controlledVideo),
       frameLoss: frameLossState()
@@ -1539,6 +1575,7 @@
           case 'subtitle-offset-set': setSubtitleOffset(value); break;
           case 'subtitle-align': alignSubtitleCueNow(value); break;
           case 'media-track': if (!selectMediaTrack(video, player, value)) throw new Error('media-track'); break;
+          case 'loop': loopEngine.apply(value.op, value.value, video, player); break;
           case 'hotkeys': hotkeysEnabled = value; break;
           case 'presentation-active': remoteSourceActive = value; break;
           case 'frame-loss-answered': frameLossAnswered = value; clearFrameLossOffer(); break;
@@ -1644,6 +1681,7 @@
     setNoVideoAlertVisible(!state.hasVideo);
     renderFrameLossNotice();
     renderRemoteQualities(); renderRemoteTargets();
+    if (typeof renderRemoteLoop === 'function') renderRemoteLoop(state);
     // The frame's paused state is not shown anywhere in the classic panel, so the toolbar is told directly.
     // (The guard lets unit tests run this function on its own.)
     if (typeof scheduleToolbarSync === 'function') scheduleToolbarSync();
@@ -3538,10 +3576,20 @@
     }
     const subList = document.getElementById('pvc-tb-subtracks-list');
     fillToolbarList(subList, textItems); markToolbarList(subList, activeText?.key || offKey);
-    const audioCard = document.getElementById('pvc-tb-audiotracks-card'), audioList = document.getElementById('pvc-tb-audiotracks-list');
-    if (audioCard) audioCard.hidden = audioItems.length === 0;
+    // Audio: its own chip, shown only when the player offers a choice (two or more tracks; one track lists nothing).
+    const audioChip = document.getElementById('pvc-tb-audio-tracks'), audioList = document.getElementById('pvc-tb-audiotracks-list');
+    if (audioChip) {
+      audioChip.hidden = audioItems.length === 0;
+      const word = document.getElementById('pvc-tb-audio-tracks-val'), count = document.getElementById('pvc-tb-audio-tracks-count');
+      // "Ses" alone already means Volume elsewhere, so this word is set here instead of through the dictionary.
+      if (word) word.textContent = uiLanguage === 'tr' ? 'Ses' : 'Audio';
+      if (count) count.textContent = audioItems.length ? String(audioItems.length) : '';
+      const name = activeAudio ? `Ses parçası: ${activeAudio.label}` : 'Ses parçası';
+      setUiTip(audioChip, name); setUiAttribute(audioChip, 'aria-label', name);
+    }
     fillToolbarList(audioList, audioItems); markToolbarList(audioList, activeAudio?.key || '');
     if (textItems.length === 0 && toolbarOpenPopover?.panel?.id === 'pvc-tb-pop-subtracks') closeToolbarPopover();
+    if (audioItems.length === 0 && toolbarOpenPopover?.panel?.id === 'pvc-tb-pop-audiotracks') closeToolbarPopover();
   }
   function bindMediaTrackControls(root) {
     for (const id of ['pvc-sub-tracks-select', 'pvc-audio-tracks-select']) {
@@ -3827,7 +3875,10 @@
       // A presenting frame shows another frame's media; that frame runs its own watch.
       if (!remotePresentation) {
         const selection = findVideoAndPlayer();
-        adLifecycle.tick(selection, hasSelectedAdMarker(selection.video));
+        const adShowing = hasSelectedAdMarker(selection.video);
+        adLifecycle.tick(selection, adShowing);
+        loopEngine.check(selection.video, selection.player, adShowing);
+        if (toolbarOpenPopover?.panel.id === 'pvc-tb-pop-loop') updateLoopControls();
         checkFrameLoss(frameLossPanelOpen() ? selection.video : null);
         // A replaced element has no listeners yet, and with no video the last line must not stay on screen.
         if (customSubtitleCues.length) {
@@ -3852,6 +3903,143 @@
   // A restored page keeps its timer, so only the temporary ad state is undone here.
   window.addEventListener('pagehide', () => adLifecycle.stop());
   // END AD LIFECYCLE
+
+  // LOOP ENGINE: the whole video or an A–B range on the selected video (Y4, user design 19 Dec 2026).
+  // RAM only. It turns itself off when an ad starts, when the video or its source changes and when the page goes.
+  const LOOP_QUICK_SECONDS = [5, 10, 30];
+  const LOOP_MIN_SECONDS = 1;
+  // Why the loop stopped or refused; the code also travels to the top panel in the frame state.
+  const LOOP_NOTICES = Object.freeze({ ad: 'Döngü kapandı: reklam başladı.', source: 'Döngü kapandı: video değişti.',
+    gap: 'A ile B arasında en az 1 saniye olmalı.', unavailable: 'Bu videoda döngü kurulamıyor.' });
+  const LOOP_OPS = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear'];
+  function formatLoopTime(seconds) {
+    if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return '--:--';
+    const total = Math.floor(seconds), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const pad = value => String(value).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+  // ports: now(video, player), seek(video, player, seconds), changed(reason), toast(message).
+  function createLoopEngine(ports) {
+    const blank = () => ({ mode: 'off', a: null, b: null, repeats: 0, video: null, player: null, src: '', srcObject: null });
+    let state = blank(), notice = 'none', noticeId = 0;
+    function say(code) { notice = code; noticeId = (noticeId + 1) % 2147483647; ports.toast(LOOP_NOTICES[code]); }
+    const duration = video => Number.isFinite(video?.duration) && video.duration > 0 ? video.duration : 0;
+    const sameSource = () => !!state.video && state.video.isConnected !== false
+      && (state.video.currentSrc || state.video.src || '') === state.src && state.video.srcObject === state.srcObject;
+    function detach() {
+      state.video?.removeEventListener?.('timeupdate', onTime);
+      state.video?.removeEventListener?.('ended', onEnded);
+    }
+    // Ends the loop and forgets both points. A reason other than "user" is announced only if a loop was set.
+    function stop(reason = 'user') {
+      const had = state.mode !== 'off' || state.a !== null || state.b !== null;
+      detach(); state = blank();
+      if (had) {
+        if (reason === 'ad' || reason === 'source') say(reason);
+        ports.changed(reason);
+      }
+      return had;
+    }
+    function bind(video, player) {
+      if (state.video === video && sameSource()) { state.player = player || null; return true; }
+      if (state.video) stop('source');
+      if (!video || !duration(video)) return false;
+      state.video = video; state.player = player || null; state.src = video.currentSrc || video.src || ''; state.srcObject = video.srcObject || null;
+      video.addEventListener('timeupdate', onTime); video.addEventListener('ended', onEnded);
+      return true;
+    }
+    function wrap(time) {
+      const video = state.video;
+      ports.seek(video, state.player, time); state.repeats += 1;
+      if (video.paused || video.ended) video.play?.()?.catch?.(() => {});
+      ports.changed('wrap');
+    }
+    function onTime() {
+      if (!state.video) return;
+      if (!sameSource()) { stop('source'); return; }
+      if (state.mode === 'ab' && ports.now(state.video, state.player) >= state.b) wrap(state.a);
+    }
+    function onEnded() {
+      if (!state.video || !sameSource()) return;
+      if (state.mode === 'whole') wrap(0);
+      else if (state.mode === 'ab') wrap(state.a);
+    }
+    // The 750 ms page watch: another selected video, a new source or an ad ends the loop.
+    function check(video, player, adShowing) {
+      if (!state.video) return;
+      if (adShowing) stop('ad');
+      else if (video !== state.video || !sameSource()) stop('source');
+      else state.player = player || null;
+    }
+    // A or B moves to a time; the pair is kept in order and must stay at least LOOP_MIN_SECONDS apart.
+    function setPoint(point, time) {
+      const length = duration(state.video);
+      const t = Math.max(0, Math.min(length, time));
+      let a = point === 'a' ? t : state.a, b = point === 'b' ? t : state.b;
+      if (a !== null && b !== null) {
+        if (b < a) [a, b] = [b, a];
+        if (b - a < LOOP_MIN_SECONDS) { say('gap'); return false; }
+      }
+      const wasRunning = state.mode === 'ab';
+      state.a = a; state.b = b; state.repeats = 0;
+      if (a !== null && b !== null) {
+        state.mode = 'ab';
+        const now = ports.now(state.video, state.player);
+        if (!wasRunning || now < a || now >= b) ports.seek(state.video, state.player, a);
+      } else state.mode = 'off';
+      return true;
+    }
+    function apply(op, value, video, player) {
+      if (!LOOP_OPS.includes(op)) return false;
+      if (op === 'clear') { if (!stop('user')) ports.changed('user'); return true; }
+      if (!bind(video, player)) { say('unavailable'); return false; }
+      const now = ports.now(state.video, state.player);
+      let ok = true;
+      switch (op) {
+        case 'mark-a': ok = setPoint('a', now); break;
+        case 'mark-b': ok = setPoint('b', now); break;
+        case 'set-a': case 'set-b': ok = typeof value === 'number' && Number.isFinite(value) && setPoint(op.slice(-1), value); break;
+        case 'nudge-a': case 'nudge-b': {
+          const point = op.slice(-1), base = state[point];
+          ok = base !== null && (value === 1 || value === -1) && setPoint(point, base + value); break;
+        }
+        case 'clear-a': case 'clear-b': state[op.slice(-1)] = null; state.mode = 'off'; state.repeats = 0; break;
+        case 'quick': {
+          if (!LOOP_QUICK_SECONDS.includes(value)) { ok = false; break; }
+          const a = Math.max(0, now - value);
+          if (now - a < LOOP_MIN_SECONDS) { say('gap'); ok = false; break; }
+          state.a = a; state.b = now; state.mode = 'ab'; state.repeats = 0; ports.seek(state.video, state.player, a); break;
+        }
+        case 'whole': {
+          const on = state.mode !== 'whole';
+          state.a = null; state.b = null; state.repeats = 0; state.mode = on ? 'whole' : 'off'; break;
+        }
+      }
+      if (state.mode === 'off' && state.a === null && state.b === null) { detach(); state = blank(); }
+      ports.changed('user');
+      return ok;
+    }
+    // What the panel shows; -1 means "not set" or "not known".
+    function view(video) {
+      const own = !!state.video && state.video === video;
+      const length = duration(video);
+      return {
+        available: length > 0, mode: own ? state.mode : 'off',
+        a: own && state.a !== null ? state.a : -1, b: own && state.b !== null ? state.b : -1,
+        repeats: own ? state.repeats : 0, duration: length || -1,
+        clock: video && length ? Math.max(0, Math.min(length, ports.now(video, null))) : -1, notice, noticeId
+      };
+    }
+    return Object.freeze({ apply, check, stop, view, isActive: () => state.mode !== 'off' || state.a !== null || state.b !== null });
+  }
+  const loopEngine = createLoopEngine({
+    now: (video, player) => player && typeof player.currentTime === 'function' ? Number(player.currentTime()) || 0 : video.currentTime || 0,
+    seek: (video, player, time) => { if (player && typeof player.currentTime === 'function') player.currentTime(time); else video.currentTime = time; },
+    changed: () => loopChanged(),
+    toast: message => showToast(message)
+  });
+  window.addEventListener('pagehide', () => loopEngine.stop());
+  // END LOOP ENGINE
 
   // FRAME LOSS WATCH: reads only the selected video's frame counters, on the ad watch's existing tick.
   // It asks once and changes nothing by itself. Stays in RAM and never enters diagnostics.
@@ -6153,7 +6341,7 @@
         </div>
         <div class="pvc-modal-footer">
           <button id="pvc-copy-payload-btn" class="pvc-modal-btn-secondary">${uiLabel('copy', 'JSON Kopyala')}</button>
-          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary" style="background:var(--pvc-elevated, #1b2a33);">${uiLabel('github', 'GitHub Issue')}</a>
+          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary" style="background:var(--pvc-elevated, #1b2a33);">${uiLabel('github', 'Kopyala ve GitHub’da aç')}</a>
         </div>
       </div>
     `);
@@ -6185,11 +6373,28 @@
       modal.querySelector('#pvc-site-domain-preview').textContent = payload.siteDomain || '';
       setUiText(modal.querySelector('#pvc-site-scope-note'), window === window.top
         ? 'Sayfa alan adı; tam adres ve içerik yolu eklenmez.' : 'Oynatıcı çerçevesinin alan adı; ana sitenin adı olmayabilir.');
-      const issueTitle = encodeURIComponent(`[Diagnostic/v${EXTENSION_VERSION}]: ${payload.platform} - ${payload.problem}`);
-      // Only a fixed, non-identifying request enters the draft URL, never the report or comment.
-      const deletionBody = payload.deleteAfterResolutionRequested === true
-        ? '&body=' + encodeURIComponent('Deletion request: I request deletion of this issue / report after the problem is resolved.\n\nPlease paste the diagnostic JSON below after reviewing it.\n') : '';
-      ghLink.href = `${GITHUB_REPO_URL}/issues/new?title=${issueTitle}${deletionBody}`;
+      // The bilingual issue form (.github/ISSUE_TEMPLATE/site_support.yml). Only a fixed, non-identifying title enters
+      // the address; the report and comment never do, they travel by the clipboard. A deletion request is marked in the
+      // title because a form ignores a body, and the user ticks the form's own deletion box.
+      const deletion = payload.deleteAfterResolutionRequested === true ? ' (deletion requested)' : '';
+      const issueTitle = encodeURIComponent(`[Diagnostic/v${EXTENSION_VERSION}]: ${payload.platform} - ${payload.problem}${deletion}`);
+      ghLink.href = `${GITHUB_REPO_URL}/issues/new?template=site_support.yml&title=${issueTitle}`;
+    };
+    // Clipboard first, synchronously inside the click, before the new tab takes focus; a page without the
+    // Clipboard API (plain http) falls back to the selection copy.
+    const copyReport = () => {
+      const text = updatePayloadJson();
+      const legacy = () => {
+        const field = document.createElement('textarea');
+        field.value = text; field.setAttribute('readonly', ''); field.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+        modal.appendChild(field); field.select();
+        let done = false;
+        try { done = document.execCommand('copy'); } catch (_) {}
+        field.remove();
+        return done;
+      };
+      try { if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false); } catch (_) {}
+      return Promise.resolve(legacy());
     };
 
     feedbackInput.addEventListener('input', refreshLinks);
@@ -6201,22 +6406,22 @@
       if (!includeComment.checked) feedbackInput.value = '';
       refreshLinks();
     });
-    const prepareShare = (e) => {
+    // The link still opens the form itself (target=_blank); the copy only rides along with the same press.
+    const copyAndOpen = (e) => {
       e.stopPropagation();
-      showToast('Önce JSON’u kopyalayın; açılan taslağa kendiniz ekleyin.');
+      const deletion = payload.deleteAfterResolutionRequested === true;
+      copyReport().then(copied => showToast(copied
+        ? (deletion ? 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın; silme talebi kutusunu da işaretleyin.'
+          : 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın.')
+        : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın, sonra açılan forma yapıştırın.'));
     };
-    ghLink.addEventListener('click', prepareShare);
+    ghLink.addEventListener('click', copyAndOpen);
     refreshLinks();
 
     modal.querySelector('#pvc-close-modal-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     modal.querySelector('#pvc-copy-payload-btn').onclick = async (e) => {
       e.stopPropagation();
-      try {
-        await navigator.clipboard.writeText(updatePayloadJson());
-        showToast('Teşhis JSON panoya kopyalandı!');
-      } catch (_) {
-        showToast('Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.');
-      }
+      showToast(await copyReport() ? 'Teşhis JSON panoya kopyalandı!' : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.');
     };
     // Escape must not discard a comment the user has already typed.
     activateUiDialog(modal, { keepOnEscape: () => feedbackInput.value.length > 0 });
@@ -6647,7 +6852,14 @@
             <button type="button" id="pvc-tb-seek-step" class="pvc-tb-step" data-pvc-popover="seek"><span id="pvc-tb-seek-val" data-pvc-i18n-skip>10s</span></button>
             <button type="button" id="pvc-tb-seek-fwd" class="pvc-tb-icon" aria-label="İleri sar">${uiIcon('forward')}</button>
           </div>
+          <div id="pvc-tb-loop" class="pvc-tb-loop" role="group" aria-label="Döngü" hidden>
+            <button type="button" id="pvc-tb-loop-menu" class="pvc-tb-loop-icon" data-pvc-popover="loop" aria-label="Döngü menüsü">${uiIcon('repeat')}</button>
+            <span id="pvc-tb-loop-times" class="pvc-tb-loop-times"><button type="button" id="pvc-tb-loop-a" class="pvc-tb-loop-time pvc-tb-loop-unset" data-pvc-i18n-skip>--:--</button><span class="pvc-tb-loop-dash" aria-hidden="true" data-pvc-i18n-skip>–</span><button type="button" id="pvc-tb-loop-b" class="pvc-tb-loop-time pvc-tb-loop-unset" data-pvc-i18n-skip>--:--</button></span>
+            <button type="button" id="pvc-tb-loop-whole" class="pvc-tb-loop-label" data-pvc-popover="loop" hidden>Tüm video</button>
+            <button type="button" id="pvc-tb-loop-arrow" class="pvc-tb-loop-arrow" data-pvc-popover="loop" aria-label="Döngü menüsü">${uiIcon('chevron')}</button>
+          </div>
           <button type="button" id="pvc-tb-volume" class="pvc-tb-chip" data-pvc-popover="volume">${uiIcon('volume')}<span id="pvc-tb-volume-val" data-pvc-i18n-skip>100%</span><span id="pvc-tb-volume-limit" class="pvc-tb-limit" hidden>${uiIcon('shield')}</span></button>
+          <button type="button" id="pvc-tb-audio-tracks" class="pvc-tb-chip" data-pvc-popover="audiotracks" hidden>${uiIcon('audioTrack')}<span id="pvc-tb-audio-tracks-val" data-pvc-i18n-skip>Ses</span><span id="pvc-tb-audio-tracks-count" class="pvc-tb-count" data-pvc-i18n-skip></span></button>
           <button type="button" id="pvc-tb-quality" class="pvc-tb-chip" data-pvc-popover="quality">${uiIcon('video')}<span id="pvc-tb-quality-val">Kalite</span><span id="pvc-tb-quality-retry" class="pvc-tb-mark" hidden>${uiIcon('refresh')}</span></button>
         </div>
         <div class="pvc-tb-group" data-pvc-group="subtitles" hidden>
@@ -6716,13 +6928,27 @@
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ok adımı</span></div><div class="pvc-tb-opts">${opts('step', TOOLBAR_SEEK_STEPS, value => `${value}s`)}</div></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Hemen atla</span></div><div class="pvc-tb-opts">${opts('seek', [-30, -10, 10, 30], value => `${value > 0 ? '+' : ''}${value}s`)}</div></div>
       </div>
+      <div id="pvc-tb-pop-loop" class="pvc-tb-popover" aria-label="Döngü" hidden>
+        <span class="pvc-tb-help-title">Döngü</span>
+        <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Son kısmı tekrarla</span></div>
+          <div class="pvc-tb-opts">${opts('loop-quick', LOOP_QUICK_SECONDS, value => `${value}s`)}<button type="button" id="pvc-tb-loop-whole-opt" class="pvc-tb-opt">Tümü</button></div></div>
+        <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Döngü aralığı</span></div>
+          <div id="pvc-tb-loop-bar" class="pvc-tb-loop-bar"><span class="pvc-tb-loop-track"></span><span id="pvc-tb-loop-fill" class="pvc-tb-loop-fill" hidden></span><span id="pvc-tb-loop-head" class="pvc-tb-loop-head" hidden></span>
+            ${['a', 'b'].map(point => `<span id="pvc-tb-loop-handle-${point}" class="pvc-tb-loop-handle" role="slider" tabindex="0" aria-label="${point.toUpperCase()} noktası" aria-valuemin="0" data-pvc-loop-point="${point}" hidden></span>`).join('')}</div>
+          ${['a', 'b'].map(point => { const name = point.toUpperCase(); return `<div class="pvc-tb-loop-row"><span class="pvc-tb-loop-letter" aria-hidden="true" data-pvc-i18n-skip>${name}</span><span id="pvc-tb-loop-${point}-time" class="pvc-tb-loop-at" data-pvc-i18n-skip>--:--</span>
+            <span class="pvc-tb-loop-acts"><button type="button" class="pvc-tb-opt" data-pvc-loop="nudge-${point}" data-pvc-loop-value="-1" aria-label="${name}: 1 sn geri" data-pvc-i18n-skip>−1</button><button type="button" class="pvc-tb-opt" data-pvc-loop="mark-${point}" aria-label="${name} noktasını şu anki zamana koy">Şimdi</button><button type="button" class="pvc-tb-opt" data-pvc-loop="nudge-${point}" data-pvc-loop-value="1" aria-label="${name}: 1 sn ileri" data-pvc-i18n-skip>+1</button><button type="button" class="pvc-tb-opt" data-pvc-loop="clear-${point}" aria-label="${name} noktasını sil" data-pvc-i18n-skip>×</button></span></div>`; }).join('')}
+          <div class="pvc-tb-row"><span id="pvc-tb-loop-summary" class="pvc-tb-note">Ayarlanmadı</span><button type="button" id="pvc-tb-loop-clear" class="pvc-tb-mini">Temizle</button></div></div>
+      </div>
       <div id="pvc-tb-pop-volume" class="pvc-tb-popover" aria-label="Ses ve kanallar" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ses ve kanallar</span>
             <span class="pvc-tb-channel"><span id="pvc-tb-channel-val" class="pvc-tb-channel-name">Stereo</span><button type="button" id="pvc-tb-channel" class="pvc-tb-channel-switch" role="switch" aria-checked="false" aria-label="Mono"><span class="pvc-tb-channel-knob"></span><span class="pvc-tb-channel-icon pvc-tb-channel-stereo">${uiIcon('headphones')}</span><span class="pvc-tb-channel-icon pvc-tb-channel-mono">${uiIcon('monoSource')}</span></button></span></div>
           <div class="pvc-tb-range"><span>%0</span><input type="range" id="pvc-tb-volume-slider" class="pvc-range-slider" min="0" max="300" step="5" value="100" aria-label="Ses" /><span>%300</span></div>
           <div class="pvc-tb-opts">${opts('vol', [0, 100, 200, 300], value => `%${value}`)}</div></div>
-        <div id="pvc-tb-audiotracks-card" class="pvc-tb-card" hidden><div class="pvc-tb-card-head"><span>Ses parçası</span></div>
-          <div id="pvc-tb-audiotracks-list" class="pvc-tb-list" role="listbox" aria-label="Ses parçası"></div></div>
+      </div>
+      <div id="pvc-tb-pop-audiotracks" class="pvc-tb-popover" aria-label="Ses parçası" hidden>
+        <div id="pvc-tb-audiotracks-card" class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ses parçası</span></div>
+          <div id="pvc-tb-audiotracks-list" class="pvc-tb-list" role="listbox" aria-label="Ses parçası"></div>
+          <span class="pvc-tb-note">Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.</span></div>
       </div>
       <div id="pvc-tb-pop-subtracks" class="pvc-tb-popover" aria-label="Videonun kendi altyazısı" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Videonun kendi altyazısı</span></div>
@@ -6775,7 +7001,7 @@
   }
 
   function toolbarPopoverAnchor(name) {
-    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', volume: 'pvc-tb-volume', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
+    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', loop: 'pvc-tb-loop', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
       subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme' }[name]);
   }
   // One strip at a time under the bar: a pending alert (no video found, then the frame-loss question) takes
@@ -7050,6 +7276,112 @@
       .map(node => node.getBoundingClientRect()).filter(rect => rect.right > centre - 180 && rect.left < centre + 180).map(rect => rect.bottom);
     return Math.round(Math.max(bar.bottom, ...below) + 10);
   }
+  // LOOP CONTROLS (Y4): the chip after Seek and its popover. The frame that owns the video runs the engine;
+  // a presenting top panel only sends commands and shows the frame's numbers.
+  let loopDrag = null, remoteLoopNotice = { owner: '', id: 0 };
+  function loopCommand(op, value = 0) {
+    if (remotePresentation) { remoteControl('loop', { op, value }); return; }
+    const { video, player } = findVideoAndPlayer();
+    loopEngine.apply(op, value, video, player);
+  }
+  function loopChanged() {
+    updateLoopControls();
+    if (remoteSourceSession) publishRemoteSourceState();
+  }
+  function currentLoopView() {
+    if (remotePresentation) return { ...remotePresentation.loop, available: remotePresentation.loop.duration > 0 };
+    return loopEngine.view(findVideoAndPlayer().video);
+  }
+  function loopFrameState(video) {
+    const view = loopEngine.view(video), clamp = value => value >= 0 ? Math.min(864000, value) : -1;
+    return { mode: view.mode, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
+      clock: clamp(view.clock), notice: view.notice, noticeId: view.noticeId };
+  }
+  // The frame's own toast is hidden while the top panel presents it, so the top says why the loop stopped.
+  function renderRemoteLoop(state) {
+    const loop = state.loop;
+    if (remoteLoopNotice.owner === state.owner && loop.noticeId !== remoteLoopNotice.id && loop.notice !== 'none') showToast(LOOP_NOTICES[loop.notice]);
+    remoteLoopNotice = { owner: state.owner, id: loop.noticeId };
+  }
+  function paintLoopBar(view, moving = {}) {
+    const length = view.duration > 0 ? view.duration : 0, at = point => moving[point] ?? view[point];
+    const place = (node, time) => { if (!node) return; node.hidden = !(length && time >= 0); if (!node.hidden) node.style.left = `${(Math.min(length, time) / length) * 100}%`; };
+    const a = at('a'), b = at('b'), fill = document.getElementById('pvc-tb-loop-fill');
+    place(document.getElementById('pvc-tb-loop-head'), view.clock);
+    for (const [point, time] of [['a', a], ['b', b]]) {
+      const handle = document.getElementById(`pvc-tb-loop-handle-${point}`);
+      place(handle, time);
+      if (handle && !handle.hidden) {
+        handle.setAttribute('aria-valuemax', String(Math.round(length))); handle.setAttribute('aria-valuenow', String(Math.round(time)));
+        handle.setAttribute('aria-valuetext', formatLoopTime(time));
+      }
+    }
+    if (fill) {
+      fill.hidden = !(length && a >= 0 && b >= 0);
+      if (!fill.hidden) { const from = Math.min(a, b), to = Math.max(a, b); fill.style.left = `${(from / length) * 100}%`; fill.style.width = `${((to - from) / length) * 100}%`; }
+    }
+  }
+  function updateLoopControls() {
+    const chip = document.getElementById('pvc-tb-loop');
+    if (!chip || !toolbarShown) return;
+    const byId = id => document.getElementById(id), view = currentLoopView();
+    const text = (id, value) => { const node = byId(id); if (node && node.textContent !== value) node.textContent = value; };
+    chip.hidden = !view.available;
+    if (!view.available && toolbarOpenPopover?.panel.id === 'pvc-tb-pop-loop') closeToolbarPopover();
+    const whole = view.mode === 'whole', hasA = view.a >= 0, hasB = view.b >= 0;
+    chip.classList.toggle('pvc-tb-loop-on', view.mode !== 'off');
+    byId('pvc-tb-loop-times').hidden = whole; byId('pvc-tb-loop-whole').hidden = !whole;
+    for (const [point, set] of [['a', hasA], ['b', hasB]]) {
+      const time = formatLoopTime(view[point]);
+      text(`pvc-tb-loop-${point}`, time); text(`pvc-tb-loop-${point}-time`, time);
+      byId(`pvc-tb-loop-${point}`)?.classList.toggle('pvc-tb-loop-unset', !set);
+      for (const op of [`nudge-${point}`, `clear-${point}`]) chip.closest('#pvc-toolbar')?.querySelectorAll(`[data-pvc-loop="${op}"]`).forEach(button => { button.disabled = !set; });
+    }
+    const wholeOption = byId('pvc-tb-loop-whole-opt');
+    if (wholeOption) { wholeOption.classList.toggle('pvc-tb-on', whole); wholeOption.setAttribute('aria-pressed', String(whole)); }
+    const summary = view.mode === 'ab' ? `${Math.round(view.b - view.a)} sn · ${view.repeats} kez tekrarlandı`
+      : whole ? `Tüm video · ${view.repeats} kez tekrarlandı` : hasA || hasB ? 'Diğer noktayı işaretleyin' : 'Ayarlanmadı';
+    setUiText(byId('pvc-tb-loop-summary'), summary);
+    const clear = byId('pvc-tb-loop-clear'); if (clear) clear.disabled = view.mode === 'off' && !hasA && !hasB;
+    setUiTip(chip, view.mode === 'ab' ? `Döngü: ${formatLoopTime(view.a)} – ${formatLoopTime(view.b)}` : 'Döngü');
+    if (!loopDrag) paintLoopBar(view);
+  }
+  // A and B handles: drag to move (the time is sent on release), arrow keys move one second.
+  function bindLoopBar(bar) {
+    if (!bar) return;
+    const timeAt = clientX => {
+      const box = bar.getBoundingClientRect(), view = currentLoopView();
+      return view.duration > 0 && box.width > 0 ? Math.max(0, Math.min(1, (clientX - box.left) / box.width)) * view.duration : null;
+    };
+    for (const handle of bar.querySelectorAll('[data-pvc-loop-point]')) {
+      const point = handle.getAttribute('data-pvc-loop-point');
+      handle.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || loopDrag) return;
+        event.preventDefault(); event.stopPropagation();
+        handle.setPointerCapture?.(event.pointerId);
+        loopDrag = { pointerId: event.pointerId, time: null };
+      });
+      handle.addEventListener('pointermove', event => {
+        if (loopDrag?.pointerId !== event.pointerId) return;
+        const time = timeAt(event.clientX); if (time === null) return;
+        loopDrag.time = time; paintLoopBar(currentLoopView(), { [point]: time });
+      });
+      const end = event => {
+        if (loopDrag?.pointerId !== event.pointerId) return;
+        const { time } = loopDrag; loopDrag = null;
+        if (time !== null && event.type === 'pointerup') loopCommand(`set-${point}`, Math.round(time * 10) / 10);
+        updateLoopControls();
+      };
+      handle.addEventListener('pointerup', end); handle.addEventListener('pointercancel', end);
+      handle.addEventListener('keydown', event => {
+        const step = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+        if (!step) return;
+        event.preventDefault(); event.stopPropagation(); loopCommand(`nudge-${point}`, step);
+      });
+    }
+  }
+  // END LOOP CONTROLS
+
   function syncToolbar() {
     const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
     if (!popup || !toolbar || !toolbarShown) return;
@@ -7068,6 +7400,7 @@
     paintToolbarRange(volumeSlider, toolbarState.volume / 300, toolbarState.volume > 200 ? 'var(--pvc-danger)' : toolbarState.volume > 100 ? 'var(--pvc-warning)' : 'var(--pvc-accent-ink)');
     paintToolbarRange(byId('pvc-tb-speed-slider'), (speed - 0.25) / 2.75, 'var(--pvc-accent-ink)');
     shown('pvc-tb-seek-val', `${toolbarSeekStep}s`);
+    updateLoopControls();
     setUiTip(byId('pvc-tb-seek-back'), `Geri sar: ${toolbarSeekStep} sn`);
     setUiTip(byId('pvc-tb-seek-fwd'), `İleri sar: ${toolbarSeekStep} sn`);
     updateToolbarModeTip();
@@ -7319,6 +7652,21 @@
     for (const type of ['play', 'pause']) document.addEventListener(type, () => scheduleToolbarSync(), true);
     on('pvc-tb-seek-back', () => seekBy(-toolbarSeekStep));
     on('pvc-tb-seek-fwd', () => seekBy(toolbarSeekStep));
+    // Loop / A–B (Y4): the chip's two times mark A and B at the current time; the icon, label and arrow open the popover.
+    on('pvc-tb-loop-a', () => loopCommand('mark-a'));
+    on('pvc-tb-loop-b', () => loopCommand('mark-b'));
+    on('pvc-tb-loop-whole-opt', () => loopCommand('whole'));
+    on('pvc-tb-loop-clear', () => loopCommand('clear'));
+    toolbar.querySelectorAll('[data-pvc-loop]').forEach(button => button.addEventListener('click', event => {
+      event.stopPropagation(); resetIdleTimer(popup); loopCommand(button.getAttribute('data-pvc-loop'), Number(button.getAttribute('data-pvc-loop-value')) || 0);
+    }));
+    toolbar.querySelectorAll('[data-pvc-loop-quick]').forEach(button => button.addEventListener('click', event => {
+      event.stopPropagation(); resetIdleTimer(popup); loopCommand('quick', Number(button.getAttribute('data-pvc-loop-quick')));
+    }));
+    bindLoopBar(byId('pvc-tb-loop-bar'));
+    setUiTip(byId('pvc-tb-loop-a'), 'A noktasını şu anki zamana koy');
+    setUiTip(byId('pvc-tb-loop-b'), 'B noktasını şu anki zamana koy');
+    setUiTip(byId('pvc-tb-loop-clear'), 'Döngüyü temizle');
     // Stereo/Mono (user choice, 16 Nov): a sliding switch; its icons and tooltip appear on hover or keyboard focus,
     // the name beside it always shows the current mode. Click/Space flips it, ←/→ pick a side, the wheel steps.
     const channel = byId('pvc-tb-channel'), channelMono = () => channel.getAttribute('aria-checked') === 'true';

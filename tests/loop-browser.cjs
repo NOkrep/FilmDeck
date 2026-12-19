@@ -1,0 +1,125 @@
+// Y4 loop / A–B range (user design, 19 Dec 2026) with the installed extension.
+// Real Hls.js (tests/artifacts/runtime, checksum-verified by prepare-browser-fixtures.cjs) plays the committed 12 s
+// tests/fixtures/hls stream. The chip's two times mark A and B, the popover sets, nudges and clears them, the whole
+// video loops at its end, and a cross-origin frame covers the top panel driving the frame and hearing its notices.
+// node tests/loop-browser.cjs --engine=firefox|chromium
+const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
+const {createDriver,until}=require('./resource-driver.cjs');
+const args=Object.fromEntries(process.argv.slice(2).map(arg=>arg.replace(/^--/,'').split(/=(.*)/s).slice(0,2)));
+const engine=args.engine||'firefox';
+const root=path.join(__dirname,'fixtures'),runtime=path.join(__dirname,'artifacts','runtime','hls.min.js');
+if(!fs.existsSync(runtime))throw new Error('Hls.js runtime missing: node tests/prepare-browser-fixtures.cjs --runtimes-only --download-runtimes');
+const types={'.m3u8':'application/vnd.apple.mpegurl','.ts':'video/mp2t'};
+const hlsPage=`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}video{width:640px;height:360px}</style><video muted autoplay playsinline></video>
+<script src="/runtime/hls.min.js"></script><script>const video=document.querySelector('video');const hls=new Hls();window.hls=hls;hls.attachMedia(video);hls.loadSource('/fixtures/hls/master.m3u8');video.play().catch(()=>{});</script>`;
+const media=http.createServer((req,res)=>{const url=new URL(req.url,'http://x');
+  if(url.pathname==='/runtime/hls.min.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(runtime));return;}
+  if(url.pathname.startsWith('/fixtures/')){const file=path.join(root,path.normalize(url.pathname.slice(10)));
+    if(!file.startsWith(root)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}
+    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Access-Control-Allow-Origin':'*'});res.end(fs.readFileSync(file));return;}
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(hlsPage);});
+const parent=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+  res.end(`<!doctype html><body style="margin:0"><iframe style="width:700px;height:420px" allow="autoplay" src="http://127.0.0.1:${media.address().port}/hls"></iframe></body>`);});
+const visible=id=>{const node=document.getElementById(id);return !!node&&node.getClientRects().length>0;};
+const chip=()=>{const node=document.getElementById('pvc-tb-loop');return {a:document.getElementById('pvc-tb-loop-a').textContent,b:document.getElementById('pvc-tb-loop-b').textContent,
+  on:node.classList.contains('pvc-tb-loop-on'),whole:!document.getElementById('pvc-tb-loop-whole').hidden};};
+const at=seconds=>{const video=document.querySelector('video');video.pause();video.currentTime=seconds;return true;};
+const ready=()=>document.querySelector('video').readyState>=2&&Number.isFinite(document.querySelector('video').duration)&&document.querySelector('video').duration>10;
+(async()=>{let driver;
+try{
+  await new Promise(resolve=>media.listen(0,'127.0.0.1',resolve));await new Promise(resolve=>parent.listen(0,'127.0.0.1',resolve));
+  driver=await createDriver(engine,args.browser||(engine==='firefox'?'C:/Program Files/Mozilla Firefox/firefox.exe':'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),path.resolve(__dirname,'../node_modules'),{toolbarControls:true});
+  await driver.install();
+  const page=await driver.open(`http://127.0.0.1:${media.address().port}/hls`);
+  await until(driver,page,ready,'Hls.js plays the 12 s stream');
+  await driver.toolbar(page);
+  await until(driver,page,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','panel opens');
+  await driver.evaluate(page,()=>document.getElementById('pvc-a11y-keepVisible').click());
+  // The chip sits right after Seek and reads --:-- – --:-- before anything is marked.
+  await until(driver,page,visible,'the loop chip appears','pvc-tb-loop');
+  assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-loop').previousElementSibling?.id),'pvc-tb-seek','chip after Seek');
+  assert.deepEqual(await driver.evaluate(page,chip),{a:'--:--',b:'--:--',on:false,whole:false});
+  // First time marks A, second marks B; the loop starts at A and wraps from B.
+  await driver.evaluate(page,at,2);
+  await driver.pointerClick(page,'#pvc-tb-loop-a');
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop-a').textContent==='00:02','A marked at 00:02');
+  await driver.evaluate(page,at,5);
+  await driver.pointerClick(page,'#pvc-tb-loop-b');
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop').classList.contains('pvc-tb-loop-on'),'the chip shows a running loop');
+  assert.deepEqual(await driver.evaluate(page,chip),{a:'00:02',b:'00:05',on:true,whole:false});
+  assert.ok(await driver.evaluate(page,()=>Math.abs(document.querySelector('video').currentTime-2)<0.3),'starting the loop jumps to A');
+  await driver.evaluate(page,()=>document.querySelector('video').play());
+  await driver.pointerClick(page,'#pvc-tb-loop-menu');
+  await until(driver,page,visible,'the loop popover opens','pvc-tb-pop-loop');
+  await until(driver,page,()=>/^3 s · repeated [1-9]\d*×$/.test(document.getElementById('pvc-tb-loop-summary').textContent),'B wraps back to A and the footer counts it',15000);
+  // The chip stays near the approved 158 px; the bar and the popover stay on screen.
+  const geometry=await driver.evaluate(page,()=>{const box=id=>document.getElementById(id).getBoundingClientRect(),bar=box('pvc-toolbar'),pop=box('pvc-tb-pop-loop');
+    return {chip:Math.round(box('pvc-tb-loop').width),inside:bar.left>=0&&bar.right<=innerWidth&&pop.left>=0&&pop.right<=innerWidth&&pop.top>=0&&pop.bottom<=innerHeight};});
+  assert.ok(geometry.inside,'bar and popover stay on screen');assert.ok(geometry.chip<=180,`chip width ${geometry.chip} px`);
+  if(args.screenshots==='true'&&engine==='chromium'){const dir=path.join(__dirname,'artifacts','loop');fs.mkdirSync(dir,{recursive:true});await page.screenshot({path:path.join(dir,'loop-range.png')});}
+  assert.ok(await driver.evaluate(page,()=>{const t=document.querySelector('video').currentTime;return t>=1.7&&t<5.4;}),'playback stays inside the range');
+  assert.deepEqual(await driver.evaluate(page,()=>['a','b'].map(point=>document.getElementById(`pvc-tb-loop-handle-${point}`).getClientRects().length>0)),[true,true],'both handles on the bar');
+  assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-loop-bar').textContent.trim()),'','no times on the bar');
+  // Rows: +1 moves B, the A handle answers the arrow keys, × removes a point and stops the loop.
+  await driver.evaluate(page,()=>document.querySelector('[data-pvc-loop="nudge-b"][data-pvc-loop-value="1"]').click());
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop-b-time').textContent==='00:06','+1 moves B');
+  await driver.evaluate(page,()=>document.getElementById('pvc-tb-loop-handle-a').focus());
+  await driver.press(page,'ArrowRight');
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop-a-time').textContent==='00:03','the A handle moves with the arrow key');
+  await driver.evaluate(page,()=>document.querySelector('[data-pvc-loop="clear-b"]').click());
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop-summary').textContent==='Mark the other point','one point left');
+  assert.deepEqual(await driver.evaluate(page,chip),{a:'00:03',b:'--:--',on:false,whole:false});
+  assert.equal(await driver.evaluate(page,()=>document.querySelector('[data-pvc-loop="nudge-b"]').disabled),true,'B buttons wait for B');
+  // Repeat the last 5 s fills both points from now.
+  await driver.evaluate(page,at,9);
+  await driver.evaluate(page,()=>document.querySelector('[data-pvc-loop-quick="5"]').click());
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop-b').textContent==='00:09','repeat the last 5 s');
+  assert.deepEqual(await driver.evaluate(page,chip),{a:'00:04',b:'00:09',on:true,whole:false});
+  // Under one second is refused with a toast and the points stay.
+  await driver.evaluate(page,at,4.4);
+  await driver.evaluate(page,()=>document.querySelector('[data-pvc-loop="mark-b"]').click());
+  await until(driver,page,()=>document.getElementById('pvc-quick-toast')?.textContent==='A and B must be at least 1 second apart.','the 1 s rule is explained');
+  assert.deepEqual(await driver.evaluate(page,chip),{a:'00:04',b:'00:09',on:true,whole:false});
+  // Whole video: the chip names it, and the end starts the video again.
+  await driver.evaluate(page,()=>document.getElementById('pvc-tb-loop-whole-opt').click());
+  await until(driver,page,()=>!document.getElementById('pvc-tb-loop-whole').hidden,'the chip says Whole video');
+  assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-loop-whole').textContent),'Whole video');
+  await driver.evaluate(page,()=>{const video=document.querySelector('video');video.currentTime=video.duration-0.6;video.play();});
+  await until(driver,page,()=>/^Whole video · repeated [1-9]\d*×$/.test(document.getElementById('pvc-tb-loop-summary').textContent)&&document.querySelector('video').currentTime<6&&!document.querySelector('video').paused,'the end starts the video again',15000);
+  // Turkish names, then Clear forgets everything.
+  await driver.evaluate(page,()=>document.querySelector('[data-pvc-lang="tr"]').click());
+  await until(driver,page,()=>/^Tüm video · [1-9]\d* kez tekrarlandı$/.test(document.getElementById('pvc-tb-loop-summary').textContent),'Turkish footer');
+  assert.deepEqual(await driver.evaluate(page,()=>[document.getElementById('pvc-tb-loop-whole').textContent,document.getElementById('pvc-tb-loop-clear').textContent,document.querySelector('[data-pvc-loop="mark-a"]').textContent]),['Tüm video','Temizle','Şimdi']);
+  await driver.evaluate(page,()=>document.querySelector('[data-pvc-lang="en"]').click());
+  await driver.evaluate(page,()=>document.getElementById('pvc-tb-loop-clear').click());
+  await until(driver,page,()=>document.getElementById('pvc-tb-loop-summary').textContent==='Not set','Clear forgets the loop');
+  assert.deepEqual(await driver.evaluate(page,chip),{a:'--:--',b:'--:--',on:false,whole:false});
+  await driver.press(page,'Escape');
+
+  // Cross-origin frame: the top panel sends the marks, the frame runs the loop and the top says why it refused.
+  const top=await driver.open(`http://127.0.0.1:${parent.address().port}/`);
+  let owner=null;
+  for(let i=0;i<100&&!owner;i++){await new Promise(resolve=>setTimeout(resolve,100));for(const frame of await driver.frames(top))if(await driver.evaluate(frame.target,ready).catch(()=>false))owner=frame.target;}
+  assert.ok(owner,'frame Hls.js ready');
+  await driver.toolbar(top);
+  await until(driver,top,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','top panel opens');
+  await driver.evaluate(top,()=>document.getElementById('pvc-a11y-keepVisible').click());
+  await until(driver,top,visible,'the top chip appears for the frame video','pvc-tb-loop');
+  await driver.evaluate(owner,at,1);
+  await driver.pointerClick(top,'#pvc-tb-loop-a');
+  await until(driver,top,()=>document.getElementById('pvc-tb-loop-a').textContent==='00:01','the frame marks A and the top shows it');
+  await driver.evaluate(owner,at,4);
+  await driver.pointerClick(top,'#pvc-tb-loop-b');
+  await until(driver,top,()=>document.getElementById('pvc-tb-loop').classList.contains('pvc-tb-loop-on'),'the frame runs the loop');
+  await driver.evaluate(owner,()=>document.querySelector('video').play());
+  await driver.pointerClick(top,'#pvc-tb-loop-menu');
+  await until(driver,top,()=>/^3 s · repeated [1-9]\d*×$/.test(document.getElementById('pvc-tb-loop-summary').textContent),'the frame wraps and the top counts it',15000);
+  await driver.evaluate(owner,at,1.5);
+  await driver.evaluate(top,()=>document.querySelector('[data-pvc-loop="mark-b"]').click());
+  await until(driver,top,()=>document.getElementById('pvc-quick-toast')?.textContent==='A and B must be at least 1 second apart.','the top shows the frame\'s refusal');
+  await driver.evaluate(top,()=>document.getElementById('pvc-tb-loop-clear').click());
+  await until(driver,top,()=>document.getElementById('pvc-tb-loop-summary').textContent==='Not set','the top clears the frame loop');
+  assert.equal(await driver.evaluate(owner,()=>document.getElementById('pvc-controller-popup')?.style.display==='block'),false,'the frame shows no panel of its own');
+  console.log(JSON.stringify({engine,version:driver.version,chipWidth:geometry.chip,result:'pass'}));
+}finally{await driver?.close();media.close();parent.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

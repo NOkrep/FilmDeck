@@ -24,12 +24,12 @@ body:
   - type: textarea
     id: observed
     attributes:
-      label: Ne oldu? · What happened?
+      label: Ne oldu? (isteğe bağlı) · What happened? (optional)
       description: |
-        Ne yaptınız, ne bekliyordunuz, ne oldu? Örnek: "Araç çubuğunda 60 sn ileri sardım, video yerinde kaldı." Sitenin oynatıcısında görünüp FilmDeck'te görünmeyen seçenekleri (ör. 2 ses, 5 altyazı) sayıyla yazın.
-        What did you do, what did you expect, and what happened? Example: "I skipped 60 s forward on the toolbar and the video stayed where it was." List options the site's player shows but FilmDeck does not (e.g. 2 audio, 5 subtitles) by count.
+        Açıklamanızı rapora eklediyseniz ya da yazmak istemiyorsanız boş bırakın. Yazacaksanız: ne yaptınız, ne bekliyordunuz, ne oldu? Örnek: "Araç çubuğunda 60 sn ileri sardım, video yerinde kaldı." Sitenin oynatıcısında görünüp FilmDeck'te görünmeyen seçenekleri (ör. 2 ses, 5 altyazı) sayıyla yazın.
+        Leave this empty if your comment is already in the report or you don't want to write one. Otherwise: what did you do, what did you expect, and what happened? Example: "I skipped 60 s forward on the toolbar and the video stayed where it was." List options the site's player shows but FilmDeck does not (e.g. 2 audio, 5 subtitles) by count.
     validations:
-      required: true
+      required: false
   - type: input
     id: browser
     attributes:

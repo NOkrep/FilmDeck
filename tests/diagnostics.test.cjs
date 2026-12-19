@@ -369,7 +369,9 @@ test('deletion request is opt-in, reaches both drafts as fixed text and never ex
   modal.querySelector('#pvc-user-feedback-input').emit('input');
   for (const selector of ['#pvc-open-github-link']) {
     const href = modal.querySelector(selector).href;
-    assert.match(decodeURIComponent(href), /I request deletion of this issue \/ report after the problem is resolved/);
+    // An issue form ignores a body: the request is marked in the title and the form has its own deletion box.
+    assert.match(href, /\/issues\/new\?template=site_support\.yml&title=/);
+    assert.match(decodeURIComponent(href), /\(deletion requested\)$/);
     assert.equal(href.includes('PRIVATE_DELETE_COMMENT'), false);
     assert.equal(href.includes('reportSchemaVersion'), false);
   }

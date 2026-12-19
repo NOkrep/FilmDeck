@@ -134,7 +134,7 @@ test('the ad watch runs only after the page is armed, once, and keeps running wi
   const timers = [], ticks = [], counts = { stop: 0, ping: 0, pingEngine: 0, monitor: 0 };
   let pagehide = null;
   const context = vm.createContext({ remotePresentation: null, selection: { video: null, player: null },
-    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ },
+    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ }, loopEngine: { check() {} }, toolbarOpenPopover: null,
     checkFrameLoss() {}, frameLossPanelOpen: () => false, customSubtitleCues: [],
     findVideoAndPlayer: () => context.selection, hasSelectedAdMarker: video => !!video,
     startPeriodicPingEngine: () => counts.pingEngine++, monitorVideoResolution: () => counts.monitor++, testCdnPing: () => counts.ping++,

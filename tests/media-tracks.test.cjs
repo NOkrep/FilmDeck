@@ -167,9 +167,11 @@ test('the frame bridge carries the lists and one strict command; reports never s
 });
 
 test('both layouts offer the choices and every new text is translated', () => {
-  for (const id of ['pvc-tb-sub-tracks', 'pvc-tb-pop-subtracks', 'pvc-tb-subtracks-list', 'pvc-tb-audiotracks-card', 'pvc-tb-audiotracks-list', 'pvc-sub-tracks-select', 'pvc-audio-tracks-select']) {
+  for (const id of ['pvc-tb-sub-tracks', 'pvc-tb-pop-subtracks', 'pvc-tb-subtracks-list', 'pvc-tb-audio-tracks', 'pvc-tb-audio-tracks-count', 'pvc-tb-pop-audiotracks', 'pvc-tb-audiotracks-card', 'pvc-tb-audiotracks-list', 'pvc-sub-tracks-select', 'pvc-audio-tracks-select']) {
     assert.match(source, new RegExp(`id="${id}"`), id);
   }
   for (const key of ['Ses parçası', 'Videonun kendi altyazısı', 'Videonun altyazısı', 'Kapalı', 'Parça {0}', 'Oynatıcının sunduğu parçalar; yüklediğiniz dosyadan ayrıdır.',
-    'Ses parçası: {0}', 'Videonun altyazısı: {0}', 'Bu parça seçilemedi.']) assert.ok(source.includes(`'${key}':`), `${key} is translated`);
+    'Ses parçası: {0}', 'Videonun altyazısı: {0}', 'Bu parça seçilemedi.', 'Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.']) assert.ok(source.includes(`'${key}':`), `${key} is translated`);
+  // The chip's word: "Ses" alone is Volume in the dictionary, so the audio chip names itself per language.
+  assert.match(source, /word\.textContent = uiLanguage === 'tr' \? 'Ses' : 'Audio'/);
 });

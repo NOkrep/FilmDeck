@@ -1,4 +1,4 @@
-# FilmDeck by NOk (v0.8.7.1 — kaynak geliştirmesi)
+# FilmDeck by NOk (v0.8.8 — kaynak geliştirmesi)
 
 **Türkçe** · [English](#english)
 
@@ -6,7 +6,7 @@ Sitelerin farklı ve eksik video denetimleri yerine her sitede aynı, tek bir de
 
 ## Neler var
 
-- **Araç çubuğu, dört grup:** Player (hız, `« 10s »` sarma, ses %0–300, Stereo/Mono, kalite), Subtitles (SRT/VTT yükleme, zamanlama, görünüm), Settings (dil, görüntü ve gece modu, 20 tema, yardım), Accessibility.
+- **Araç çubuğu, dört grup:** Player (hız, `« 10s »` sarma, döngü / A–B aralığı, ses %0–300, Stereo/Mono, kalite), Subtitles (SRT/VTT yükleme, zamanlama, görünüm), Settings (dil, görüntü ve gece modu, 20 tema, yardım), Accessibility.
 - **Kolay okunur düzen:** klasik panel, 100/125/150% boyut kademeleriyle.
 - **Gömülü oynatıcılar:** iframe içindeki videolar üst sayfadaki tek panelden yönetilir; tam ekranda panel videoyla gelir.
 - **Resim içinde resim, klavye kısayolları ve gizliliği koruyan teşhis raporu.**
@@ -38,7 +38,7 @@ FilmDeck şimdilik mağazada değil; [GitHub sürümlerinden](https://github.com
 
 - **Sıfır depolama:** çerez, `localStorage` veya `chrome.storage` kullanılmaz; tercihler yalnız sayfa açıkken bellekte durur.
 - **İzinler:** `activeTab` ve `scripting`; `host_permissions` boş. İçerik betikleri eşleşen sayfa ve çerçevelerde kendiliğinden yüklenir; panel yalnız kullanıcı isteğiyle açılır.
-- **Teşhis raporu:** tam adres, alan adı, saat, izleme konumu veya sayfa metni içermez. Otomatik gönderim yoktur; kullanıcı önce önizler, isterse paylaşır.
+- **Teşhis raporu:** tam adres, saat, izleme konumu veya sayfa metni içermez. Alan adı ve platform yalnız siz *Site bilgisini rapora ekle* kutusunu işaretlerseniz eklenir; önizlemede görünür. Otomatik gönderim yoktur; kullanıcı önce önizler, isterse paylaşır.
 
 ## Teşekkürler
 
@@ -98,7 +98,7 @@ One control bar that works the same on every video site, instead of each site's 
 
 ### Features
 
-- **Toolbar with four groups:** Player (speed, `« 10s »` seek, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, help), Accessibility.
+- **Toolbar with four groups:** Player (speed, `« 10s »` seek, loop / A–B range, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, help), Accessibility.
 - **Easy-read layout:** the classic panel, with 100/125/150% size steps.
 - **Embedded players:** videos inside iframes are controlled from a single panel on the top page; in fullscreen the panel comes along with the video.
 - **Picture-in-picture, keyboard shortcuts and a privacy-preserving diagnostic report.**
@@ -130,7 +130,7 @@ FilmDeck is not in any store yet; it is installed as a ZIP from the [GitHub rele
 
 - **Zero storage:** no cookies, `localStorage` or `chrome.storage`; preferences stay in memory only while the page is open.
 - **Permissions:** `activeTab` and `scripting`; `host_permissions` is empty. Content scripts load automatically on matching pages and frames; the panel opens only when you ask for it.
-- **Diagnostic report:** contains no full address, domain name, time, playback position or page text. Nothing is sent automatically; you preview the report first and share it only if you want to.
+- **Diagnostic report:** contains no full address, time, playback position or page text. The domain name and platform are added only if you tick *Include site information in the report*, and they appear in the preview. Nothing is sent automatically; you preview the report first and share it only if you want to.
 
 ### Thanks
 
