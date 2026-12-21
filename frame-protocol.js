@@ -42,8 +42,8 @@
   const mediaTrackItem = shape({ key: mediaTrackKey, label: value => typeof value === 'string' && value.length <= 90 ? value : undefined, active: bool });
   const mediaTracks = shape({ source: choice(['none', 'jw', 'hls', 'shaka', 'vjs', 'native']), audio: array(mediaTrackItem, 16), text: array(mediaTrackItem, 32) });
   // Loop / A–B range (Y4): times in seconds, -1 when unset; a notice code with a counter so the top panel can say why it stopped.
-  const loopOps = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear'];
-  const loopState = shape({ mode: choice(['off', 'whole', 'ab']), a: num(-1, 864000), b: num(-1, 864000), repeats: num(0, 1000000, true),
+  const loopOps = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear', 'toggle'];
+  const loopState = shape({ mode: choice(['off', 'whole', 'ab']), paused: bool, a: num(-1, 864000), b: num(-1, 864000), repeats: num(0, 1000000, true),
     duration: num(-1, 864000), clock: num(-1, 864000), notice: choice(['none', 'ad', 'source', 'gap', 'unavailable']), noticeId: num(0, 2147483647, true) });
   const stateSpec = {
     owner: value => cleanSession(value) || undefined, revision, hasVideo: bool, fullscreen: bool, hudCollapsed: bool, hudPlacement: nullable(placement), hudPreferences: preferences, paused: bool, muted: bool, pipActive: bool,

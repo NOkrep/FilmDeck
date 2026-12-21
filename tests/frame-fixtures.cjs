@@ -6,7 +6,7 @@ function state(extra = {}) {
     adapter: 'HlsJsAdapter', forcedAdapter: 'none', drm: false, qualities: [{ height: 1080, bitrate: 5000000 }, { height: 720, bitrate: 2000000 }],
     verification: 'not-verified', requestedHeight: 0, requestedIndex: -1, decodedMatch: null, renditionMatch: null, playlistMapping: 'unknown',
     subtitleLoaded: false, subtitleEnabled: true, subtitleStatus: 'not-loaded', subtitleOffset: 0, subtitleBuffering: false, subtitleNextIn: -1, subtitleDriftRate: 0, subtitleSyncPoint: -1, subtitleClock: -1, mediaTracks: { source: 'none', audio: [], text: [] },
-    loop: { mode: 'off', a: -1, b: -1, repeats: 0, duration: -1, clock: -1, notice: 'none', noticeId: 0 },
+    loop: { mode: 'off', paused: false, a: -1, b: -1, repeats: 0, duration: -1, clock: -1, notice: 'none', noticeId: 0 },
     appearance: { fontSize: 20, bottom: 8, background: 82, color: 'white' },
     filters: { brightness: 100, contrast: 100, saturate: 100, nightShield: false, invert: false },
     candidates: [{ height: 1080 }], target: -1, frameLoss: false, ...extra };

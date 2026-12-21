@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.8 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.8.1 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.8';
+  const EXTENSION_VERSION = '0.8.8.1';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -427,7 +427,11 @@
     'Bu parça seçilemedi.': 'This track could not be selected.',
     // Loop / A–B range (Y4).
     'Döngü': 'Loop',
-    'Döngü menüsü': 'Loop menu',
+    'Döngü ayarları': 'Loop settings',
+    'Döngüyü duraklat (A ve B kalır)': 'Pause the loop (A and B stay)',
+    'Döngüyü sürdür': 'Resume the loop',
+    '{0} sn · duraklatıldı': '{0} s · paused',
+    'Tüm video · duraklatıldı': 'Whole video · paused',
     'Döngü aralığı': 'Loop range',
     'Son kısmı tekrarla': 'Repeat the last…',
     'Tüm video': 'Whole video',
@@ -449,7 +453,6 @@
     'B: 1 sn geri': 'B: 1 s back',
     'B: 1 sn ileri': 'B: 1 s forward',
     'Döngüyü temizle': 'Clear the loop',
-    'Döngü: {0} – {1}': 'Loop: {0} – {1}',
     'Döngü kapandı: reklam başladı.': 'Loop ended: an ad started.',
     'Döngü kapandı: video değişti.': 'Loop ended: the video changed.',
     'A ile B arasında en az 1 saniye olmalı.': 'A and B must be at least 1 second apart.',
@@ -3911,7 +3914,7 @@
   // Why the loop stopped or refused; the code also travels to the top panel in the frame state.
   const LOOP_NOTICES = Object.freeze({ ad: 'Döngü kapandı: reklam başladı.', source: 'Döngü kapandı: video değişti.',
     gap: 'A ile B arasında en az 1 saniye olmalı.', unavailable: 'Bu videoda döngü kurulamıyor.' });
-  const LOOP_OPS = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear'];
+  const LOOP_OPS = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear', 'toggle'];
   function formatLoopTime(seconds) {
     if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return '--:--';
     const total = Math.floor(seconds), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
@@ -3920,7 +3923,8 @@
   }
   // ports: now(video, player), seek(video, player, seconds), changed(reason), toast(message).
   function createLoopEngine(ports) {
-    const blank = () => ({ mode: 'off', a: null, b: null, repeats: 0, video: null, player: null, src: '', srcObject: null });
+    // "paused" (v0.8.8.1): the repeat icon holds a set loop without forgetting it; the range stays, nothing wraps.
+    const blank = () => ({ mode: 'off', paused: false, a: null, b: null, repeats: 0, video: null, player: null, src: '', srcObject: null });
     let state = blank(), notice = 'none', noticeId = 0;
     function say(code) { notice = code; noticeId = (noticeId + 1) % 2147483647; ports.toast(LOOP_NOTICES[code]); }
     const duration = video => Number.isFinite(video?.duration) && video.duration > 0 ? video.duration : 0;
@@ -3957,10 +3961,10 @@
     function onTime() {
       if (!state.video) return;
       if (!sameSource()) { stop('source'); return; }
-      if (state.mode === 'ab' && ports.now(state.video, state.player) >= state.b) wrap(state.a);
+      if (state.mode === 'ab' && !state.paused && ports.now(state.video, state.player) >= state.b) wrap(state.a);
     }
     function onEnded() {
-      if (!state.video || !sameSource()) return;
+      if (!state.video || !sameSource() || state.paused) return;
       if (state.mode === 'whole') wrap(0);
       else if (state.mode === 'ab') wrap(state.a);
     }
@@ -3984,13 +3988,26 @@
       state.a = a; state.b = b; state.repeats = 0;
       if (a !== null && b !== null) {
         state.mode = 'ab';
+        // A paused loop only moves its points; the jump to A waits for resume.
         const now = ports.now(state.video, state.player);
-        if (!wasRunning || now < a || now >= b) ports.seek(state.video, state.player, a);
-      } else state.mode = 'off';
+        if (!state.paused && (!wasRunning || now < a || now >= b)) ports.seek(state.video, state.player, a);
+      } else { state.mode = 'off'; state.paused = false; }
+      return true;
+    }
+    // The repeat icon: pauses or resumes a set loop (A–B or whole video). With one point or none it does nothing.
+    function toggle(video, player) {
+      if (state.mode === 'off' || state.video !== video || !sameSource()) return false;
+      state.player = player || null; state.paused = !state.paused;
+      if (!state.paused && state.mode === 'ab') {
+        const now = ports.now(state.video, state.player);
+        if (now < state.a || now >= state.b) ports.seek(state.video, state.player, state.a);
+      }
+      ports.changed('user');
       return true;
     }
     function apply(op, value, video, player) {
       if (!LOOP_OPS.includes(op)) return false;
+      if (op === 'toggle') return toggle(video, player);
       if (op === 'clear') { if (!stop('user')) ports.changed('user'); return true; }
       if (!bind(video, player)) { say('unavailable'); return false; }
       const now = ports.now(state.video, state.player);
@@ -4003,16 +4020,16 @@
           const point = op.slice(-1), base = state[point];
           ok = base !== null && (value === 1 || value === -1) && setPoint(point, base + value); break;
         }
-        case 'clear-a': case 'clear-b': state[op.slice(-1)] = null; state.mode = 'off'; state.repeats = 0; break;
+        case 'clear-a': case 'clear-b': state[op.slice(-1)] = null; state.mode = 'off'; state.paused = false; state.repeats = 0; break;
         case 'quick': {
           if (!LOOP_QUICK_SECONDS.includes(value)) { ok = false; break; }
           const a = Math.max(0, now - value);
           if (now - a < LOOP_MIN_SECONDS) { say('gap'); ok = false; break; }
-          state.a = a; state.b = now; state.mode = 'ab'; state.repeats = 0; ports.seek(state.video, state.player, a); break;
+          state.a = a; state.b = now; state.mode = 'ab'; state.paused = false; state.repeats = 0; ports.seek(state.video, state.player, a); break;
         }
         case 'whole': {
           const on = state.mode !== 'whole';
-          state.a = null; state.b = null; state.repeats = 0; state.mode = on ? 'whole' : 'off'; break;
+          state.a = null; state.b = null; state.repeats = 0; state.paused = false; state.mode = on ? 'whole' : 'off'; break;
         }
       }
       if (state.mode === 'off' && state.a === null && state.b === null) { detach(); state = blank(); }
@@ -4024,7 +4041,7 @@
       const own = !!state.video && state.video === video;
       const length = duration(video);
       return {
-        available: length > 0, mode: own ? state.mode : 'off',
+        available: length > 0, mode: own ? state.mode : 'off', paused: own && state.paused,
         a: own && state.a !== null ? state.a : -1, b: own && state.b !== null ? state.b : -1,
         repeats: own ? state.repeats : 0, duration: length || -1,
         clock: video && length ? Math.max(0, Math.min(length, ports.now(video, null))) : -1, notice, noticeId
@@ -6853,10 +6870,10 @@
             <button type="button" id="pvc-tb-seek-fwd" class="pvc-tb-icon" aria-label="İleri sar">${uiIcon('forward')}</button>
           </div>
           <div id="pvc-tb-loop" class="pvc-tb-loop" role="group" aria-label="Döngü" hidden>
-            <button type="button" id="pvc-tb-loop-menu" class="pvc-tb-loop-icon" data-pvc-popover="loop" aria-label="Döngü menüsü">${uiIcon('repeat')}</button>
+            <button type="button" id="pvc-tb-loop-menu" class="pvc-tb-loop-icon" aria-label="Döngü" aria-pressed="false" aria-disabled="true">${uiIcon('repeat')}</button>
             <span id="pvc-tb-loop-times" class="pvc-tb-loop-times"><button type="button" id="pvc-tb-loop-a" class="pvc-tb-loop-time pvc-tb-loop-unset" data-pvc-i18n-skip>--:--</button><span class="pvc-tb-loop-dash" aria-hidden="true" data-pvc-i18n-skip>–</span><button type="button" id="pvc-tb-loop-b" class="pvc-tb-loop-time pvc-tb-loop-unset" data-pvc-i18n-skip>--:--</button></span>
-            <button type="button" id="pvc-tb-loop-whole" class="pvc-tb-loop-label" data-pvc-popover="loop" hidden>Tüm video</button>
-            <button type="button" id="pvc-tb-loop-arrow" class="pvc-tb-loop-arrow" data-pvc-popover="loop" aria-label="Döngü menüsü">${uiIcon('chevron')}</button>
+            <span id="pvc-tb-loop-whole" class="pvc-tb-loop-label" hidden>Tüm video</span>
+            <button type="button" id="pvc-tb-loop-arrow" class="pvc-tb-loop-arrow" data-pvc-popover="loop" aria-label="Döngü ayarları">${uiIcon('chevron')}</button>
           </div>
           <button type="button" id="pvc-tb-volume" class="pvc-tb-chip" data-pvc-popover="volume">${uiIcon('volume')}<span id="pvc-tb-volume-val" data-pvc-i18n-skip>100%</span><span id="pvc-tb-volume-limit" class="pvc-tb-limit" hidden>${uiIcon('shield')}</span></button>
           <button type="button" id="pvc-tb-audio-tracks" class="pvc-tb-chip" data-pvc-popover="audiotracks" hidden>${uiIcon('audioTrack')}<span id="pvc-tb-audio-tracks-val" data-pvc-i18n-skip>Ses</span><span id="pvc-tb-audio-tracks-count" class="pvc-tb-count" data-pvc-i18n-skip></span></button>
@@ -7294,7 +7311,7 @@
   }
   function loopFrameState(video) {
     const view = loopEngine.view(video), clamp = value => value >= 0 ? Math.min(864000, value) : -1;
-    return { mode: view.mode, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
+    return { mode: view.mode, paused: view.paused, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
       clock: clamp(view.clock), notice: view.notice, noticeId: view.noticeId };
   }
   // The frame's own toast is hidden while the top panel presents it, so the top says why the loop stopped.
@@ -7329,7 +7346,13 @@
     chip.hidden = !view.available;
     if (!view.available && toolbarOpenPopover?.panel.id === 'pvc-tb-pop-loop') closeToolbarPopover();
     const whole = view.mode === 'whole', hasA = view.a >= 0, hasB = view.b >= 0;
-    chip.classList.toggle('pvc-tb-loop-on', view.mode !== 'off');
+    // The repeat icon (v0.8.8.1): pressed while a loop runs; with one point or none it does nothing and looks dimmed.
+    const running = view.mode !== 'off' && !view.paused, canToggle = view.mode !== 'off', icon = byId('pvc-tb-loop-menu');
+    if (icon) {
+      icon.classList.toggle('pvc-tb-on', running); icon.setAttribute('aria-pressed', String(running)); icon.setAttribute('aria-disabled', String(!canToggle));
+      setUiTip(icon, !canToggle ? 'Döngü' : running ? 'Döngüyü duraklat (A ve B kalır)' : 'Döngüyü sürdür');
+    }
+    byId('pvc-tb-loop-bar')?.classList.toggle('pvc-tb-loop-paused', !!view.paused);
     byId('pvc-tb-loop-times').hidden = whole; byId('pvc-tb-loop-whole').hidden = !whole;
     for (const [point, set] of [['a', hasA], ['b', hasB]]) {
       const time = formatLoopTime(view[point]);
@@ -7339,11 +7362,10 @@
     }
     const wholeOption = byId('pvc-tb-loop-whole-opt');
     if (wholeOption) { wholeOption.classList.toggle('pvc-tb-on', whole); wholeOption.setAttribute('aria-pressed', String(whole)); }
-    const summary = view.mode === 'ab' ? `${Math.round(view.b - view.a)} sn · ${view.repeats} kez tekrarlandı`
-      : whole ? `Tüm video · ${view.repeats} kez tekrarlandı` : hasA || hasB ? 'Diğer noktayı işaretleyin' : 'Ayarlanmadı';
+    const summary = view.mode === 'ab' ? (view.paused ? `${Math.round(view.b - view.a)} sn · duraklatıldı` : `${Math.round(view.b - view.a)} sn · ${view.repeats} kez tekrarlandı`)
+      : whole ? (view.paused ? 'Tüm video · duraklatıldı' : `Tüm video · ${view.repeats} kez tekrarlandı`) : hasA || hasB ? 'Diğer noktayı işaretleyin' : 'Ayarlanmadı';
     setUiText(byId('pvc-tb-loop-summary'), summary);
     const clear = byId('pvc-tb-loop-clear'); if (clear) clear.disabled = view.mode === 'off' && !hasA && !hasB;
-    setUiTip(chip, view.mode === 'ab' ? `Döngü: ${formatLoopTime(view.a)} – ${formatLoopTime(view.b)}` : 'Döngü');
     if (!loopDrag) paintLoopBar(view);
   }
   // A and B handles: drag to move (the time is sent on release), arrow keys move one second.
@@ -7652,7 +7674,8 @@
     for (const type of ['play', 'pause']) document.addEventListener(type, () => scheduleToolbarSync(), true);
     on('pvc-tb-seek-back', () => seekBy(-toolbarSeekStep));
     on('pvc-tb-seek-fwd', () => seekBy(toolbarSeekStep));
-    // Loop / A–B (Y4): the chip's two times mark A and B at the current time; the icon, label and arrow open the popover.
+    // Loop / A–B (Y4): the two times mark A and B at the current time; the icon pauses and resumes a set loop (v0.8.8.1); only the arrow opens the popover.
+    on('pvc-tb-loop-menu', () => loopCommand('toggle'));
     on('pvc-tb-loop-a', () => loopCommand('mark-a'));
     on('pvc-tb-loop-b', () => loopCommand('mark-b'));
     on('pvc-tb-loop-whole-opt', () => loopCommand('whole'));
@@ -7667,6 +7690,7 @@
     setUiTip(byId('pvc-tb-loop-a'), 'A noktasını şu anki zamana koy');
     setUiTip(byId('pvc-tb-loop-b'), 'B noktasını şu anki zamana koy');
     setUiTip(byId('pvc-tb-loop-clear'), 'Döngüyü temizle');
+    setUiTip(byId('pvc-tb-loop-arrow'), 'Döngü ayarları');
     // Stereo/Mono (user choice, 16 Nov): a sliding switch; its icons and tooltip appear on hover or keyboard focus,
     // the name beside it always shows the current mode. Click/Space flips it, ←/→ pick a side, the wheel steps.
     const channel = byId('pvc-tb-channel'), channelMono = () => channel.getAttribute('aria-checked') === 'true';

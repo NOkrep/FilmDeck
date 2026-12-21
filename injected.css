@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.8
+ * injected.css - FilmDeck by NOk v0.8.8.1
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -1844,17 +1844,21 @@
 #pvc-toolbar .pvc-tb-channel-mono { left: 34px !important; }
 #pvc-toolbar .pvc-tb-channel-switch:is(:hover, :focus-visible) .pvc-tb-channel-icon { opacity: 1 !important; }
 #pvc-toolbar .pvc-tb-channel-switch[aria-checked="false"] .pvc-tb-channel-stereo, #pvc-toolbar .pvc-tb-channel-switch[aria-checked="true"] .pvc-tb-channel-mono { color: var(--pvc-accent-on) !important; }
-/* Loop / A–B chip (Y4, user design 19 Dec 2026): icon, two plain-looking time buttons and an arrow in one chip;
-   a running loop gets the accent fill. The popover has a draggable range bar without times and one row per point. */
-#pvc-toolbar .pvc-tb-loop { display: inline-flex !important; align-items: center !important; gap: 1px !important; padding: 2px 3px 2px 2px !important; border-radius: 16px !important; position: relative !important; transition: background-color 150ms ease-out, box-shadow 150ms ease-out !important; }
+/* Loop / A–B control (Y4, user design 19 Dec 2026; v0.8.8.1 design 21 Dec): its own border like the seek control,
+   a repeat icon that pauses and resumes (pressed while running), two plain-looking time buttons and an arrow that opens
+   the popover. The popover has a draggable range bar without times and one row per point. */
+#pvc-toolbar .pvc-tb-loop { display: inline-flex !important; align-items: center !important; gap: 1px !important; padding: 2px !important; border: 1px solid var(--pvc-border) !important; border-radius: 16px !important; position: relative !important; }
 #pvc-toolbar .pvc-tb-loop-icon { padding: 4px 5px !important; border-radius: 13px !important; }
 #pvc-toolbar .pvc-tb-loop-times { display: inline-flex !important; align-items: center !important; }
-#pvc-toolbar .pvc-tb-loop-time, #pvc-toolbar .pvc-tb-loop-label { padding: 3px 4px !important; border-radius: 6px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
+#pvc-toolbar .pvc-tb-loop-time, #pvc-toolbar .pvc-tb-loop-label { display: inline-flex !important; padding: 3px 4px !important; border-radius: 6px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
 #pvc-toolbar .pvc-tb-loop-time.pvc-tb-loop-unset { color: var(--pvc-muted) !important; font-weight: 500 !important; }
 #pvc-toolbar .pvc-tb-loop-dash { color: var(--pvc-muted) !important; padding: 0 1px !important; }
 #pvc-toolbar .pvc-tb-loop-arrow { padding: 4px 3px !important; border-radius: 10px !important; }
 #pvc-toolbar .pvc-tb-loop-arrow .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; color: var(--pvc-muted) !important; }
-#pvc-toolbar .pvc-tb-loop.pvc-tb-loop-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-loop-icon.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-loop-icon[aria-disabled="true"] { opacity: 0.4 !important; cursor: default !important; }
+#pvc-toolbar .pvc-tb-loop-icon[aria-disabled="true"]:hover { background: none !important; }
+#pvc-toolbar .pvc-tb-loop-bar.pvc-tb-loop-paused { opacity: 0.45 !important; }
 #pvc-toolbar .pvc-tb-loop[aria-expanded="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important; }
 #pvc-toolbar #pvc-tb-pop-loop { width: 264px !important; }
 #pvc-toolbar .pvc-tb-loop-bar { position: relative !important; height: 18px !important; margin: 0 7px !important; touch-action: none !important; }
