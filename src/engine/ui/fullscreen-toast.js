@@ -36,11 +36,7 @@
     if (subOverlay && subOverlay.parentElement !== activeTarget) {
       activeTarget.appendChild(subOverlay);
     }
-    if (customSubtitleCues.length) {
-      const { video } = findVideoAndPlayer();
-      if (video) renderCustomSubtitleCue(video);
-    }
-    if (remoteSourceSession) syncRemoteFullscreen();
+    announceEvent('fullscreenChanged');
   }
 
   ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {

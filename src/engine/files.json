@@ -1,9 +1,11 @@
 [
   "core/intro.js",
+  "core/events.js",
   "ui/messages.js",
   "ui/themes.js",
   "ui/tooltip.js",
   "ui/preferences.js",
+  "ui/idle.js",
   "core/state.js",
   "subtitles/state.js",
   "frames/remote.js",
@@ -46,5 +48,6 @@
   "toolbar/setup.js",
   "ui/panel.js",
   "core/page-messages.js",
+  "core/event-listeners.js",
   "core/boot.js"
 ]

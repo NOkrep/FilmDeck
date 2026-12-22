@@ -80,7 +80,7 @@
           && [...record.addedNodes, ...record.removedNodes].some(mayChangeMedia))) {
         invalidateMediaDiscovery();
         releaseDetachedMediaState();
-        retryPendingRemoteSource();
+        announceEvent('pageMediaChanged');
       }
     });
     mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
@@ -89,20 +89,13 @@
   document.addEventListener('loadedmetadata', invalidateMediaDiscovery, true);
   // END MEDIA DISCOVERY CACHE
 
+  // Higher parts let go of a removed video on 'pageMediaChanged'.
   function releaseDetachedMediaState() {
     releaseDetachedAudioSources();
     mediaDiscoveryCache.candidates = mediaDiscoveryCache.candidates.filter(item => item.video.isConnected !== false);
     if (controlledVideo?.isConnected === false) controlledVideo = null;
-    if (lastFilteredVideo?.isConnected === false) { restoreVideoFilter(lastFilteredVideo); lastFilteredVideo = null; }
-    if (qualityControlState.context?.video?.isConnected === false) {
-      resetQualityContext(null, null, GenericAdapter);
-      const qualities = document.getElementById('pvc-dynamic-quality-container');
-      if (qualities) { qualities.__nokQualities = null; qualities.__nokQualitySignature = ''; setUiMarkup(qualities, ''); }
-      remoteSourceQualities = [];
-    }
     const select = document.getElementById('pvc-video-target');
     if (select?.__nokVideos?.some(video => video.isConnected === false)) select.__nokVideos = null;
-    remoteSourceCandidates = remoteSourceCandidates.filter(video => video.isConnected !== false);
     releaseDetachedKickHandlers();
   }
 

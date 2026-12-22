@@ -146,9 +146,8 @@
         const adShowing = hasSelectedAdMarker(selection.video);
         adLifecycle.tick(selection, adShowing);
         loopEngine.check(selection.video, selection.player, adShowing);
-        if (!toolbarShown || sharedControlsOpen('loop')) updateLoopControls();
         sourceMeter.check(selection.video, selection.player, adShowing);
-        if (!toolbarShown || sharedControlsOpen('sources')) updateSourceControls();
+        announceEvent('mediaWatchTick');
         checkFrameLoss(frameLossPanelOpen() ? selection.video : null);
         // A replaced element has no listeners yet, and with no video the last line must not stay on screen.
         if (customSubtitleCues.length) {

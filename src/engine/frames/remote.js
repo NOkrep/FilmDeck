@@ -132,6 +132,10 @@
     } else if (popup) { popup.style.display = 'none'; popup.classList.remove('pvc-in-fullscreen'); }
     publishRemoteSourceState();
   }
+  function releaseDetachedRemoteSource() {
+    if (qualityControlState.context?.video?.isConnected === false) remoteSourceQualities = [];
+    remoteSourceCandidates = remoteSourceCandidates.filter(video => video.isConnected !== false);
+  }
   function retryPendingRemoteSource() {
     if (pendingRemoteSourceSession) startRemoteSource(pendingRemoteSourceSession);
   }
@@ -325,10 +329,7 @@
     setNoVideoAlertVisible(!state.hasVideo);
     renderFrameLossNotice();
     renderRemoteQualities(); renderRemoteTargets();
-    if (typeof renderRemoteLoop === 'function') renderRemoteLoop(state);
-    // The frame's paused state is not shown anywhere in the classic panel, so the toolbar is told directly.
-    // (The guard lets unit tests run this function on its own.)
-    if (typeof scheduleToolbarSync === 'function') scheduleToolbarSync();
+    announceEvent('remoteStateShown', state);
   }
   function renderRemoteQualities() {
     const state = remotePresentation, container = document.getElementById('pvc-dynamic-quality-container');

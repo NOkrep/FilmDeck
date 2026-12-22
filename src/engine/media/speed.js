@@ -115,7 +115,7 @@
           ? 'TRT hız kilidi açık. Panelden 1x seçerek veya hız çubuğuna çift tıklayarak kapatın.' : 'Oynatma hızı');
       }
 
-      updateCollapsedSummaryBar();
+      announceEvent('playbackChanged');
       showToast(`Hız: ${validRate}x`);
       return true;
     } catch (err) {

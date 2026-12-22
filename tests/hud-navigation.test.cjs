@@ -73,13 +73,13 @@ function harness(reducedMotion = false) {
       getElementById: id => id === popup.id ? popup : popup.querySelector('#' + id) },
     window: { matchMedia: () => ({ matches: reducedMotion }), postMessage() {} },
     hotkeysEnabled: true, EXTENSION_VERSION: '0.7.7', popup,
-    clampPopupToViewport() {}, idleDelaySeconds: 2, idleTimerStep1: null, idleTimerStep2: null,
+    clampPopupToViewport() {}, announceEvent() {}, idleDelaySeconds: 2, idleTimerStep1: null, idleTimerStep2: null,
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id)
   });
   vm.runInContext(section('  const UI_MESSAGES', '  // END UI LOCALIZATION')
     + section('  // Palette facts', '  // Presentation preferences')
     + section('  const hudAccessibility', '  // END HUD NAVIGATION')
-    + section('  function resetIdleTimer', '  const SNAP_THRESHOLD'), context);
+    + section('  function resetIdleTimer', '  // END IDLE PANEL'), context);
   const run = code => vm.runInContext(code, context);
   run('setupHudNavigation(popup)');
   return { popup, slider, file, context, run, timers, find: id => popup.querySelector('#' + id) };
@@ -272,15 +272,16 @@ test('Loop follows Speed on Player and Sources sits between Picture and the foot
 });
 
 test('keyboard shortcuts are a switch row like the other options, and the panel, the toolbar key and the frame share one state', () => {
-  const h = harness(), box = h.find('pvc-hotkeys-toggle'), toasts = [], sent = [];
+  const h = harness(), box = h.find('pvc-hotkeys-toggle'), toasts = [], sent = [], news = [];
   assert.equal(h.find('pvc-accessibility').contains(box), true);
   assert.deepEqual([box.type, box.getAttribute('role'), box.checked], ['checkbox', 'switch', true]);
   assert.equal(box.parent.classList.contains('pvc-switch'), true); assert.match(box.parent.parent.textContent, /Keyboard shortcuts/);
-  Object.assign(h.context, { showToast: text => toasts.push(text), scheduleToolbarSync() {}, remotePresentation: {}, remoteControl: (name, value) => sent.push([name, value]) });
+  Object.assign(h.context, { showToast: text => toasts.push(text), announceEvent: name => news.push(name), remotePresentation: {}, remoteControl: (name, value) => sent.push([name, value]) });
   box.checked = false; box.emit('change');
   assert.equal(h.run('hotkeysEnabled'), false);
   h.run('setHotkeysEnabled(true)'); // The toolbar's key icon.
   assert.equal(box.checked, true);
+  assert.deepEqual(news, ['hotkeysChanged', 'hotkeysChanged']);
   assert.deepEqual(sent, [['hotkeys', false], ['hotkeys', true]]);
   assert.deepEqual(toasts, ['Klavye Kısayolları Devre Dışı', 'Klavye Kısayolları Aktif']);
 });

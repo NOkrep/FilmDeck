@@ -530,7 +530,7 @@
             return;
           }
           loadSubtitleCues(parsedCues);
-          subToggleBtn.classList.add('pvc-active');
+          subToggleBtn.classList.add('pvc-active'); subToggleBtn.setAttribute('aria-checked', 'true');
           setUiText(subToggleBtn, 'Altyazı: Açık', 'eye');
           addDiagnosticLog('INFO', 'SUBTITLE_LOADED');
           setUiText(document.getElementById('pvc-sub-offset-badge'), '0ms');

@@ -89,6 +89,9 @@
       updateFilterUiBadges();
     });
   }
+  function releaseDetachedVideoFilter() {
+    if (lastFilteredVideo?.isConnected === false) { restoreVideoFilter(lastFilteredVideo); lastFilteredVideo = null; }
+  }
   function applyVideoFiltersToElement(video) {
     const targetVideo = video || getVideoFilterTarget();
     if (video) rememberVideoFilterTarget(video);

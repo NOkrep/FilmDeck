@@ -33,7 +33,7 @@ function harness() {
     refreshUiAccessibility() { context.calls.push('refresh'); },
     syncHudPreferences() { context.calls.push('sync'); },
     resetVideoFilters() { context.calls.push('reset'); context.videoFilterState = { brightness: 100, contrast: 100, saturate: 100, nightShield: false, invert: false }; },
-    publishRemoteSourceState() { context.calls.push('publish'); },
+    announceEvent(name) { if (name === 'frameStateChanged' && context.remoteSourceSession) context.calls.push('publish'); },
     remoteControl(name, value) { context.calls.push(`remote:${name}:${value}`); }
   });
   vm.runInContext(watchCode, context);

@@ -57,7 +57,7 @@
     if (!next) return;
     const layout = next.layout === 'toolbar' ? 'toolbar' : 'classic';
     if (next.theme === currentUiThemeId && layout === hudLayout && HUD_ACCESSIBILITY_KEYS.every(key => next[key] === hudAccessibility[key])) return;
-    if (layout !== hudLayout) { hudLayout = layout; applyToolbarLayout(); }
+    if (layout !== hudLayout) { hudLayout = layout; announceEvent('layoutChanged'); }
     if (UI_THEMES.some(theme => theme.id === next.theme)) currentUiThemeId = next.theme;
     for (const key of HUD_ACCESSIBILITY_KEYS) {
       hudAccessibility[key] = next[key];
@@ -71,7 +71,7 @@
   }
   function syncHudPreferences() {
     if (remotePresentation) remoteControl('hud-preferences', currentHudPreferences());
-    else if (remoteSourceSession) publishRemoteSourceState();
+    else announceEvent('frameStateChanged');
   }
   // END HUD ACCESSIBILITY
 
@@ -93,7 +93,7 @@
     if (remotePresentation) remoteControl('hotkeys', on);
     const toggle = document.getElementById('pvc-hotkeys-toggle'); if (toggle) toggle.checked = on;
     showToast(on ? 'Klavye Kısayolları Aktif' : 'Klavye Kısayolları Devre Dışı');
-    scheduleToolbarSync();
+    announceEvent('hotkeysChanged');
   }
   function setupHudNavigation(popup) {
     const navigation = document.createElement('div');

@@ -51,11 +51,13 @@ try{
   // Hidden on request.
   await driver.evaluate(page,()=>document.getElementById('pvc-sub-toggle-btn').click());
   await waitWhy(driver,page,/hidden/,'hidden says hidden');
-  await driver.evaluate(page,()=>document.getElementById('pvc-sub-toggle-btn').click());
+  const toggle=()=>{const button=document.getElementById('pvc-sub-toggle-btn');return [button.classList.contains('pvc-active'),button.getAttribute('aria-checked')];};
+  assert.deepEqual(await driver.evaluate(page,toggle),[false,'false']);
 
-  // The file's end.
+  // The file's end. Loading a file shows the subtitles again, and the switch says so to a screen reader too.
   await load(driver,page,srt([[0,0.1,'Short']]));
   await waitWhy(driver,page,/no more lines/,'past the last line');
+  assert.deepEqual(await driver.evaluate(page,toggle),[true,'true'],'loading a file turns the switch back on');
 
   // A line on screen needs no explanation.
   await load(driver,page,srt([[0,7200,'Long line']]));
