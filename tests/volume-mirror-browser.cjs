@@ -9,11 +9,16 @@ const listen=server=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const video=`const video=document.createElement('video');video.autoplay=true;video.playsInline=true;video.volume=0.5;video.muted=false;video.style.cssText='width:640px;height:360px;display:block';
   const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');setInterval(()=>{ctx.fillStyle='#213847';ctx.fillRect(0,0,640,360);},100);
   video.srcObject=canvas.captureStream(10);document.body.appendChild(video);video.muted=true;video.play().catch(()=>{});video.muted=false;`;
+const clip=`const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');let n=0;setInterval(()=>{ctx.fillStyle=n++%2?'#213847':'#325064';ctx.fillRect(0,0,640,360);},50);
+  const recorder=new MediaRecorder(canvas.captureStream(20)),parts=[];recorder.ondataavailable=e=>parts.push(e.data);
+  recorder.onstop=()=>{const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.style.cssText='width:640px;height:360px;display:block';video.src=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType}));document.body.appendChild(video);video.play().catch(()=>{});};
+  recorder.start();setTimeout(()=>recorder.stop(),2500);`;
 async function main(){
   const child=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><meta charset="utf-8"><body><script>${video}</script></body>`);});
   await listen(child);
   const parent=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');const framed=req.url.includes('framed');
     const script=req.url.includes('late')?video.replace('video.srcObject=canvas.captureStream(10);','window.__stream=canvas.captureStream(10);').replace('video.muted=true;video.play().catch(()=>{});video.muted=false;',''):video;
+    if(req.url.includes('clip')){res.end(`<!doctype html><meta charset="utf-8"><body><script>${clip}</script></body>`);return;}
     res.end(`<!doctype html><meta charset="utf-8"><button id="open" onclick="window.postMessage({type:'PVC_TOOLBAR_TOGGLE'},'*')">Open</button><body><script>${framed?`document.write('<iframe style="width:640px;height:400px" allow="autoplay" src="http://127.0.0.1:${child.address().port}/"></iframe>');`:script}</script></body>`);});
   await listen(parent);let driver;
   const panel=()=>({slider:document.getElementById('pvc-volume-slider').value,badge:document.getElementById('pvc-hdr-volume-badge').textContent.replace(/\D/g,'')});
@@ -49,6 +54,20 @@ async function main(){
     await driver.evaluate(page,()=>{const video=document.querySelector('video');video.srcObject=window.__stream;video.play().catch(()=>{});return true;});
     await until(driver,page,()=>document.querySelector('video').readyState>=2,'media ready');
     await until(driver,page,()=>document.getElementById('pvc-volume-slider').value==='50','late media: the panel shows the real level');
+    // The site may already play at its own speed. Both ways to open the panel must show it: a first click that
+    // loads the engine sends PVC_OPEN_POPUP, a click on a ready page toggles. A live stream is locked at 1x,
+    // so this page records a short clip and plays that.
+    for(const way of ['PVC_OPEN_POPUP','PVC_TOOLBAR_TOGGLE']){
+      const page=await driver.open(`http://127.0.0.1:${parent.address().port}/clip`);await driver.activate(page);
+      await until(driver,page,()=>window.__NOK_VIDEO_CONTROLLER_INJECTED__===true,'engine');
+      await until(driver,page,()=>{const v=document.querySelector('video');return !!v?.src&&v.readyState>=2;},'clip ready');await delay(800);
+      await driver.evaluate(page,()=>{const v=document.querySelector('video');v.defaultPlaybackRate=1.5;v.playbackRate=1.5;});
+      await driver.evaluate(page,type=>window.postMessage({type},'*'),way);
+      await until(driver,page,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','panel');await delay(500);
+      assert.deepEqual(await driver.evaluate(page,()=>[document.querySelector('video').playbackRate,document.getElementById('pvc-speed-slider').value,document.getElementById('pvc-hdr-speed-badge').textContent]),
+        [1.5,'1.5','1.5x'],`${way}: the panel opens at the media speed`);
+      await page.close?.();
+    }
     console.log(JSON.stringify({engine,browserVersion:driver.version,result:'passed'}));
   }finally{try{await driver?.close();}finally{for(const server of [parent,child]){server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}}}
 }

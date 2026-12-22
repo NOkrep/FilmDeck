@@ -359,10 +359,7 @@
     });
     updateToolbarModeTip();
     applyToolbarLayout();
-    const after = before && toolbarShown ? popup.getBoundingClientRect() : null;
-    if (after && Math.abs(after.width - before.width) > 0.5) {
-      popup.style.setProperty('left', `${Math.round(before.right - after.width)}px`, 'important');
-      popup.style.setProperty('right', 'auto', 'important');
+    if (before && toolbarShown && keepPopupRightEdge(popup, before)) {
       clampPopupToViewport(popup);
       updateToolbarSide(); placeToolbarPopover();
     }
@@ -400,6 +397,14 @@
     const popup = document.getElementById('pvc-controller-popup');
     return !toolbarShown && !hudCollapsed && !!popup && popup.style.display !== 'none';
   }
+  // After a width change the panel's right edge goes back to where it was. True when it had to move.
+  function keepPopupRightEdge(popup, before) {
+    const { width } = popup.getBoundingClientRect();
+    if (Math.abs(width - before.width) <= 0.5) return false;
+    popup.style.setProperty('left', `${Math.round(before.right - width)}px`, 'important');
+    popup.style.setProperty('right', 'auto', 'important');
+    return true;
+  }
   // Shows the toolbar when the user chose it and the window has room; otherwise the classic panel.
   function applyToolbarLayout() {
     const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
@@ -418,11 +423,7 @@
       popup.classList.toggle('pvc-layout-toolbar', show);
       if (!show) { closeToolbarPopover(); hideToolbarBubbleNow(); }
       for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id)); // The width depends on the size step.
-      const after = before ? popup.getBoundingClientRect() : null;
-      if (after && Math.abs(after.width - before.width) > 0.5) {
-        popup.style.setProperty('left', `${Math.round(before.right - after.width)}px`, 'important');
-        popup.style.setProperty('right', 'auto', 'important');
-      }
+      if (before) keepPopupRightEdge(popup, before);
     }
     // Easy-read's size step depends on the layout and the window width, so it is re-applied on every pass.
     for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id));

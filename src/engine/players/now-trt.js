@@ -30,7 +30,6 @@
         volumeBars.forEach(bar => bar.style.setProperty('width', `${val}%`, 'important'));
       } catch (e) {}
     },
-    syncTrtUiSpeed() {},
     getQualities(video, player) {
       for (const adapter of [ShakaPlayerAdapter, HlsJsAdapter, VideoJsAdapter]) {
         if (adapter.matches(video, player)) {

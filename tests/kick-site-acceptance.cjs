@@ -36,11 +36,16 @@ async function main(){
     const browse=await driver.open('https://kick.com/browse');await delay(5000);
     if(await driver.evaluate(browse,challenged)){result.status='verification-required';console.log(JSON.stringify(result));return;}
     // Same browse-page pick as a person would make: a card with a thumbnail, no name leaves the page.
-    const moved=await driver.evaluate(browse,()=>{
-      const skip=/^\/(browse|categories|following|search|terms|privacy|dmca|community|login|signup|cookies|transparency|careers|brand|help|legal|blog|about|safety|policy)/i;
-      const card=[...document.querySelectorAll('a[href]')].find(link=>{const route=new URL(link.href).pathname;return /^\/[a-z0-9_-]{3,}$/i.test(route)&&!skip.test(route)&&link.querySelector('img,video');});
-      if(card)location.href=card.href;return !!card;
-    });
+    // The cards can take 15 seconds to arrive, so wait for one instead of a fixed time.
+    let moved=false;
+    for(let tries=0;!moved&&tries<25;tries++){
+      moved=await driver.evaluate(browse,()=>{
+        const skip=/^\/(browse|categories|category|events|hype|clips|following|search|terms|privacy|dmca|community|login|signup|cookies|cookie-policy|transparency|careers|brand|help|legal|blog|about|safety|policy)$/i;
+        const card=[...document.querySelectorAll('main a[href]')].find(link=>{const route=new URL(link.href).pathname;return /^\/[a-z0-9_-]{3,}$/i.test(route)&&!skip.test(route)&&link.querySelector('img,video');});
+        if(card)location.href=card.href;return !!card;
+      });
+      if(!moved)await delay(1000);
+    }
     assert.ok(moved,'a public channel card is available');
     await delay(9000);const page=browse;
     if(await driver.evaluate(page,challenged)){result.status='verification-required';console.log(JSON.stringify(result));return;}

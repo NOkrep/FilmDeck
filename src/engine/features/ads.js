@@ -45,6 +45,11 @@
     // A data-testid marker is used only on the supported Kick host and inside this player.
     return /(^|\.)kick\.com$/.test(HOSTNAME) && [...root.querySelectorAll('[data-testid="ad-badge"]')].some(visible);
   }
+  // IVS and hls.js levels carry bitrate; a Video.js representation carries bandwidth.
+  function lowestAdLevel(levels) {
+    return [...levels].map((level, index) => ({ level, index })).filter(item => item.level.height > 0)
+      .sort((a, b) => a.level.height - b.level.height || (a.level.bitrate || a.level.bandwidth || 0) - (b.level.bitrate || b.level.bandwidth || 0))[0];
+  }
   function captureAdControls({ video, player }) {
     if (trtRateGuards.get(video)?.active) armTrtRateGuard(video, 1, player);
     const source = video.currentSrc || video.src || '', sourceObject = video.srcObject;
@@ -57,7 +62,7 @@
       result.setMuted = muted => { if (isIvsBoundToVideo(ivs, video)) ivs.setMuted?.(muted); };
       if (typeof ivs.getQuality === 'function' && typeof ivs.isAutoQualityMode === 'function' && typeof ivs.setQuality === 'function' && typeof ivs.setAutoQualityMode === 'function') {
         const levels = ivs.getQualities(), previous = ivs.getQuality(), automatic = ivs.isAutoQualityMode();
-        const lowest = [...levels].filter(item => item.height > 0).sort((a, b) => a.height - b.height || (a.bitrate || 0) - (b.bitrate || 0))[0];
+        const lowest = lowestAdLevel(levels)?.level;
         const previousKey = ivsQualityKey(previous);
         if (lowest && (automatic || (previousKey && levels.some(level => ivsQualityKey(level) === previousKey)))) {
           result.lowerQuality = () => ivs.setQuality(lowest);
@@ -72,8 +77,7 @@
     const hls = findLibraryPlayer(video, 'hls', player);
     if (hls) {
       const levels = [...(hls.levels || [])], previous = hls.manualLevel;
-      const lowest = levels.map((level, index) => ({ level, index })).filter(item => item.level.height > 0)
-        .sort((a, b) => a.level.height - b.level.height || (a.level.bitrate || 0) - (b.level.bitrate || 0))[0];
+      const lowest = lowestAdLevel(levels);
       if (lowest && Number.isInteger(previous) && previous >= -1 && previous < levels.length) {
         result.lowerQuality = () => { hls.currentLevel = lowest.index; };
         result.restoreQuality = () => { if (current() && levels.length === hls.levels.length && levels.every((level, i) => level === hls.levels[i])) hls.currentLevel = previous; };
@@ -92,8 +96,7 @@
         return (vjs.tech_?.vhs || vjs.tech?.({ IWillNotUseThisInPlugins: true })?.vhs)?.representations?.() || [];
       };
       const levels = readLevels(), previous = levels.map(level => typeof level.enabled === 'function' ? level.enabled() : level.enabled);
-      const lowest = levels.map((level, index) => ({ level, index })).filter(item => item.level.height > 0)
-        .sort((a, b) => a.level.height - b.level.height || (a.level.bitrate || a.level.bandwidth || 0) - (b.level.bitrate || b.level.bandwidth || 0))[0];
+      const lowest = lowestAdLevel(levels);
       const enable = (level, value) => { if (typeof level.enabled === 'function') level.enabled(value); else level.enabled = value; };
       if (lowest && previous.every(value => typeof value === 'boolean') && previous.some(Boolean)) {
         result.lowerQuality = () => applyVideoJsEnabledSelection(levels, lowest.index);

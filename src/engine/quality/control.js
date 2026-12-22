@@ -24,7 +24,7 @@
       return false;
     }
     chosen = liveChoice;
-    clearTimeout(pendingTimeoutTimer); pendingQualityLabel = ''; pendingQualityHeight = 0;
+    clearTimeout(pendingTimeoutTimer); pendingQualityLabel = '';
     addDiagnosticLog('INFO', 'QUALITY_REQUESTED', { height: chosen.height });
     qualityControlState.request = { video, id: chosen.id, height: chosen.height || 0, choice: chosen,
       qualityApi: chosen.qualityApi || '', status: 'pending', started: performance.now(), decodedMatch: false, renditionMatch: null };
@@ -42,7 +42,6 @@
     activeForcedQualityId = chosen.id;
     activeForcedQualityLabel = chosen.label;
     pendingQualityLabel = chosen.label;
-    pendingQualityHeight = chosen.height || 0;
     clearTimeout(pendingTimeoutTimer);
     const request = qualityControlState.request;
     pendingTimeoutTimer = setTimeout(() => {
@@ -99,7 +98,7 @@
       : expired || performance.now() - request.started >= 12000 ? 'timed-out'
       : rendition === true ? 'rendition-confirmed' : 'pending';
     if (request.status === 'confirmed' || request.status === 'decoded-match' || request.status === 'timed-out') {
-      pendingQualityLabel = ''; pendingQualityHeight = 0; clearTimeout(pendingTimeoutTimer);
+      pendingQualityLabel = ''; clearTimeout(pendingTimeoutTimer);
     }
     updateQualityStatusText(video);
   }

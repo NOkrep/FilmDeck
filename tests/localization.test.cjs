@@ -72,7 +72,7 @@ test('English catalogue preserves placeholders and translates dynamic feedback w
   assert.equal(h.run('uiText("720p · oynatılan")'), '720p · playing');
   assert.equal(h.run('uiText("⌨️ Kısayollar")'), '⌨️ Shortcuts');
   assert.equal(h.run('uiText("🔊 Ses: %200 (🚀 +100% Booster)")'), '🔊 Volume: 200% (🚀 +100% boost)');
-  assert.equal(h.run('uiText("🔊 Ses: %100 (🛡️ DRM: Yerel %100 Limiti)")'), '🔊 Volume: 100% (🛡️ DRM: native 100% limit)');
+  assert.equal(h.run('uiText("Ses: %100 (DRM: Yerel %100 Limiti)")'), 'Volume: 100% (DRM: native 100% limit)');
 });
 
 test('panel percent values follow the language: %100 in Turkish, 100% in English, in both layouts', () => {

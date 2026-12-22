@@ -33,11 +33,14 @@
     const seconds = `${String(Math.floor(rest / 10)).padStart(2, '0')}.${rest % 10}`;
     return hours ? `${sign}${hours}:${String(minutes).padStart(2, '0')}:${seconds}` : `${sign}${minutes}:${seconds}`;
   }
-  function formatCueTime(seconds) {
-    const total = Math.max(0, Math.floor(seconds)), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
+  function clockText(total) {
+    const hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
     const rest = String(total % 60).padStart(2, '0');
     return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
   }
+  // A moment rounds down; a wait rounds up and never reads 0:00.
+  function formatCueTime(seconds) { return clockText(Math.max(0, Math.floor(seconds))); }
+  function formatCueDelay(seconds) { return clockText(Math.max(1, Math.ceil(seconds))); }
   // The subtitle file's clock at a video time.
   function subtitleClockAt(base, drift, time) { return time - subtitleOffsetAt(base, drift, time) / 1000; }
   // The video time at which a subtitle time is shown: the inverse, for the browser's own fullscreen/PiP track.
@@ -63,11 +66,6 @@
   function subtitleDriftAmount(rate) {
     const seconds = Math.round(rate * 6) / 10;
     return `${seconds > 0 ? '+' : ''}${seconds.toFixed(1)}`;
-  }
-  function formatCueDelay(seconds) {
-    const total = Math.max(1, Math.ceil(seconds)), hours = Math.floor(total / 3600), minutes = Math.floor(total / 60) % 60;
-    const rest = String(total % 60).padStart(2, '0');
-    return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
   }
   // Seconds until the next line starts, or -1 when none is left.
   function nextCueDelay(cues, time) {
