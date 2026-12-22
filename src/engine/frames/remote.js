@@ -84,23 +84,10 @@
     remoteSourceRevision = 0; remoteSourceSignature = ''; hudPlacement = null;
     const popup = document.getElementById('pvc-controller-popup'); if (popup) popup.style.display = 'none';
     monitorVideoResolution(video);
-    adoptMediaVolume(video);
+    adoptMediaVolumeOutsideAds(video);
     postHudSignal('PVC_HUD_OPENED');
     publishRemoteSourceState(); startQualityWatch();
-    syncRemoteFullscreen();
-  }
-  function syncRemoteFullscreen() {
-    if (!remoteSourceSession) return;
-    let popup = document.getElementById('pvc-controller-popup');
-    if (remoteFullscreen()) {
-      popup ||= buildPvcPopup();
-      const target = getActiveContainer(); if (popup.parentElement !== target) target.appendChild(popup);
-      popup.classList.add('pvc-in-fullscreen'); popup.style.display = 'block';
-      syncLocalMediaHud();
-      hudPlacementResyncUntil = Date.now() + 1500;
-      applyHudPlacement(popup); clampPopupToViewport(popup); resetIdleTimer(popup);
-    } else if (popup) { popup.style.display = 'none'; popup.classList.remove('pvc-in-fullscreen'); }
-    publishRemoteSourceState();
+    announceEvent('remoteSourceOpened');
   }
   function releaseDetachedRemoteSource() {
     if (qualityControlState.context?.video?.isConnected === false) remoteSourceQualities = [];
@@ -138,7 +125,7 @@
           case 'seek': if (!seekBy(value)) throw new Error('seek'); break;
           case 'quality': if (!remoteSourceQualities[value] || !requestQuality(remoteSourceQualities[value], video, player)) throw new Error('quality'); break;
           case 'target': controlledVideo = value < 0 ? null : remoteSourceCandidates[value]; if (value >= 0 && !controlledVideo) throw new Error('target'); break;
-          case 'adapter': userForcedAdapterName = value === 'none' ? '' : value; getActiveAdapter(video, player); break;
+          case 'adapter': forceAdapter(value === 'none' ? '' : value); getActiveAdapter(video, player); break;
           case 'filters': setVideoFilters(value); break;
           case 'appearance': Object.assign(subtitleAppearance, value); updateSubtitleAppearanceControls();
             if (video.__nokSubtitleTrack?.cues) for (const cue of video.__nokSubtitleTrack.cues) { cue.snapToLines = false; cue.line = 100 - value.bottom; }
@@ -192,65 +179,15 @@
     if (first && state.hudCollapsed !== hudCollapsed) remoteControl('hud-collapsed', hudCollapsed);
     if (first && hudPlacement) remoteControl('hud-placement', hudPlacement);
     if (first || newOwner) remoteControl('hud-preferences', currentHudPreferences());
-    renderRemoteHud();
+    announceEvent('remoteViewStale');
     if (resumePresentation) document.getElementById('pvc-controller-popup')?.__nokActivity?.(true);
     if (leftFullscreen && state.hudPlacement) {
-      hudPlacement = state.hudPlacement; hudPlacementResyncUntil = Date.now() + 1500;
+      hudPlacement = state.hudPlacement; expectHudPlacementResync();
       applyHudPlacement(document.getElementById('pvc-controller-popup'));
     }
     if (first) {
       const popup = document.getElementById('pvc-controller-popup'); if (!wasOpen) resetPopupToDefaultPosition(popup); clampPopupToViewport(popup); resetIdleTimer(popup);
     }
-  }
-  function renderRemoteHud() {
-    const state = remotePresentation; if (!state) return;
-    const popup = document.getElementById('pvc-controller-popup') || buildPvcPopup();
-    popup.__nokActivity = active => {
-      if (popup.__nokLastActivity === active) return;
-      popup.__nokLastActivity = active; remoteControl('presentation-active', active);
-    };
-    const target = getActiveContainer();
-    const blockedTarget = ['IFRAME', 'FRAME', 'VIDEO'].includes(target.tagName);
-    if (!blockedTarget && popup.parentElement !== target) target.appendChild(popup);
-    popup.style.display = state.fullscreen || blockedTarget ? 'none' : 'block';
-    const text = (id, value) => setUiText(document.getElementById(id), value);
-    const value = (id, next) => { const input = document.getElementById(id); if (input && document.activeElement !== input) input.value = String(next); };
-    if (remoteRequests.size === 0) {
-      currentAudioVolumePercent = state.requestedVolume; targetEnforcedPlaybackRate = state.requestedRate;
-      currentAudioMode = state.audioMode; syncRemoteFilters(state); Object.assign(subtitleAppearance, state.appearance);
-      applyHudPreferences(state.hudPreferences);
-      syncAudioModeUi(currentAudioMode); setHudCollapsed(state.hudCollapsed);
-      setSubtitleVisible(state.subtitleEnabled);
-      // The top panel only shows the correction; the media frame computes and applies it.
-      setSubtitleTiming({ offset: state.subtitleOffset, drift: state.subtitleDriftRate ? { rate: state.subtitleDriftRate, anchor: 0 } : null,
-        syncPoint: state.subtitleSyncPoint >= 0 ? { time: state.subtitleSyncPoint, offset: 0 } : null });
-      value('pvc-speed-slider', state.requestedRate); value('pvc-volume-slider', state.requestedVolume);
-      updateVolumeSliderVisualGain(document.getElementById('pvc-volume-slider'), state.requestedVolume);
-      updateFilterUiBadges(); updateSubtitleAppearanceControls();
-    }
-    userForcedAdapterName = state.forcedAdapter === 'none' ? '' : state.forcedAdapter;
-    lastObservedResolution = state.hasVideo ? `${state.width}x${state.height} (${state.height}p)` : '—';
-    text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); setUiWaiting('pvc-res-wait', false); text('pvc-mini-res-val', `${state.height || '—'}p`);
-    text('pvc-hdr-speed-badge', `${state.requestedRate}x`); text('pvc-mini-speed-val', `${state.rate}x`);
-    text('pvc-hdr-volume-badge', `%${state.requestedVolume}`); text('pvc-mini-vol-val', `%${state.volume} (${state.audioMode === 'mono' ? 'M' : 'S'})`);
-    text('pvc-hdr-audio-badge', state.audioMode.toUpperCase()); text('pvc-active-adapter-badge', state.adapter);
-    setUiTipStop(document.getElementById('pvc-active-adapter-badge'), adapterTip(state.adapter));
-    updatePipButtonsState(state.pipActive);
-    text('pvc-mini-adapter-val', state.adapter.replace('Adapter', ''));
-    const miniDrm = document.getElementById('pvc-mini-drm-icon'); if (miniDrm) miniDrm.style.display = state.drm ? 'inline-flex' : 'none';
-    text('pvc-sub-offset-badge', subtitleOffsetText(state.subtitleOffset, false));
-    updateSubtitleDriftControls(); updateMediaTrackControls();
-    setUiText(document.getElementById('pvc-sub-toggle-btn'), state.subtitleEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', state.subtitleEnabled ? 'eye' : 'eyeOff');
-    // Easy-read on/off buttons are switch rows: the class drives the look, aria-checked tells screen readers.
-    const subToggle = document.getElementById('pvc-sub-toggle-btn');
-    subToggle?.classList.toggle('pvc-active', !!state.subtitleEnabled); subToggle?.setAttribute('aria-checked', String(!!state.subtitleEnabled));
-    text('pvc-sub-status-text', state.subtitleLoaded ? 'Altyazı yüklü (oynatıcı çerçevesinde).' : 'Yüklü altyazı yok (Sıfır Depolama RAM Modu)');
-    updateSubtitleExplanation(null);
-    const drmBadge = document.getElementById('pvc-drm-status-badge'); if (drmBadge) drmBadge.style.display = state.drm ? 'block' : 'none';
-    setNoVideoAlertVisible(!state.hasVideo);
-    renderFrameLossNotice();
-    renderRemoteQualities(); renderRemoteTargets();
-    announceEvent('remoteStateShown', state);
   }
   function renderRemoteQualities() {
     const state = remotePresentation, container = document.getElementById('pvc-dynamic-quality-container');

@@ -169,8 +169,7 @@
     matches() {
       return HOSTNAME.includes('kick.com') || (!!document.querySelector('#channel-player, [class*="kick-player"]') && !HOSTNAME.includes('trt') && !HOSTNAME.includes('puhu') && !HOSTNAME.includes('nowtv'));
     },
-    isVodPage() {
-      const { video } = findVideoAndPlayer();
+    isVodPage(video) {
       return (Number.isFinite(video?.duration) && video.duration > 0)
         || window.location.pathname.includes('/video/') || window.location.pathname.includes('/videos/');
     },
@@ -303,9 +302,8 @@
       if (found) { cachedKickVolSetter = found.setter; cachedKickVolOwner = found.root; }
       return !!found;
     },
-    syncKickPlayerVolume(percent) {
+    syncKickPlayerVolume(percent, video) {
       try {
-        const { video } = findVideoAndPlayer();
         const validPercent = Math.max(0, Math.min(100, Math.round(percent)));
         const normalizedVol = validPercent / 100;
         const reactInvoked = this.findAndInvokeReactVolume(validPercent);
@@ -332,14 +330,13 @@
         });
       } catch (e) { addDiagnosticLog('WARN', 'KICK_SYNC_FAILED'); }
     },
-    syncKickPlayerSpeed(rate) {
+    syncKickPlayerSpeed(rate, video) {
       try {
         clearTimeout(kickSpeedUiTimer);
-        const { video } = findVideoAndPlayer();
         const ivs = this.findIvsPlayer(video);
         if (ivs && typeof ivs.setPlaybackRate === 'function') ivs.setPlaybackRate(rate);
         const reactInvoked = this.findAndInvokeReactSpeed(rate);
-        if (!reactInvoked && this.isVodPage()) scheduleKickSpeedUi(rate);
+        if (!reactInvoked && this.isVodPage(video)) scheduleKickSpeedUi(rate);
         if (video) {
           video.playbackRate = rate;
           video.defaultPlaybackRate = rate;

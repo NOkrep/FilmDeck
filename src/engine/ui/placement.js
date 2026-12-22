@@ -1,5 +1,6 @@
   let hudPlacement = null; // Stays null until the user moves the panel.
   let hudPlacementResyncUntil = 0; // A fullscreen change can report its final viewport just after the handover.
+  function expectHudPlacementResync() { hudPlacementResyncUntil = Date.now() + 1500; }
   let topBeforeNoVideoAlert = null;
   // The alert makes the panel taller. A low panel moves up to stay on screen and returns once the alert clears.
   function setNoVideoAlertVisible(show) {

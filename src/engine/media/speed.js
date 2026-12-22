@@ -103,7 +103,7 @@
       }
 
       if (HOSTNAME.includes('kick.com')) {
-        KickAdapter.syncKickPlayerSpeed(validRate);
+        KickAdapter.syncKickPlayerSpeed(validRate, video);
       }
 
       const slider = document.getElementById('pvc-speed-slider');

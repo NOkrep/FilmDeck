@@ -17,7 +17,7 @@ function harness() {
     document: { querySelector: () => null, querySelectorAll: () => [] },
     Event, MouseEvent: Event, PointerEvent: Event,
     setTimeout: callback => { timers.set(++id, callback); return id; }, clearTimeout: id => timers.delete(id),
-    findVideoAndPlayer: () => ({ video }),
+    video,
     addDiagnosticLog: (level, event, details) => logs.push({ level, event, details }),
     ivs: { setPlaybackRate: rate => ivsRates.push(rate) }
   });
@@ -71,10 +71,8 @@ test('known React speed setter in direct props is cached and finite-duration VOD
   assert.equal(h.run('KickAdapter.findAndInvokeReactSpeed(2)'),true);
   assert.deepEqual(rates,[1.5,2]);
   h.context.window.location.pathname='/watch/sample';
-  h.context.findVideoAndPlayer=()=>({video:{duration:600}});
-  assert.equal(h.run('KickAdapter.isVodPage()'),true);
-  h.context.findVideoAndPlayer=()=>({video:{duration:Infinity}});
-  assert.equal(h.run('KickAdapter.isVodPage()'),false);
+  assert.equal(h.run('KickAdapter.isVodPage({duration:600})'),true);
+  assert.equal(h.run('KickAdapter.isVodPage({duration:Infinity})'),false);
 });
 
 test('Kick speed fallback navigates two real menu levels and clicks the exact rate once', () => {
@@ -88,7 +86,7 @@ test('Kick speed fallback navigates two real menu levels and clicks the exact ra
   const submenu = item('Playback Speed', 2), rate = item('1.25x', 0);
   h.context.document.querySelector = selector => selector.includes('player-settings-button') ? settings : null;
   h.context.document.querySelectorAll = () => stage === 1 ? [submenu] : stage === 2 ? [rate] : [];
-  h.run('KickAdapter.findIvsPlayer = () => ivs; KickAdapter.syncKickPlayerSpeed(1.25)');
+  h.run('KickAdapter.findIvsPlayer = () => ivs; KickAdapter.syncKickPlayerSpeed(1.25, video)');
   h.flush(); h.flush();
   assert.deepEqual(h.ivsRates, [1.25]);
   assert.deepEqual(clicked, ['Settings', 'Playback Speed', '1.25x']);

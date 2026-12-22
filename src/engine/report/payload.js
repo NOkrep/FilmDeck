@@ -175,8 +175,4 @@
     };
   }
 
-  function reportAnonymousError(errorCode) {
-    if (remotePresentation) { remoteControl('report').then(reply => { if (reply.ok && reply.report) showErrorModal(reply.report); }); return; }
-    showErrorModal(buildDiagnosticPayload(errorCode));
-  }
 

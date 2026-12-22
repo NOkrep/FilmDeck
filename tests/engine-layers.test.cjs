@@ -15,9 +15,9 @@ function check({part,text,change=()=>{}}) {
 
 test('the engine keeps both rules and the lists of older exceptions only get shorter',()=>{
   const result=checkEngineLayers(root);
-  // Measured on v0.8.13.6; v0.8.13.1 had 58 upward links with 125 names. Lower these numbers when a step removes links; never raise them.
-  assert.ok(result.upwardLinks<=10,`${result.upwardLinks} upward links`);assert.ok(result.upwardNames<=14,`${result.upwardNames} upward names`);
-  assert.ok(result.outsideWrites<=31,`${result.outsideWrites} outside writes`);
+  // v0.8.13.1 had 58 upward links with 125 names; none are left since v0.8.13.7, and none may come back. Outside writes: lower the number when a step removes some; never raise it.
+  assert.equal(result.upwardLinks,0);assert.equal(result.upwardNames,0);
+  assert.ok(result.outsideWrites<=26,`${result.outsideWrites} outside writes`);
 });
 test('a new upward link is reported with its place, also between parts that already have one',()=>{
   const add=text=>()=>check({part:'media/audio',text:`  function deliberate() { return ${text}; }\n`});
@@ -29,7 +29,7 @@ test('links downwards and on the same floor are free',()=>{
 });
 test('a removed upward link must leave the list, and a new part needs a floor',()=>{
   assert.throws(()=>check({change:value=>{value.upwardLinks['media/audio > toolbar/layout']=['scheduleToolbarSync'];}}),/entries of upwardLinks are gone[^]*media\/audio > toolbar\/layout: scheduleToolbarSync/);
-  assert.throws(()=>check({change:value=>{value.floors=value.floors.filter(floor=>!floor.parts.includes('media/*'));}}),/media\/drm has no floor/);
+  assert.throws(()=>check({change:value=>{value.floors=value.floors.filter(floor=>!floor.parts.includes('media/*'));}}),/media\/discovery has no floor/);
 });
 test('a value changed outside its own part is reported, reading it is free, and a removed entry must leave the list',()=>{
   const add=text=>()=>check({part:'toolbar/loop',text:`  function deliberate() { ${text} }\n`});

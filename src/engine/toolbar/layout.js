@@ -433,8 +433,8 @@
     if (show) {
       syncToolbar(); updateToolbarSide(); placeToolbarPopover();
       // A toast shown just before the switch (e.g. "FilmDeck active") moves under the bar too.
-      const toast = document.getElementById('pvc-quick-toast'), toastTop = toolbarToastTop();
-      if (toast && toastTop !== null) toast.style.setProperty('top', `${toastTop}px`, 'important');
+      const toast = document.getElementById('pvc-quick-toast');
+      if (toast) placeToastUnderToolbar(toast);
     }
   }
   function setHudLayout(layout) {
@@ -520,3 +520,8 @@
       .map(node => node.getBoundingClientRect()).filter(rect => rect.right > centre - 180 && rect.left < centre + 180).map(rect => rect.bottom);
     return Math.round(Math.max(bar.bottom, ...below) + 10);
   }
+  function placeToastUnderToolbar(toast) {
+    const top = toolbarToastTop();
+    if (top !== null) toast.style.setProperty('top', `${top}px`, 'important');
+  }
+

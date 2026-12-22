@@ -1,40 +1,27 @@
 {
   "floors": [
     {"about":"Texts, version, event log, character encodings","parts":["core/intro","core/events","ui/messages","report/log","subtitles/encoding"]},
-    {"about":"Shared state, themes, preferences, tooltip, messages on the video, placement","parts":["core/state","subtitles/state","frames/link","ui/tooltip","ui/themes","ui/fullscreen-toast","ui/preferences","ui/idle","ui/placement"]},
+    {"about":"Shared state, DRM state, themes, preferences, tooltip, messages on the video, placement","parts":["core/state","media/drm","subtitles/state","frames/link","ui/tooltip","ui/themes","ui/fullscreen-toast","ui/preferences","ui/idle","ui/placement"]},
     {"about":"Player adapters and network hooks","parts":["players/*","net/*"]},
-    {"about":"Finding the video, speed, audio, DRM state","parts":["media/*"]},
+    {"about":"Finding the video, speed, audio","parts":["media/*"]},
     {"about":"Quality, ads, loop, sources, tracks, PiP, filters, subtitles","parts":["quality/*","features/*","subtitles/*"]},
     {"about":"Players in other frames, report text","parts":["frames/remote","report/payload"]},
     {"about":"Toolbar and dialogs","parts":["toolbar/*","ui/dialogs"]},
-    {"about":"Panel, opening and closing","parts":["ui/panel","core/page-messages","core/event-listeners","core/boot"]}
+    {"about":"Panel, keyboard shortcuts, opening and closing","parts":["ui/panel","frames/panel","core/hotkeys","core/page-messages","core/event-listeners","core/boot"]}
   ],
   "localNames": {"players/videojs": ["sourceLabel"]},
-  "upwardLinks": {
-    "features/media-tracks > toolbar/layout": ["closeToolbarPopover","fillToolbarList","markToolbarList"],
-    "frames/remote > ui/panel": ["buildPvcPopup"],
-    "media/audio > features/ads": ["adLifecycle"],
-    "players/kick > media/discovery": ["findVideoAndPlayer"],
-    "players/now-trt > media/drm": ["detectDrmStatus"],
-    "players/puhu > quality/context": ["applyNativeQualityMenu","getNativeQualityMenuOptions"],
-    "players/shaka-dash-generic > quality/context": ["applyNativeQualityMenu","getNativeQualityMenuOptions"],
-    "quality/control > core/boot": ["togglePvcPopup"],
-    "report/payload > ui/dialogs": ["showErrorModal"],
-    "ui/fullscreen-toast > toolbar/layout": ["toolbarToastTop"]
-  },
+  "upwardLinks": {},
   "outsideWrites": {
     "core/boot > quality/watch": ["localSearchAfterLoss","localVideoSeen"],
     "core/page-messages > report/payload": ["diagnosticPagePlatform"],
     "features/ads > media/speed": ["targetEnforcedPlaybackRate"],
-    "frames/remote > core/state": ["userForcedAdapterName"],
     "frames/remote > features/frame-loss": ["frameLossAnswered"],
-    "frames/remote > media/audio": ["currentAudioMode","currentAudioVolumePercent"],
+    "frames/panel > media/audio": ["currentAudioMode","currentAudioVolumePercent"],
     "frames/remote > media/discovery": ["controlledVideo"],
-    "frames/remote > media/speed": ["targetEnforcedPlaybackRate"],
-    "frames/remote > quality/watch": ["lastObservedResolution"],
-    "frames/remote > ui/placement": ["hudPlacement","hudPlacementResyncUntil"],
+    "frames/panel > media/speed": ["targetEnforcedPlaybackRate"],
+    "frames/panel > quality/watch": ["lastObservedResolution"],
+    "frames/remote > ui/placement": ["hudPlacement"],
     "frames/remote > ui/preferences": ["hotkeysEnabled"],
-    "media/drm > core/state": ["activeDrmState"],
     "players/kick > players/libraries": ["globalCapturedIvsPlayer"],
     "quality/control > core/state": ["targetPuhuSmilLevel"],
     "quality/control > quality/context": ["activeForcedQualityId","activeForcedQualityLabel","pendingQualityLabel"],
@@ -43,8 +30,6 @@
     "toolbar/layout > toolbar/loop": ["loopDrag"],
     "toolbar/layout > ui/preferences": ["hudLayout","toolbarOpenPopover","toolbarShown"],
     "toolbar/setup > toolbar/layout": ["toolbarWidthCache"],
-    "ui/dialogs > core/state": ["userForcedAdapterName"],
-    "ui/panel > features/media-tracks": ["mediaTrackSignature"],
     "ui/panel > media/discovery": ["controlledVideo"],
     "ui/preferences > ui/themes": ["currentUiThemeId"]
   }

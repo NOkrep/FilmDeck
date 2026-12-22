@@ -48,6 +48,7 @@ function harness(host = 'example.invalid') {
   vm.runInContext(section('  // UI TOOLTIP', '  // END UI TOOLTIP'), context);
   vm.runInContext(section('  const UI_MESSAGES', '  // END UI LOCALIZATION')
     + section('  const mediaLibraryBindings', '  function hookIvsInstance')
+    + section('  // NATIVE QUALITY MENU', '  // END NATIVE QUALITY MENU')
     + section('  const TrtAdapter', '  function updateCollapsedSummaryBar')
     + section('  function loadSubtitleCues', '  // END SUBTITLE STATE') + section('  function parseTimecodeToSeconds', '  function shiftSubtitleSync')
     + section('  function diagnosticNumber', '  function addDiagnosticLog')

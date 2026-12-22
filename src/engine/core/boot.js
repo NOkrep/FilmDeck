@@ -13,7 +13,7 @@
     window.postMessage({ type: video && video.readyState > 0 ? 'PVC_HUD_OPENED' : 'PVC_OPEN_IN_CHILD_FRAMES' }, '*');
     if (video && video.readyState > 0) {
       monitorVideoResolution(video);
-      adoptMediaVolume(video);
+      adoptMediaVolumeOutsideAds(video);
       const slider = popup.querySelector('#pvc-speed-slider');
       const hdrSpeed = popup.querySelector('#pvc-hdr-speed-badge');
       // During an ad the media runs at a temporary 16x; the panel shows the user's own speed.
