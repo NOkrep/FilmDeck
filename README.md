@@ -1,4 +1,4 @@
-# FilmDeck by NOk (v0.8.8.1 — kaynak geliştirmesi)
+# FilmDeck by NOk (v0.8.9 — kaynak geliştirmesi)
 
 **Türkçe** · [English](#english)
 
@@ -6,7 +6,7 @@ Sitelerin farklı ve eksik video denetimleri yerine her sitede aynı, tek bir de
 
 ## Neler var
 
-- **Araç çubuğu, dört grup:** Player (hız, `« 10s »` sarma, döngü / A–B aralığı, ses %0–300, Stereo/Mono, kalite), Subtitles (SRT/VTT yükleme, zamanlama, görünüm), Settings (dil, görüntü ve gece modu, 20 tema, yardım), Accessibility.
+- **Araç çubuğu, dört grup:** Player (hız, `« 10s »` sarma, döngü / A–B aralığı, ses %0–300, Stereo/Mono, kalite), Subtitles (SRT/VTT yükleme, zamanlama, görünüm), Settings (dil, görüntü ve gece modu, 20 tema, kaynakların yanıt süresi, yardım), Accessibility.
 - **Kolay okunur düzen:** klasik panel, 100/125/150% boyut kademeleriyle.
 - **Gömülü oynatıcılar:** iframe içindeki videolar üst sayfadaki tek panelden yönetilir; tam ekranda panel videoyla gelir.
 - **Resim içinde resim, klavye kısayolları ve gizliliği koruyan teşhis raporu.**
@@ -98,7 +98,7 @@ One control bar that works the same on every video site, instead of each site's 
 
 ### Features
 
-- **Toolbar with four groups:** Player (speed, `« 10s »` seek, loop / A–B range, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, help), Accessibility.
+- **Toolbar with four groups:** Player (speed, `« 10s »` seek, loop / A–B range, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, source response times, help), Accessibility.
 - **Easy-read layout:** the classic panel, with 100/125/150% size steps.
 - **Embedded players:** videos inside iframes are controlled from a single panel on the top page; in fullscreen the panel comes along with the video.
 - **Picture-in-picture, keyboard shortcuts and a privacy-preserving diagnostic report.**

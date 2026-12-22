@@ -306,7 +306,7 @@ try{
   await until(driver,page,visible,'help is open in Settings','pvc-tb-pop-help');
   const barEnd=await driver.evaluate(page,()=>document.querySelector('#pvc-toolbar .pvc-tb-bar').getBoundingClientRect().right);
   assert.ok(Math.abs((await driver.evaluate(page,rect,'pvc-tb-pop-help')).right-barEnd)<=1,'help lines up with the end of the bar');
-  assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-help-cdn-sub').textContent),'Media server response time');
+  assert.deepEqual(await driver.evaluate(page,()=>({help:!!document.getElementById('pvc-tb-help-cdn'),chip:document.getElementById('pvc-tb-theme').nextElementSibling?.id})),{help:false,chip:'pvc-tb-sources'},'sources have their own chip after Theme, not a line in Help');
   await driver.pointerClick(page,'#pvc-tb-picture');
   await until(driver,page,visible,'picture popover','pvc-tb-pop-picture');
   assert.ok(await driver.evaluate(page,visible,'pvc-tb-pop-help'),'help stays open beside another popover');

@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.8.1
+ * injected.css - FilmDeck by NOk v0.8.9
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -1747,7 +1747,6 @@
 #pvc-toolbar .pvc-tb-help-text strong { font-size: 12px !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-help-text > span { color: var(--pvc-muted) !important; font-size: 10.5px !important; font-weight: 400 !important; line-height: 1.35 !important; }
 #pvc-toolbar .pvc-tb-help-text a { color: var(--pvc-accent-ink) !important; text-decoration: underline !important; }
-#pvc-toolbar .pvc-tb-help-item.pvc-tb-busy { opacity: 0.75 !important; cursor: progress !important; }
 
 /* B3 popover parts. Sliders: a thin track with a plain thumb, as in the chosen model. */
 #pvc-toolbar .pvc-tb-popover input[type="range"] { height: 4px !important; border-radius: 2px !important; }
@@ -1873,3 +1872,29 @@
 #pvc-toolbar .pvc-tb-loop-acts { display: inline-flex !important; gap: 4px !important; }
 #pvc-toolbar .pvc-tb-loop-acts .pvc-tb-opt { min-width: 28px !important; padding: 4px 7px !important; }
 #pvc-toolbar #pvc-tb-pop-loop button:disabled { opacity: 0.45 !important; cursor: default !important; }
+/* Source latency (Y8, user design 22 Dec 2026): one row per source; dots fill as samples arrive. */
+#pvc-toolbar #pvc-tb-sources-val { font-variant-numeric: tabular-nums !important; }
+#pvc-toolbar #pvc-tb-pop-sources { width: 300px !important; }
+#pvc-toolbar .pvc-tb-src-rows { display: flex !important; flex-direction: column !important; gap: 2px !important; max-height: 260px !important; overflow-y: auto !important; }
+#pvc-toolbar .pvc-tb-src-row { display: flex !important; align-items: center !important; gap: 8px !important; width: 100% !important; box-sizing: border-box !important; min-height: 28px !important; padding: 4px !important; border-radius: 8px !important; font-size: 12px !important; }
+#pvc-toolbar .pvc-tb-src-row.pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-elevated) !important; }
+#pvc-toolbar button.pvc-tb-src-row[aria-checked="true"] { cursor: default !important; }
+#pvc-toolbar .pvc-tb-src-text { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; gap: 2px !important; min-width: 0 !important; }
+#pvc-toolbar .pvc-tb-src-line { display: flex !important; align-items: center !important; gap: 5px !important; min-width: 0 !important; }
+#pvc-toolbar .pvc-tb-src-name { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-weight: 500 !important; }
+#pvc-toolbar .pvc-tb-src-tag { flex: 0 0 auto !important; padding: 1px 5px !important; border-radius: 6px !important; font-size: 9.5px !important; font-weight: 650 !important; color: var(--pvc-accent-ink) !important; background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important; }
+#pvc-toolbar .pvc-tb-src-sub { color: var(--pvc-muted) !important; font-size: 10.5px !important; line-height: 1.3 !important; white-space: normal !important; }
+#pvc-toolbar .pvc-tb-src-failed .pvc-tb-src-sub { color: var(--pvc-warning) !important; }
+#pvc-toolbar .pvc-tb-src-failed .pvc-tb-src-name { color: var(--pvc-muted) !important; }
+#pvc-toolbar .pvc-tb-src-dots { flex: 0 0 auto !important; display: inline-flex !important; gap: 3px !important; }
+#pvc-toolbar .pvc-tb-src-dots > i { width: 5px !important; height: 5px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 22%, transparent) !important; }
+#pvc-toolbar .pvc-tb-src-dots > i.pvc-tb-on { background: var(--pvc-accent) !important; }
+#pvc-toolbar .pvc-tb-src-value { flex: 0 0 auto !important; display: inline-flex !important; align-items: baseline !important; justify-content: flex-end !important; gap: 4px !important; min-width: 48px !important; font-variant-numeric: tabular-nums !important; }
+#pvc-toolbar .pvc-tb-src-value > strong { font-size: 12px !important; font-weight: 650 !important; }
+#pvc-toolbar .pvc-tb-src-value > small { color: var(--pvc-muted) !important; font-size: 10px !important; }
+#pvc-toolbar .pvc-tb-src-empty .pvc-tb-src-value > strong { color: var(--pvc-muted) !important; font-size: 11px !important; font-weight: 400 !important; }
+#pvc-toolbar .pvc-tb-src-best .pvc-tb-src-value > strong { color: var(--pvc-success) !important; }
+#pvc-toolbar .pvc-tb-src-best .pvc-tb-src-tag { color: var(--pvc-success) !important; background: color-mix(in srgb, var(--pvc-success) 18%, transparent) !important; }
+#pvc-toolbar .pvc-tb-src-foot { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
+#pvc-toolbar .pvc-tb-src-foot .pvc-tb-opt { flex: 0 0 auto !important; padding: 5px 12px !important; }
+#pvc-toolbar #pvc-tb-src-player[hidden] + #pvc-tb-src-tried { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }

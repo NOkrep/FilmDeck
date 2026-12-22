@@ -59,7 +59,7 @@ test('every new toolbar label has an English translation', () => {
     'Oynatıcının bildirdiği seçenekler', 'Oynatıcı tespiti', 'Adaptör', 'Değiştir', 'Çözünürlük bekleniyor', 'Yenile',
     'Dosya yükle', 'Görünür', 'Görünüm', '− ve + adımı', 'Şu anki kayma', 'Altyazı zamanlaması', 'Altyazıyı erken göster', 'Altyazıyı geç göster',
     'Görüntü ve gece', 'Görüntü ve gece modu', 'Tümünü sıfırla', 'Filtreler', 'Gece modu', 'Ters renk', 'Tema', 'Tüm temalar', 'Yardım',
-    'Medya sunucusunun yanıt süresi', 'Kısayollar ve izinler', 'Tuşlar ve site erişimi rehberi', 'Gizliliği koruyan teşhis raporu', 'Kaynak kodu',
+    'Bu oynatıcının kaynakları', 'Bu sayfada denenenler', 'Yaklaşık 10 sn', 'Ölç', 'Kısayollar ve izinler', 'Tuşlar ve site erişimi rehberi', 'Gizliliği koruyan teşhis raporu', 'Kaynak kodu',
     'Dil seçimi yalnızca bu sayfa açıkken tutulur.', 'Önceki', 'Sonraki', 'Sorun bildir', 'FilmDeck Hakkında']) {
     assert.ok(markup.includes(label), `${label} is used`);
     assert.ok(source.includes(`'${label}': '`), `${label} is translated`);
