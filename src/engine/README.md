@@ -15,6 +15,15 @@ Commit the part and `injected.js` together: the extension is loaded straight fro
 - Order matters for `const` and `let` values that are read while the engine starts. Add a new part to `files.json` next to the parts it belongs with.
 - Some comments, such as `// LOOP ENGINE` and `// END LOOP ENGINE`, mark the text that the unit tests cut out. Keep them in place.
 
+## Floors
+
+The parts are arranged like the floors of a building. A part may use names from its own floor and from the floors below it, never from a floor above. Example: the audio code must not call the toolbar, so a toolbar change cannot break the audio. The floors are listed in `layers.json`, the lowest first, and `npm run check` enforces the rule.
+
+- `upwardLinks` lists the links that broke the rule when it was introduced. They are being removed step by step. Do not add to this list.
+- When you remove one of them, the check asks you to delete it from the list, so it cannot come back.
+- A new part needs a floor; `folder/*` covers a whole folder and an exact name wins over it.
+- The check compares names. If it stops on a local variable that only has the same name as a shared one, rename the local variable. `localNames` holds the one case that is older than the rule.
+
 | Folder | What is inside |
 |---|---|
 | `core` | Version, start-up guard, shared state, opening and closing the panel |
