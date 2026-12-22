@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.11.1
+ * injected.css - FilmDeck by NOk v0.8.11.2
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -1659,28 +1659,31 @@
    stays flat. The edge mixes the button with its own text colour, so a dark button gets a lighter edge and a light one a darker
    edge in every theme. The line all around is part of the shadow, because a border lets the button's colour leak past its
    curve and looks jagged. It thins as the button rises, and the depth is worked out so that the foot stays where it is: at 125 %
-   scale a line of constant width fell on two pixels up there and looked wider or narrower depending on the colours. :not(#pvc) only raises specificity above the flat rules. */
+   scale a line of constant width fell on two pixels up there and looked wider or narrower depending on the colours. Thinner
+   than .75px it fades into the button, because less than a screen pixel mixes with the background; a plain button's line
+   (--pvc-raise-rim) also gets stronger to make up for it. :not(#pvc) only raises specificity above the flat rules. */
 :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc) {
   --pvc-raise-cap: color-mix(in srgb, var(--pvc-text) 10%, var(--pvc-elevated)); --pvc-raise-edge: color-mix(in srgb, var(--pvc-raise-cap) 66%, var(--pvc-text));
-  --pvc-raise-line: 1px; --pvc-raise-y: -2px; --pvc-raise-depth: calc(2px - var(--pvc-raise-y) - var(--pvc-raise-line));
+  --pvc-raise-line: 1px; --pvc-raise-y: -2px; --pvc-raise-depth: calc(2px - var(--pvc-raise-y) - var(--pvc-raise-line)); --pvc-raise-rim: var(--pvc-raise-edge);
   position: relative !important; overflow: visible !important; border: 0 !important; border-radius: 15px !important; background: var(--pvc-raise-cap) !important; outline-offset: 4px !important;
   transform: translateY(var(--pvc-raise-y)) !important;
-  box-shadow: 0 0 0 var(--pvc-raise-line) var(--pvc-raise-edge), 0 var(--pvc-raise-depth) 0 var(--pvc-raise-line) var(--pvc-raise-edge) !important;
+  box-shadow: 0 var(--pvc-raise-depth) 0 var(--pvc-raise-line) var(--pvc-raise-edge), 0 0 0 var(--pvc-raise-line) var(--pvc-raise-rim) !important;
   transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 150ms ease-out !important;
 }
 /* The clickable area stays where it is while the button travels, so its edge never flickers and a press never misses. */
 :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc)::before { content: "" !important; position: absolute !important; inset: calc(-3px - var(--pvc-raise-y)) 0 calc(-3px + var(--pvc-raise-y)) !important; border-radius: 15px !important; }
 :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:is(.pvc-modal-btn-primary, .pvc-tb-on):not(#pvc) { --pvc-raise-cap: var(--pvc-accent); --pvc-raise-edge: color-mix(in srgb, var(--pvc-accent) 52%, var(--pvc-accent-on)); }
 @media (hover: hover) {
-  :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):hover { --pvc-raise-y: -3px; --pvc-raise-line: .5px; }
+  :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):hover { --pvc-raise-y: -3px; --pvc-raise-line: .75px; }
+  :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc, .pvc-modal-btn-primary, .pvc-tb-on):hover { --pvc-raise-rim: color-mix(in srgb, var(--pvc-raise-cap) 50%, var(--pvc-text)); }
 }
-:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):active { --pvc-raise-y: 1px; --pvc-raise-line: 1px; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):active { --pvc-raise-y: 1px; --pvc-raise-line: 1px; --pvc-raise-rim: var(--pvc-raise-edge); }
 /* Nothing to press: it lies flat. */
-:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):disabled { --pvc-raise-y: 0px; --pvc-raise-depth: 0px; --pvc-raise-line: 1px; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):disabled { --pvc-raise-y: 0px; --pvc-raise-depth: 0px; --pvc-raise-line: 1px; --pvc-raise-rim: var(--pvc-raise-edge); }
 /* Reduced motion: the raised shape stays, the travel goes. */
-:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):not(:disabled) { --pvc-raise-y: -2px; --pvc-raise-line: 1px; transition: none !important; }
-:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):active { --pvc-raise-cap: var(--pvc-raise-edge); }
-:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-contrast .pvc-raise:not(#pvc) { --pvc-raise-line: 1px; --pvc-raise-edge: var(--pvc-muted); }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):not(:disabled) { --pvc-raise-y: -2px; --pvc-raise-line: 1px; --pvc-raise-rim: var(--pvc-raise-edge); transition: none !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):active { background: var(--pvc-raise-edge) !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-contrast .pvc-raise:not(#pvc) { --pvc-raise-line: 1px; --pvc-raise-edge: var(--pvc-muted); --pvc-raise-rim: var(--pvc-muted); }
 
 /* eslam-hany/strange-goose-48, only its focus lines (user design, 22 Dec 2026): they grow from the right in the theme colour.
    One-line fields use the lower line alone. High contrast keeps its focus ring as well. */

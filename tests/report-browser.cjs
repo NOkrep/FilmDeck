@@ -37,7 +37,7 @@ async function main(){
     // Raised buttons (user design, 22 Dec 2026): a 3px edge and a 1px line, lighter than a dark button and darker than a light one.
     const raised=()=>driver.evaluate(page,()=>{const light=text=>{const n=text.match(/[\d.]+/g).map(Number),v=text.startsWith('color')?n.slice(0,3):n.slice(0,3).map(x=>x/255);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
       return ['#pvc-copy-payload-btn','#pvc-open-github-link','#pvc-perms-btn'].map(id=>{const s=getComputedStyle(document.querySelector(id)),colours=s.boxShadow.match(/(?:rgba?|color)\([^)]*\)/g);
-        return {y:new DOMMatrix(s.transform).f,depth:/ 0px 0px 0px 1px,.* 0px 3px 0px 1px/.test(s.boxShadow),edge:light(colours.at(-1))>light(s.backgroundColor)?'lighter':'darker'};});});
+        return {y:new DOMMatrix(s.transform).f,depth:/ 0px 3px 0px 1px,.* 0px 0px 0px 1px/.test(s.boxShadow),edge:light(colours.at(-1))>light(s.backgroundColor)?'lighter':'darker'};});});
     const theme=id=>driver.evaluate(page,id=>{const select=document.querySelector('#pvc-theme-select');select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));},id);
     const settled=()=>until(driver,page,()=>document.querySelector('#pvc-copy-payload-btn').getAnimations().length===0,'colours settle');
     const at=edge=>({y:-2,depth:true,edge});
@@ -59,9 +59,19 @@ async function main(){
         await theme(theme_);
         for(const id of ['#pvc-copy-payload-btn','#pvc-open-github-link']){
           await driver.hover(page,id);
-          await until(driver,page,id=>{const s=getComputedStyle(document.querySelector(id));return new DOMMatrix(s.transform).f===-3&&/ 0px 0px 0px 0\.5px,.* 0px 4\.5px 0px 0\.5px/.test(s.boxShadow);},`${theme_} ${id}: the line thins as the button rises`,id);
+          await until(driver,page,id=>{const s=getComputedStyle(document.querySelector(id));return new DOMMatrix(s.transform).f===-3&&/ 0px 4\.25px 0px 0\.75px,.* 0px 0px 0px 0\.75px/.test(s.boxShadow);},`${theme_} ${id}: the line thins as the button rises`,id);
         }
       }
+    }
+    // Pressed without the travel, the button takes its edge's colour. The two colours once defined each other and it vanished.
+    if(engine==='chromium'){
+      const still=on=>driver.evaluate(page,on=>{const box=document.getElementById('pvc-a11y-reduceMotion');if(box.checked!==on)box.click();},on);
+      const paint=()=>driver.evaluate(page,()=>{const s=getComputedStyle(document.querySelector('#pvc-copy-payload-btn'));return {fill:s.backgroundColor,edge:s.boxShadow.match(/^(?:rgba?|color)\([^)]*\)/)?.[0]};});
+      const before=await driver.evaluate(page,()=>document.getElementById('pvc-a11y-reduceMotion').checked);
+      await still(true);await driver.hover(page,'#pvc-copy-payload-btn');await page.mouse.down();
+      const pressed=await paint();
+      await page.mouse.move(...await driver.evaluate(page,()=>{const box=document.querySelector('.pvc-modal-footer').getBoundingClientRect();return [box.x+4,box.y+4];}));await page.mouse.up();await still(before);
+      assert.ok(pressed.edge&&pressed.fill===pressed.edge,`pressed with reduced motion: ${JSON.stringify(pressed)}`);
     }
     // This page's video is a live stream: there is nothing to loop, so Easy-read shows no Loop section.
     assert.equal(await driver.evaluate(page,()=>document.querySelector('#pvc-section-loop').hidden),true,'no Loop section on a live stream');
