@@ -1,4 +1,4 @@
-# FilmDeck by NOk (v0.8.11.2 — kaynak geliştirmesi)
+# FilmDeck by NOk (v0.8.12 — kaynak geliştirmesi)
 
 **Türkçe** · [English](#english)
 
@@ -24,7 +24,7 @@ FilmDeck şimdilik mağazada değil; [GitHub sürümlerinden](https://github.com
 
 **Firefox (121+):** ZIP'i bir klasöre açın → `about:debugging#/runtime/this-firefox` → *Geçici Eklenti Yükle* → klasördeki `manifest.json`. Geçici eklenti Firefox kapanınca kalkar; her açılışta yeniden yüklenir.
 
-**Kaynaktan (geliştiriciler için):** aynı adımlarda ZIP klasörü yerine depo klasörünü seçin.
+**Kaynaktan (geliştiriciler için):** aynı adımlarda ZIP klasörü yerine depo klasörünü seçin. Motorun kaynağı parçalar hâlinde [`src/engine/`](src/engine/README.md) klasöründedir; `injected.js` onlardan üretilir.
 
 ### Kurulumda sorun çıkarsa
 
@@ -116,7 +116,7 @@ FilmDeck is not in any store yet; it is installed as a ZIP from the [GitHub rele
 
 **Firefox (121+):** extract the ZIP to a folder → `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → `manifest.json` in the folder. A temporary add-on is removed when Firefox closes and has to be loaded again each time.
 
-**From source (for developers):** follow the same steps but select the repository folder instead of the extracted ZIP.
+**From source (for developers):** follow the same steps but select the repository folder instead of the extracted ZIP. The engine source is split into parts in [`src/engine/`](src/engine/README.md); `injected.js` is generated from them.
 
 #### If installation goes wrong
 
