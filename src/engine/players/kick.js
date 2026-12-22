@@ -229,37 +229,6 @@
       }
       return null;
     },
-    findAndInvokeReactQuality(targetLabel, targetHeight) {
-      if (!targetLabel) return false;
-      const cleanDigits = (targetLabel.match(/\d+/) || [''])[0];
-      const rootCandidates = [
-        document.querySelector('#channel-player'),
-        document.querySelector('.player-container'),
-        document.querySelector('video') ? document.querySelector('video').parentElement : null,
-        document.querySelector('div[data-testid="player-controls"]')
-      ].filter(Boolean);
-
-      for (const root of rootCandidates) {
-        const fiberKey = Object.keys(root).find(k => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$'));
-        if (!fiberKey || !root[fiberKey]) continue;
-
-        let success = false;
-        searchFiberTree(root[fiberKey], (node) => {
-          const props = node.memoizedProps;
-          if (props && typeof props === 'object') {
-            const setterNames = ['setQuality', 'onQualityChange', 'changeQuality', 'handleQualitySelect', 'setSelectedQuality'];
-            for (const name of setterNames) {
-              if (typeof props[name] === 'function') {
-                try { props[name](targetLabel); success = true; return true; } catch (e) {}
-              }
-            }
-          }
-          return false;
-        }, 400);
-        if (success) return true;
-      }
-      return false;
-    },
     // Calls the first named handler that accepts the value near one of the roots. Speed and volume share the search;
     // their roots, handler names, value scale and caches differ, so each caller keeps its own.
     callFirstReactSetter(roots, names, value) {
@@ -378,26 +347,6 @@
         });
       } catch (e) { addDiagnosticLog('WARN', 'KICK_SYNC_FAILED'); }
     },
-    triggerKickUiQuality(targetLabel) {
-      try {
-        if (!targetLabel) return;
-        const digits = (targetLabel.match(/\d+/) || [''])[0];
-        const settingsBtn = document.querySelector('[data-testid="player-settings-button"], [data-testid="settings-button"]');
-        if (!settingsBtn) return;
-        simulateFullPointerClick(settingsBtn);
-        setTimeout(() => {
-          const popoverContainers = Array.from(document.querySelectorAll('div[data-radix-popper-content-wrapper], div[data-radix-portal] div[role="menu"]'));
-          for (const cont of popoverContainers) {
-            const items = Array.from(cont.querySelectorAll('button, div[role="menuitem"], span, div'));
-            const match = items.find(el => {
-              const txt = (el.textContent || '').trim().toLowerCase();
-              return txt.length <= 25 && digits && txt.includes(digits);
-            });
-            if (match) { simulateFullPointerClick(match); break; }
-          }
-        }, 120);
-      } catch (e) {}
-    },
     getQualities(video) {
       const results = [];
       const ivs = this.findIvsPlayer(video);
@@ -425,6 +374,7 @@
           const key = ivsQualityKey(targetItem.raw);
           const targetQuality = key && Array.isArray(qList) ? qList.find(q => ivsQualityKey(q) === key) : null;
           if (!targetQuality || typeof ivs.setQuality !== 'function') return false;
+          // Kick's own menu follows this call by itself (user check, 22 Dec 2026), so nothing else touches the menu.
           ivs.setQuality(targetQuality);
           return true;
         } catch (e) {}
