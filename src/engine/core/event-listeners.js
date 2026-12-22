@@ -8,6 +8,9 @@
   onEngineEvent('playbackChanged', updateCollapsedSummaryBar);
   onEngineEvent('frameStateChanged', publishToTopPanel);
   onEngineEvent('remoteStateShown', renderRemoteLoop, scheduleToolbarSync);
+  onEngineEvent('remoteViewStale', renderRemoteHud);
+  onEngineEvent('remoteQualitiesStale', renderRemoteQualities);
+  onEngineEvent('remoteTargetsStale', renderRemoteTargets);
   onEngineEvent('hotkeysChanged', scheduleToolbarSync);
   onEngineEvent('subtitleDriftChanged', scheduleToolbarSync);
   onEngineEvent('layoutChanged', applyToolbarLayout);

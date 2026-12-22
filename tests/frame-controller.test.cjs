@@ -13,7 +13,8 @@ function harness() {
     flushVideoFilterDraw(){}, cancelVideoFilterDraw(){}, clearPipActivationPrompt(){}, clearFrameLossOffer(){}, frameLossAnswered:false, showToast(){}, findVideoAndPlayer:()=>({video:{},player:null}), setSpeed:value=>{calls.push(value);return true;},
     inputState:state(), session, owner, calls });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','frame-protocol.js'),'utf8'),context);
-  vm.runInContext(source.slice(source.indexOf('  // FRAME PRESENTATION'),source.indexOf('  // END FRAME PRESENTATION')),context);
+  const section=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a,from);return source.slice(a,b);};
+  vm.runInContext(section('  // FRAME LINK','  // END FRAME PRESENTATION')+section('  function setVideoFilters','  // END REMOTE FILTERS'),context);
   // Exercise production request/controller functions; DOM rendering is covered by the browser fixture.
   context.buildRemoteSourceState=()=>context.inputState; context.publishRemoteSourceState=()=>{};
   context.renderRemoteHud=()=>{}; context.resetPopupToDefaultPosition=()=>{}; context.clampPopupToViewport=()=>{}; context.resetIdleTimer=()=>{};

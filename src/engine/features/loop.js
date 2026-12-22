@@ -146,6 +146,12 @@
     changed: () => announceEvent('loopChanged'),
     toast: message => showToast(message)
   });
+  // The loop's part of the state that a frame sends to the top panel.
+  function loopFrameState(video) {
+    const view = loopEngine.view(video), clamp = value => value >= 0 ? Math.min(864000, value) : -1;
+    return { mode: view.mode, paused: view.paused, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
+      clock: clamp(view.clock), notice: view.notice, noticeId: view.noticeId };
+  }
   window.addEventListener('pagehide', () => loopEngine.stop());
   // END LOOP ENGINE
 

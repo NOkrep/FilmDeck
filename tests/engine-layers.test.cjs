@@ -15,9 +15,9 @@ function check({part,text,change=()=>{}}) {
 
 test('the engine keeps both rules and the lists of older exceptions only get shorter',()=>{
   const result=checkEngineLayers(root);
-  // Measured on v0.8.13.5; v0.8.13.1 had 58 upward links with 125 names. Lower these numbers when a step removes links; never raise them.
-  assert.ok(result.upwardLinks<=26,`${result.upwardLinks} upward links`);assert.ok(result.upwardNames<=58,`${result.upwardNames} upward names`);
-  assert.ok(result.outsideWrites<=34,`${result.outsideWrites} outside writes`);
+  // Measured on v0.8.13.6; v0.8.13.1 had 58 upward links with 125 names. Lower these numbers when a step removes links; never raise them.
+  assert.ok(result.upwardLinks<=10,`${result.upwardLinks} upward links`);assert.ok(result.upwardNames<=14,`${result.upwardNames} upward names`);
+  assert.ok(result.outsideWrites<=31,`${result.outsideWrites} outside writes`);
 });
 test('a new upward link is reported with its place, also between parts that already have one',()=>{
   const add=text=>()=>check({part:'media/audio',text:`  function deliberate() { return ${text}; }\n`});

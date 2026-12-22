@@ -14,7 +14,7 @@ function bus(extra={}) {
 function wired(state={}) {
   const calls=[],record=name=>(...details)=>{calls.push(details.length&&details[0]!==undefined?[name,details[0]]:name);};
   const names=['updateLoopControls','publishRemoteSourceState','updateSourceControls','publishSourcesSoon','updateCollapsedSummaryBar','renderRemoteLoop','scheduleToolbarSync','applyToolbarLayout','redrawSubtitleLine',
-    'syncRemoteFullscreen','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource','invalidateQualityVideo','renderDynamicQualityButtons'];
+    'syncRemoteFullscreen','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource','invalidateQualityVideo','renderDynamicQualityButtons','renderRemoteHud','renderRemoteQualities','renderRemoteTargets'];
   const {context,run}=bus({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
   run(part('core/event-listeners'));
   return (name,detail)=>{calls.length=0;context.detail=detail;run(`announceEvent('${name}', detail)`);return [...calls];};
@@ -50,6 +50,7 @@ test('order and detail of the other listeners',()=>{
   assert.deepEqual(fire('playbackChanged'),['updateCollapsedSummaryBar']);
   assert.deepEqual(fire('remoteStateShown','state')[0],['renderRemoteLoop','state']);assert.equal(fire('remoteStateShown','state').length,2);
   for(const name of ['hotkeysChanged','subtitleDriftChanged'])assert.deepEqual(fire(name),['scheduleToolbarSync']);
+  for(const [name,view] of [['remoteViewStale','renderRemoteHud'],['remoteQualitiesStale','renderRemoteQualities'],['remoteTargetsStale','renderRemoteTargets']])assert.deepEqual(fire(name),[view]);
   assert.deepEqual(fire('layoutChanged'),['applyToolbarLayout']);
   assert.deepEqual(fire('fullscreenChanged'),['redrawSubtitleLine']);
   assert.deepEqual(wired({remoteSourceSession:'session'})('fullscreenChanged'),['redrawSubtitleLine','syncRemoteFullscreen'],'the line is drawn before the frame publishes');

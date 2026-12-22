@@ -1,38 +1,14 @@
   // FRAME PRESENTATION: bounded UI state; media stays in its owning document.
-  const frameProtocol = globalThis.NOkFrameProtocol || null;
-  let remotePresentation = null, remotePresentationSession = null;
+  // Who presents whom and the commands between them are in frames/link.js.
   let hudCollapsed = false;
-  let remoteSourceSession = null, remoteSourceOwner = null, remoteAncestorFullscreen = false, remoteSourceActive = true;
   let remoteSourceTarget = null;
-  let pendingRemoteSourceSession = null;
   let remoteSourceRevision = 0, remoteSourceSignature = '', remoteSourceQualities = [], remoteSourceCandidates = [];
-  let remoteRequestId = 0;
-  let remoteFilterQueued = null, remoteFilterFlight = null, remoteFilterIntent = null;
-  const remoteRequests = new Map(), retiredRemoteSessions = new Set(), remoteObjectTokens = new WeakMap();
-  let remoteObjectToken = 0;
-  function postHudSignal(type) {
-    const session = remoteSourceSession || remotePresentationSession;
-    window.postMessage(session ? { type, payload: { session } } : { type }, '*');
-  }
   function clearRemoteSession(retire = true, keepOpen = false) {
-    // A source frame that accepted a value but has not drawn it yet must still apply it.
-    if (remoteSourceSession && filterUpdateFrame !== null) {
-      cancelAnimationFrame(filterUpdateFrame); filterUpdateFrame = null;
-      cancelVideoFilterDraw(); applyVideoFiltersToElement();
-    } else flushVideoFilterDraw();
+    settleVideoFilters();
     clearPipActivationPrompt();
     const hadRemote = remotePresentation || remoteSourceSession;
-    if (retire) for (const session of [remotePresentationSession, remoteSourceSession, pendingRemoteSourceSession]) if (session) retiredRemoteSessions.add(session);
-    while (retiredRemoteSessions.size > 8) retiredRemoteSessions.delete(retiredRemoteSessions.values().next().value);
-    for (const pending of remoteRequests.values()) { clearTimeout(pending.timer); pending.resolve({ ok: false, code: 'stale' }); }
-    remoteRequests.clear();
-    remoteFilterQueued = null; remoteFilterFlight = null; remoteFilterIntent = null;
-    if (filterUpdateFrame !== null) { cancelAnimationFrame(filterUpdateFrame); filterUpdateFrame = null; }
-    remotePresentation = null; remotePresentationSession = null; remoteSourceSession = null; remoteSourceOwner = null;
-    remoteSourceTarget = null;
-    pendingRemoteSourceSession = null;
-    remoteAncestorFullscreen = false; remoteSourceQualities = []; remoteSourceCandidates = [];
-    remoteSourceActive = true;
+    resetFrameLink(retire); clearRemoteFilters();
+    remoteSourceTarget = null; remoteSourceQualities = []; remoteSourceCandidates = [];
     clearFrameLossOffer();
     if (hadRemote) {
       clearTimeout(qualityWatchTimer);
@@ -40,18 +16,12 @@
       for (const id of ['pvc-error-modal', 'pvc-adapter-modal', 'pvc-drm-modal']) document.getElementById(id)?.remove();
     }
   }
-  function remoteFullscreen() { return remoteAncestorFullscreen || isFullscreenMode(); }
-  function remoteIdentityToken(object) {
-    if (!object || !['object', 'function'].includes(typeof object)) return 0;
-    if (!remoteObjectTokens.has(object)) remoteObjectTokens.set(object, ++remoteObjectToken);
-    return remoteObjectTokens.get(object);
-  }
   function syncRemoteMediaOwner(video, player) {
     // Primitive identities avoid retaining a removed video, SDK instance or MediaStream.
     const next = { video: remoteIdentityToken(video), player: remoteIdentityToken(player), source: getQualitySourceKey(video, player),
       sourceObject: remoteIdentityToken(video?.srcObject), epoch: video ? qualityMediaEpochs.get(video) || 0 : 0 };
     if (remoteSourceTarget && Object.keys(next).some(key => next[key] !== remoteSourceTarget[key])) {
-      cancelVideoFilterDraw(); remoteSourceOwner = frameProtocol.newSession(); clearPipActivationPrompt();
+      cancelVideoFilterDraw(); renewRemoteSourceOwner(); clearPipActivationPrompt();
     }
     remoteSourceTarget = next;
   }
@@ -107,10 +77,10 @@
     clearRemoteSession(pendingRemoteSourceSession !== session);
     const { video } = findVideoAndPlayer();
     if (!video || video.readyState === 0) {
-      pendingRemoteSourceSession = session;
+      setPendingRemoteSource(session);
       window.postMessage({ type: 'PVC_OPEN_IN_CHILD_FRAMES' }, '*'); return;
     }
-    remoteSourceSession = session; remoteSourceOwner = frameProtocol.newSession();
+    openRemoteSource(session);
     remoteSourceRevision = 0; remoteSourceSignature = ''; hudPlacement = null;
     const popup = document.getElementById('pvc-controller-popup'); if (popup) popup.style.display = 'none';
     monitorVideoResolution(video);
@@ -141,57 +111,9 @@
   }
   document.addEventListener('loadedmetadata', retryPendingRemoteSource, true);
   document.addEventListener('playing', retryPendingRemoteSource, true);
-  function remoteControl(name, value) {
-    if (!frameProtocol || !remotePresentation || !remotePresentationSession) return Promise.resolve({ ok: false, code: 'stale' });
-    const command = frameProtocol.cleanCommand({ name, value, owner: remotePresentation.owner, revision: remotePresentation.revision });
-    if (!command) { showToast('Gömülü oynatıcı bu isteği desteklemiyor.'); return Promise.resolve({ ok: false, code: 'unsupported' }); }
-    const id = remoteRequestId = (remoteRequestId + 1) % 2147483647, session = remotePresentationSession;
-    return new Promise(resolve => {
-      const timer = setTimeout(() => {
-        remoteRequests.delete(id); showToast('Gömülü oynatıcı yanıt vermedi.'); resolve({ ok: false, code: 'timeout' });
-      }, name === 'report' ? 10000 : 5000);
-      remoteRequests.set(id, { owner: command.owner, session, name, resolve, timer });
-      window.postMessage({ type: 'PVC_REMOTE_COMMAND', payload: { session, id, command } }, '*');
-    });
-  }
-  function queueRemoteFilters(value) {
-    if (!remotePresentation || !remotePresentationSession) return;
-    rememberRemoteFilterIntent(value);
-    remoteFilterQueued = { value: { ...value }, owner: remotePresentation.owner, session: remotePresentationSession };
-    flushRemoteFilters();
-  }
-  function rememberRemoteFilterIntent(value) {
-    remoteFilterIntent = { value: { ...value }, owner: remotePresentation.owner, session: remotePresentationSession };
-  }
-  function sameFilterValues(a, b) {
-    return a && b && ['brightness', 'contrast', 'saturate', 'nightShield', 'invert'].every(key => a[key] === b[key]);
-  }
-  function syncRemoteFilters(state) {
-    if (remoteFilterIntent && (remoteFilterIntent.owner !== state.owner || remoteFilterIntent.session !== remotePresentationSession)) remoteFilterIntent = null;
-    if (remoteFilterIntent && (!sameFilterValues(state.filters, remoteFilterIntent.value)
-        || remoteFilterFlight || remoteFilterQueued || filterUpdateFrame !== null)) return;
-    remoteFilterIntent = null;
-    videoFilterState = { ...state.filters };
-  }
-  function flushRemoteFilters() {
-    if (remoteFilterFlight || !remoteFilterQueued) return;
-    const queued = remoteFilterQueued; remoteFilterQueued = null;
-    if (queued.owner !== remotePresentation?.owner || queued.session !== remotePresentationSession) return;
-    remoteFilterFlight = queued;
-    remoteControl('filters', queued.value).then(reply => {
-      // Clearing/replacing a session must not let an old reply dispatch a new command.
-      if (remoteFilterFlight !== queued) return;
-      remoteFilterFlight = null;
-      if (!reply.ok && !remoteFilterQueued && sameFilterValues(remoteFilterIntent?.value, queued.value)) remoteFilterIntent = null;
-      flushRemoteFilters();
-    });
-  }
   function acceptRemoteReply(payload) {
-    if (payload?.session !== remotePresentationSession) return;
-    const reply = frameProtocol?.cleanReply(payload.reply), pending = reply && remoteRequests.get(reply.id);
-    if (!pending || pending.owner !== reply.owner || pending.owner !== remotePresentation?.owner) return;
-    clearTimeout(pending.timer); remoteRequests.delete(reply.id); pending.resolve(reply);
-    if (!reply.ok) showToast(reply.code === 'stale' ? 'Kalite listesi değişti; yeniden seçin.'
+    const reply = frameProtocol?.cleanReply(payload?.reply), pending = reply && settleRemoteRequest(payload.session, reply);
+    if (pending && !reply.ok) showToast(reply.code === 'stale' ? 'Kalite listesi değişti; yeniden seçin.'
       : pending.name === 'pip' ? pipFailureMessage(reply.code) : 'Gömülü oynatıcı bu isteği uygulayamadı.');
   }
   async function executeRemoteCommand(payload) {
@@ -217,7 +139,7 @@
           case 'quality': if (!remoteSourceQualities[value] || !requestQuality(remoteSourceQualities[value], video, player)) throw new Error('quality'); break;
           case 'target': controlledVideo = value < 0 ? null : remoteSourceCandidates[value]; if (value >= 0 && !controlledVideo) throw new Error('target'); break;
           case 'adapter': userForcedAdapterName = value === 'none' ? '' : value; getActiveAdapter(video, player); break;
-          case 'filters': videoFilterState = { ...value }; scheduleVideoFilterUpdate(); break;
+          case 'filters': setVideoFilters(value); break;
           case 'appearance': Object.assign(subtitleAppearance, value); updateSubtitleAppearanceControls();
             if (video.__nokSubtitleTrack?.cues) for (const cue of video.__nokSubtitleTrack.cues) { cue.snapToLines = false; cue.line = 100 - value.bottom; }
             renderCustomSubtitleCue(video); break;
@@ -232,7 +154,7 @@
           case 'loop': loopEngine.apply(value.op, value.value, video, player); break;
           case 'sources': if (!sourceMeter.apply(value.op, value.id, video, player) && value.op === 'select') throw new Error('sources'); break;
           case 'hotkeys': hotkeysEnabled = value; break;
-          case 'presentation-active': remoteSourceActive = value; break;
+          case 'presentation-active': setRemoteSourceActive(value); break;
           case 'frame-loss-answered': frameLossAnswered = value; clearFrameLossOffer(); break;
           case 'play': if (video.paused) await video.play(); else video.pause(); break;
           case 'pip': reply = { ...reply, ...await toggleLocalPictureInPicture() }; break;
@@ -258,15 +180,14 @@
     let resumePresentation = false;
     if (first) clearRemoteSession();
     if (remotePresentation && remotePresentation.owner !== state.owner) {
-      for (const pending of remoteRequests.values()) { clearTimeout(pending.timer); pending.resolve({ ok: false, code: 'stale' }); }
-      remoteRequests.clear();
+      rejectRemoteRequests();
       const popup = document.getElementById('pvc-controller-popup');
       if (popup) { resumePresentation = popup.__nokLastActivity === true; popup.__nokLastActivity = null; }
     }
     // A source engine that restarts inside the same session (e.g. the frame navigates) begins from defaults;
     // the visible top HUD's own choices go to it, or its defaults (toolbar layout, size, theme) would replace them.
     const newOwner = !first && !!remotePresentation && remotePresentation.owner !== state.owner;
-    remotePresentationSession = session; remotePresentation = state;
+    presentRemoteState(session, state);
     // The visible top HUD owns the initial preference; later snapshots carry source/fullscreen changes.
     if (first && state.hudCollapsed !== hudCollapsed) remoteControl('hud-collapsed', hudCollapsed);
     if (first && hudPlacement) remoteControl('hud-placement', hudPlacement);
@@ -391,14 +312,6 @@
       button.setAttribute('aria-expanded', String(!value));
     }
     if (changed) clampPopupToViewport(popup);
-  }
-  function syncAudioModeUi(mode) {
-    setUiText(document.getElementById('pvc-hdr-audio-badge'), mode.toUpperCase());
-    for (const value of ['stereo', 'mono']) {
-      const button = document.getElementById(`pvc-audio-${value}-btn`);
-      button?.classList.toggle('pvc-audio-active', mode === value);
-      button?.setAttribute('aria-pressed', String(mode === value));
-    }
   }
   function syncLocalMediaHud() {
     if (remotePresentation) return;

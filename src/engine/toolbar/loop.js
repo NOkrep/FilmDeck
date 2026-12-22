@@ -10,11 +10,6 @@
     if (remotePresentation) return { ...remotePresentation.loop, available: remotePresentation.loop.duration > 0 };
     return loopEngine.view(findVideoAndPlayer().video);
   }
-  function loopFrameState(video) {
-    const view = loopEngine.view(video), clamp = value => value >= 0 ? Math.min(864000, value) : -1;
-    return { mode: view.mode, paused: view.paused, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
-      clock: clamp(view.clock), notice: view.notice, noticeId: view.noticeId };
-  }
   // The frame's own toast is hidden while the top panel presents it, so the top says why the loop stopped.
   function renderRemoteLoop(state) {
     const loop = state.loop;

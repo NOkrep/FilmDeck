@@ -8,6 +8,7 @@
   "ui/idle.js",
   "core/state.js",
   "subtitles/state.js",
+  "frames/link.js",
   "frames/remote.js",
   "players/libraries.js",
   "net/stream-hooks.js",

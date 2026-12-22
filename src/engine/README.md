@@ -44,7 +44,7 @@ onEngineEvent('playbackChanged', updateCollapsedSummaryBar); // core/event-liste
 | `core` | Version, start-up guard, shared state, page messages, opening and closing the panel |
 | `ui` | Texts, themes, tooltip, preferences, dialogs, panel, placement |
 | `toolbar` | Compact toolbar and its popovers |
-| `frames` | Showing a player from another frame in the top panel |
+| `frames` | A player in another frame: `link.js` holds who presents whom and sends the commands, `remote.js` builds and shows that player's state |
 | `players` | One adapter per player library or site, and their order in `registry.js` |
 | `media` | Finding videos, speed, audio, DRM state, source switching |
 | `quality` | Quality choices, their verification and the watch loop |
