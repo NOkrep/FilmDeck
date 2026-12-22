@@ -215,7 +215,7 @@
   // The panel shows the media's real level, so a first touch cannot jump the volume. A change the
   // panel did not make (the site's own control, its autoplay mute) replaces the panel's value.
   function adoptMediaVolume(video) {
-    if (!video || isInternalVolumeUpdating || remotePresentation || adLifecycle.isActive(video)) return;
+    if (!video || isInternalVolumeUpdating || remotePresentation) return;
     const actual = video.muted ? 0 : Math.round(video.volume * 100);
     if (actual === Math.min(100, currentAudioVolumePercent)) return;
     currentAudioVolumePercent = actual;
@@ -246,7 +246,7 @@
       }
 
       if (HOSTNAME.includes('kick.com')) {
-        KickAdapter.syncKickPlayerVolume(validPercent);
+        KickAdapter.syncKickPlayerVolume(validPercent, video);
       } else if (HOSTNAME.includes('trt') || currentActiveAdapterName === 'TrtAdapter') {
         TrtAdapter.syncTrtUiVolume(validPercent);
       }

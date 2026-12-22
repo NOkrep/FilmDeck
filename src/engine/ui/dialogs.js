@@ -1,3 +1,7 @@
+  function reportAnonymousError(errorCode) {
+    if (remotePresentation) { remoteControl('report').then(reply => { if (reply.ok && reply.report) showErrorModal(reply.report); }); return; }
+    showErrorModal(buildDiagnosticPayload(errorCode));
+  }
   // Shared dialog behaviour: named by its title, focus starts inside, Tab stays inside,
   // Escape closes, and focus returns to the control that opened it.
   const UI_DIALOG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -296,7 +300,7 @@
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         if (remotePresentation) { remoteControl('adapter', el.getAttribute('data-adapter') || 'none'); closeUiDialog(modal); return; }
-        userForcedAdapterName = el.getAttribute('data-adapter');
+        forceAdapter(el.getAttribute('data-adapter'));
         const newAdapter = getActiveAdapter(video, player);
         renderDynamicQualityButtons();
         updateRealtimeResolutionBadge();

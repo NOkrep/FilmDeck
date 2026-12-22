@@ -1,6 +1,7 @@
   // =========================================================================
   // 🛡️ DRM / EME GÜVENLİK VE ŞİFRELEME TESPİT MOTORU (DRM SENTINEL)
   // =========================================================================
+  let activeDrmState = { isDrm: false, keySystem: '', label: '' };
   try {
     const origSetMediaKeys = HTMLMediaElement.prototype.setMediaKeys;
     if (origSetMediaKeys && !HTMLMediaElement.prototype.__nokHookedDrm) {

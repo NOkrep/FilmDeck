@@ -9,7 +9,7 @@ test('initial open continues iframe discovery when the local video has no metada
   const context=vm.createContext({window,document:{getElementById:()=>({style:{},querySelector:()=>null})},frameProtocol:null,
     resetPopupToDefaultPosition(){},clampPopupToViewport(){},resetIdleTimer(){},startQualityWatch(){},
     renderDynamicQualityButtons(){},updateRealtimeResolutionBadge(){},showToast(){},EXTENSION_VERSION:'test',
-    monitorVideoResolution(){},adoptMediaVolume(){},clearFrameLossOffer(){},initAudioGraphForVideo(){},adLifecycle:{isActive:()=>false},
+    monitorVideoResolution(){},adoptMediaVolumeOutsideAds(){},clearFrameLossOffer(){},initAudioGraphForVideo(){},adLifecycle:{isActive:()=>false},
     video:{readyState:0},findVideoAndPlayer:()=>({video:context.video})});
   vm.runInContext(section("  window.addEventListener('message', (event) => {",'  // EVENT LISTENERS')+section('  function showPvcPopup','  function togglePvcPopup'),context);
   listener({source:window,data:{type:'PVC_OPEN_POPUP'}});assert.equal(posts.at(-1).type,'PVC_OPEN_IN_CHILD_FRAMES');
@@ -83,7 +83,7 @@ test('removed media releases cached targets, filters, quality context and detach
     cachedKickSpeedOwner:removed,cachedKickSpeedSetter:()=>{},cachedKickSpeedHook:{}});
   vm.runInContext(section('  function setUiMarkup','  function setUiText')+section('  function releaseDetachedMediaState','  function scoreVideoCandidate')
     +section('  function releaseDetachedKickHandlers','  function invokeKickVolumeSlider')+section('  function releaseDetachedVideoFilter','  function applyVideoFiltersToElement')
-    +section('  function releaseDetachedRemoteSource','  function retryPendingRemoteSource')+section('  function releaseDetachedQualityContext','  function getNativeQualityMenuOptions'),context);
+    +section('  function releaseDetachedRemoteSource','  function retryPendingRemoteSource')+section('  function releaseDetachedQualityContext','  function readVideoJsPlaylistMapping'),context);
   // The last three listen to 'pageMediaChanged' in this order (engine-events.test.cjs).
   vm.runInContext('releaseDetachedMediaState();releaseDetachedVideoFilter();releaseDetachedRemoteSource();releaseDetachedQualityContext()',context);
   for(const key of ['controlledVideo','lastFilteredVideo','cachedKickVolOwner','cachedKickSpeedOwner','cachedKickVolSetter','cachedKickSpeedSetter'])assert.equal(context[key],null,key);

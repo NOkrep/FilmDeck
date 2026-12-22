@@ -6,16 +6,18 @@ const source = fs.readFileSync(path.join(__dirname,'..','injected.js'),'utf8');
 function harness() {
   const posts = [], calls = [], timers = new Map(), cancelledFrames=[]; let next = 0;
   const window = {postMessage: message => posts.push(message)}; window.top = window;
-  const context = vm.createContext({window, qualityWatchTimer:null, filterUpdateFrame:null, hudPlacement:null, hudPlacementResyncUntil:0, document:{getElementById:()=>null,addEventListener(){}},
+  const context = vm.createContext({window, qualityWatchTimer:null, filterUpdateFrame:null, hudPlacement:null, expectHudPlacementResync(){}, document:{getElementById:()=>null,addEventListener(){}},
     setTimeout: callback => {timers.set(++next,callback);return next;}, clearTimeout:id=>timers.delete(id),
     cancelAnimationFrame:id=>cancelledFrames.push(id),
-    currentHudPreferences:()=>({theme:'atlas',layout:'classic',keepVisible:false,textScale:100,highContrast:false,reduceMotion:false}), applyHudPreferences(){}, adoptMediaVolume(){},
+    currentHudPreferences:()=>({theme:'atlas',layout:'classic',keepVisible:false,textScale:100,highContrast:false,reduceMotion:false}), applyHudPreferences(){}, adoptMediaVolumeOutsideAds(){},
     flushVideoFilterDraw(){}, cancelVideoFilterDraw(){}, clearPipActivationPrompt(){}, clearFrameLossOffer(){}, frameLossAnswered:false, showToast(){}, findVideoAndPlayer:()=>({video:{},player:null}), setSpeed:value=>{calls.push(value);return true;},
     inputState:state(), session, owner, calls });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','frame-protocol.js'),'utf8'),context);
   const section=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a,from);return source.slice(a,b);};
   vm.runInContext(section('  // FRAME LINK','  // END FRAME PRESENTATION')+section('  function setVideoFilters','  // END REMOTE FILTERS'),context);
   // Exercise production request/controller functions; DOM rendering is covered by the browser fixture.
+  // The two views that listen here (engine-events.test.cjs).
+  context.announceEvent=name=>context[{remoteViewStale:'renderRemoteHud',remoteSourceOpened:'syncRemoteFullscreen'}[name]]();
   context.buildRemoteSourceState=()=>context.inputState; context.publishRemoteSourceState=()=>{};
   context.renderRemoteHud=()=>{}; context.resetPopupToDefaultPosition=()=>{}; context.clampPopupToViewport=()=>{}; context.resetIdleTimer=()=>{};
   return {context,posts,calls,timers,cancelledFrames,run:code=>vm.runInContext(code,context)};

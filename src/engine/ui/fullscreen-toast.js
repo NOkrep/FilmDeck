@@ -80,8 +80,7 @@
         transition: opacity 0.2s ease, transform 0.2s ease !important;
       `;
 
-      const toolbarTop = toolbarToastTop();
-      if (toolbarTop !== null) toast.style.setProperty('top', `${toolbarTop}px`, 'important');
+      announceEvent('toastCreated', toast);
 
       const container = getActiveContainer();
       container.appendChild(toast);

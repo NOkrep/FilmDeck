@@ -10,14 +10,14 @@ function element(){const classes=new Set(),attributes={};return {style:{},classe
 test('remote audio snapshots update selected buttons and accessibility state in both directions',()=>{
   const elements=Object.fromEntries(['pvc-controller-popup','pvc-audio-stereo-btn','pvc-audio-mono-btn','pvc-hdr-audio-badge'].map(id=>[id,element()]));
   const target={tagName:'BODY',appendChild(){}};elements['pvc-controller-popup'].parentElement=target;
-  const context=vm.createContext({applyHudPreferences(){},announceEvent(name,detail){assert.equal(name,'remoteStateShown');assert.equal(detail,context.remotePresentation);},document:{getElementById:id=>elements[id]||null},remotePresentation:state({audioMode:'mono'}),
+  const context=vm.createContext({applyHudPreferences(){},forceAdapter(){},announceEvent(name,detail){assert.equal(name,'remoteStateShown');assert.equal(detail,context.remotePresentation);},document:{getElementById:id=>elements[id]||null},remotePresentation:state({audioMode:'mono'}),
     remoteRequests:new Map(),getActiveContainer:()=>target,setUiText(el,text){if(el)el.textContent=text;},setUiWaiting(){},
     syncRemoteFilters(){},subtitleAppearance:{},updateVolumeSliderVisualGain(){},updateFilterUiBadges(){},
     updateSubtitleAppearanceControls(){},renderRemoteQualities(){},renderRemoteTargets(){},
     setHudCollapsed(){},setNoVideoAlertVisible(){},renderFrameLossNotice(){},updateSubtitleExplanation(){},updateSubtitleDriftControls(){},updateMediaTrackControls(){},subtitleOffsetText(value){return (value>0?'+':'')+value+'ms';},setUiTipStop(){},adapterTip(){return null;},updatePipButtonsState(){}});
   // Use the real renderer; a new shared helper is loaded when present.
   if(source.includes('  function syncAudioModeUi('))vm.runInContext(section('  function syncAudioModeUi(','  function setAudioMode'),context);
-  vm.runInContext(section('  function loadSubtitleCues','  // END SUBTITLE STATE')+section('  function renderRemoteHud()','  function renderRemoteQualities'),context);
+  vm.runInContext(section('  function loadSubtitleCues','  // END SUBTITLE STATE')+section('  function renderRemoteHud()','  function syncRemoteFullscreen'),context);
   for(const mode of ['mono','stereo']){
     context.remotePresentation.audioMode=mode;vm.runInContext('renderRemoteHud()',context);
     for(const value of ['stereo','mono']){

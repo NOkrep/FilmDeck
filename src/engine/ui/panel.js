@@ -690,7 +690,7 @@
     startQualityWatch();
     renderDynamicQualityButtons();
     updateCollapsedSummaryBar();
-    bindMediaTrackControls(popup); mediaTrackSignature = ''; updateMediaTrackControls();
+    bindMediaTrackControls(popup); redrawMediaTrackControls();
     return popup;
   }
 

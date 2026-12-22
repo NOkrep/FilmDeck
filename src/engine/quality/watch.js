@@ -228,7 +228,7 @@
 
   function monitorVideoResolution(video) {
     // volumechange alone misses a level set before this listener exists, and Firefox's mute changes at 16x.
-    if (video?.readyState > 0) adoptMediaVolume(video);
+    if (video?.readyState > 0) adoptMediaVolumeOutsideAds(video);
     if (!video || video.__nokMonitored) return;
     video.__nokMonitored = true;
 
@@ -239,7 +239,7 @@
       renderDynamicQualityButtons();
     };
 
-    video.addEventListener('volumechange', () => { if (findVideoAndPlayer().video === video) adoptMediaVolume(video); });
+    video.addEventListener('volumechange', () => { if (findVideoAndPlayer().video === video) adoptMediaVolumeOutsideAds(video); });
     video.addEventListener('resize', handleResize);
     video.addEventListener('loadedmetadata', handleResize);
     video.addEventListener('playing', handleResize);
@@ -257,7 +257,7 @@
       renderCustomSubtitleCue(video);
       // A player adds its audio and subtitle tracks after the manifest loads; the lists follow, at most once a second.
       if (popup && popup.style.display !== 'none' && !remotePresentation && performance.now() - (video.__nokTrackCheck || 0) > 1000) {
-        video.__nokTrackCheck = performance.now(); updateMediaTrackControls();
+        video.__nokTrackCheck = performance.now(); announceEvent('mediaTracksStale');
       }
     });
     video.addEventListener('enterpictureinpicture', () => {

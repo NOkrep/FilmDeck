@@ -136,6 +136,8 @@
       updateCollapsedSummaryBar();
     },
     log: event => addDiagnosticLog('INFO', event) });
+  // During an ad the video is muted by FilmDeck itself; that level is not the user's, so the panel does not take it over.
+  function adoptMediaVolumeOutsideAds(video) { if (!adLifecycle.isActive(video)) adoptMediaVolume(video); }
   let adWatchTimer = null, pageArmed = false;
   function startAdWatch() {
     if (adWatchTimer !== null) return;

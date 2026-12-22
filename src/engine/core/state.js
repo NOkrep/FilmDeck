@@ -6,7 +6,7 @@
 
   // Bellek içi geçici durumlar (Stateless / In-Memory Only)
   let currentActiveAdapterName = 'GenericAdapter';
-  let userForcedAdapterName = '';
-  let activeDrmState = { isDrm: false, keySystem: '', label: '' };
+  let userForcedAdapterName = ''; // Empty means automatic.
+  function forceAdapter(name) { userForcedAdapterName = name; }
   let targetPuhuSmilLevel = null;
 
