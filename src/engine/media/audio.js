@@ -279,6 +279,14 @@
     video.pause(); return true;
   }
 
+  function syncAudioModeUi(mode) {
+    setUiText(document.getElementById('pvc-hdr-audio-badge'), mode.toUpperCase());
+    for (const value of ['stereo', 'mono']) {
+      const button = document.getElementById(`pvc-audio-${value}-btn`);
+      button?.classList.toggle('pvc-audio-active', mode === value);
+      button?.setAttribute('aria-pressed', String(mode === value));
+    }
+  }
   function setAudioMode(mode) {
     if (remotePresentation) { remoteControl('audio', mode); return; }
     if (mode !== 'stereo' && mode !== 'mono') return;

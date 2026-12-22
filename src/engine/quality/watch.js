@@ -35,7 +35,7 @@
   }
 
   function updateVideoTargetControls() {
-    if (remotePresentation) { renderRemoteTargets(); return; }
+    if (remotePresentation) { announceEvent('remoteTargetsStale'); return; }
     const select = document.getElementById('pvc-video-target');
     if (!select || document.activeElement === select) return;
     const candidates = getMediaCandidates();
@@ -156,7 +156,7 @@
   // 📊 KÜÇÜLTÜLMÜŞ (MINI-PILL) DETAYLI BİLGİ BARI GÜNCELLEYİCİSİ (MADDE 6)
   // =========================================================================
   function updateCollapsedSummaryBar() {
-    if (remotePresentation) { renderRemoteHud(); return; }
+    if (remotePresentation) { announceEvent('remoteViewStale'); return; }
     const miniRes = document.getElementById('pvc-mini-res-val');
     const miniSpeed = document.getElementById('pvc-mini-speed-val');
     const miniVol = document.getElementById('pvc-mini-vol-val');
@@ -188,7 +188,7 @@
   }
 
   function updateRealtimeResolutionBadge() {
-    if (remotePresentation) { renderRemoteHud(); return; }
+    if (remotePresentation) { announceEvent('remoteViewStale'); return; }
     const { video, player } = findVideoAndPlayer();
     const badge = document.getElementById('pvc-realtime-res-badge');
     if (!badge) return;

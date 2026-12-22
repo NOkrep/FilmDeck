@@ -19,7 +19,7 @@
     if (event.data.type === 'PVC_EXEC_REMOTE_COMMAND') { executeRemoteCommand(event.data.payload); return; }
     if (event.data.type === 'PVC_SOURCE_FULLSCREEN' && remoteSourceSession === event.data.payload?.session
         && typeof event.data.payload?.value === 'boolean') {
-      remoteAncestorFullscreen = event.data.payload.value; syncRemoteFullscreen(); return;
+      setRemoteAncestorFullscreen(event.data.payload.value); syncRemoteFullscreen(); return;
     }
     if (typeof event.data.type === 'string' && event.data.type.startsWith('PVC_APPLY_PLATFORM_')) {
       const platform = event.data.type.slice('PVC_APPLY_PLATFORM_'.length);

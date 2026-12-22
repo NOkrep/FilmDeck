@@ -202,7 +202,7 @@
   }, { capture: true });
 
   function renderDynamicQualityButtons() {
-    if (remotePresentation) { updatePuhuSourceRetryButton(null); renderRemoteQualities(); return; }
+    if (remotePresentation) { updatePuhuSourceRetryButton(null); announceEvent('remoteQualitiesStale'); return; }
     const container = document.getElementById('pvc-dynamic-quality-container');
     if (!container) return;
 

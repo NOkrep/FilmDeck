@@ -11,7 +11,7 @@
   // 🖥️ TAM EKRAN DİNAMİK YENİDEN YERLEŞİM (FULLSCREEN STACKING MANAGER)
   // =========================================================================
   function syncFullscreenElements() {
-    if (remotePresentation) { renderRemoteHud(); return; }
+    if (remotePresentation) { announceEvent('remoteViewStale'); return; }
     const activeTarget = getActiveContainer();
     const popup = document.getElementById('pvc-controller-popup');
     const toast = document.getElementById('pvc-quick-toast');

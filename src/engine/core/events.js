@@ -8,6 +8,7 @@
     'playbackChanged',      // Speed, volume or audio mode.
     'frameStateChanged',    // Something the top panel shows about a player in a frame.
     'remoteStateShown',     // The top panel has drawn a frame's state; the detail is that state.
+    'remoteViewStale', 'remoteQualitiesStale', 'remoteTargetsStale', // What the top panel shows of a frame may be out of date.
     'hotkeysChanged', 'subtitleDriftChanged',
     'layoutChanged',        // The other frame chose the toolbar or Easy-read.
     'fullscreenChanged',    // The panel, the toast and the subtitle line have moved to the new container.

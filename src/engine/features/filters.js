@@ -89,6 +89,53 @@
       updateFilterUiBadges();
     });
   }
+  function setVideoFilters(value) { videoFilterState = { ...value }; scheduleVideoFilterUpdate(); }
+  // Before a frame session ends: a source frame that accepted a value but has not drawn it yet must still apply it.
+  function settleVideoFilters() {
+    if (remoteSourceSession && filterUpdateFrame !== null) {
+      cancelAnimationFrame(filterUpdateFrame); filterUpdateFrame = null;
+      cancelVideoFilterDraw(); applyVideoFiltersToElement();
+    } else flushVideoFilterDraw();
+  }
+  // REMOTE FILTERS: while the top panel presents a frame, one filter command travels at a time and the newest value waits.
+  let remoteFilterQueued = null, remoteFilterFlight = null, remoteFilterIntent = null;
+  function queueRemoteFilters(value) {
+    if (!remotePresentation || !remotePresentationSession) return;
+    rememberRemoteFilterIntent(value);
+    remoteFilterQueued = { value: { ...value }, owner: remotePresentation.owner, session: remotePresentationSession };
+    flushRemoteFilters();
+  }
+  function rememberRemoteFilterIntent(value) {
+    remoteFilterIntent = { value: { ...value }, owner: remotePresentation.owner, session: remotePresentationSession };
+  }
+  function sameFilterValues(a, b) {
+    return a && b && ['brightness', 'contrast', 'saturate', 'nightShield', 'invert'].every(key => a[key] === b[key]);
+  }
+  function syncRemoteFilters(state) {
+    if (remoteFilterIntent && (remoteFilterIntent.owner !== state.owner || remoteFilterIntent.session !== remotePresentationSession)) remoteFilterIntent = null;
+    if (remoteFilterIntent && (!sameFilterValues(state.filters, remoteFilterIntent.value)
+        || remoteFilterFlight || remoteFilterQueued || filterUpdateFrame !== null)) return;
+    remoteFilterIntent = null;
+    videoFilterState = { ...state.filters };
+  }
+  function flushRemoteFilters() {
+    if (remoteFilterFlight || !remoteFilterQueued) return;
+    const queued = remoteFilterQueued; remoteFilterQueued = null;
+    if (queued.owner !== remotePresentation?.owner || queued.session !== remotePresentationSession) return;
+    remoteFilterFlight = queued;
+    remoteControl('filters', queued.value).then(reply => {
+      // Clearing/replacing a session must not let an old reply dispatch a new command.
+      if (remoteFilterFlight !== queued) return;
+      remoteFilterFlight = null;
+      if (!reply.ok && !remoteFilterQueued && sameFilterValues(remoteFilterIntent?.value, queued.value)) remoteFilterIntent = null;
+      flushRemoteFilters();
+    });
+  }
+  function clearRemoteFilters() {
+    remoteFilterQueued = null; remoteFilterFlight = null; remoteFilterIntent = null;
+    if (filterUpdateFrame !== null) { cancelAnimationFrame(filterUpdateFrame); filterUpdateFrame = null; }
+  }
+  // END REMOTE FILTERS
   function releaseDetachedVideoFilter() {
     if (lastFilteredVideo?.isConnected === false) { restoreVideoFilter(lastFilteredVideo); lastFilteredVideo = null; }
   }
