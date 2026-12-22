@@ -2,31 +2,38 @@
 // Real Hls.js and Video.js (tests/artifacts/runtime, checksum-verified by prepare-browser-fixtures.cjs) play the committed
 // 12 s tests/fixtures/hls stream from local servers that answer at different speeds. Nothing is requested before Measure,
 // the quicker server is named, a refusal gives its reason, choosing a source moves the player and keeps the place, and a
-// site that replaces its player frame leaves both servers in the top panel's list.
+// site that replaces its player frame leaves both servers in the top panel's list. Easy-read shows the same list as a
+// section in Settings (v0.8.10), here with a server that refuses the question and one that never answers it.
 // node tests/source-latency-browser.cjs --engine=firefox|chromium
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
-const {createDriver,until,delay}=require('./resource-driver.cjs');
+const {createDriver,until,delay,easyRead}=require('./resource-driver.cjs');
 const args=Object.fromEntries(process.argv.slice(2).map(arg=>arg.replace(/^--/,'').split(/=(.*)/s).slice(0,2)));
 const engine=args.engine||'firefox';
 const root=path.join(__dirname,'fixtures','hls'),runtime=path.join(__dirname,'artifacts','runtime');
 for(const file of ['hls.min.js','video.min.js'])if(!fs.existsSync(path.join(runtime,file)))throw new Error(`${file} missing: node tests/prepare-browser-fixtures.cjs --runtimes-only --download-runtimes`);
 const listen=server=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 // One media server: its own delay, its own request counts, optionally without the CORS header.
-const mediaServer=(wait,open=true)=>{
+const mediaServer=(wait,open=true,question='answers')=>{
   const seen={head:0,segments:0};
   const server=http.createServer((req,res)=>{const name=path.basename(new URL(req.url,'http://x').pathname),file=path.join(root,name);
     if(req.method==='HEAD')seen.head++;else if(name.endsWith('.ts'))seen.segments++;
+    if(req.method==='HEAD'&&question==='silent')return;
     setTimeout(()=>{if(open)res.setHeader('Access-Control-Allow-Origin','*');
+      if(req.method==='HEAD'&&question==='refuses'){res.writeHead(405);res.end();return;}
       if(!fs.existsSync(file)){res.writeHead(404);res.end();return;}
       res.writeHead(200,{'Content-Type':name.endsWith('.ts')?'video/mp2t':'application/vnd.apple.mpegurl'});res.end(req.method==='HEAD'?undefined:fs.readFileSync(file));},wait);});
   return {server,seen,url:name=>`http://127.0.0.1:${server.address().port}/${name}`};
 };
 const far=mediaServer(160),near=mediaServer(20),closed=mediaServer(20,false),all=[far,near,closed];
+const refusing=mediaServer(20,true,'refuses'),silent=mediaServer(20,true,'silent'),servers=[...all,refusing,silent];
 const head='<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}video,.video-js{width:640px;height:360px}</style>';
 const hlsPage=src=>`${head}<video muted autoplay playsinline></video><script src="/runtime/hls.min.js"></script><script>const video=document.querySelector('video');
   const hls=new Hls({maxBufferLength:4});window.hls=hls;hls.attachMedia(video);hls.loadSource('${src}');video.play().catch(()=>{});</script>`;
+const master=list=>`#EXTM3U\n${list.map(([name,item])=>`#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=854x480,PATHWAY-ID="${name}"\n${item.url('480.m3u8')}\n`).join('')}`;
 const pages={
-  '/master.m3u8':()=>`#EXTM3U\n${[['Far',far],['Near',near],['Closed',closed]].map(([name,item])=>`#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=854x480,PATHWAY-ID="${name}"\n${item.url('480.m3u8')}\n`).join('')}`,
+  '/master.m3u8':()=>master([['Far',far],['Near',near],['Closed',closed]]),
+  '/reasons.m3u8':()=>master([['Near',near],['Refusing',refusing],['Silent',silent]]),
+  '/reasons':()=>hlsPage('/reasons.m3u8'),
   '/pathways':()=>hlsPage('/master.m3u8'),
   '/far':()=>hlsPage(far.url('480.m3u8')),
   '/near':()=>hlsPage(near.url('480.m3u8')),
@@ -46,7 +53,7 @@ const rows=id=>[...document.querySelectorAll(`#${id} .pvc-tb-src-row`)].map(row=
 const ms=row=>Number(/^(\d+) ms$/.exec(row.value)?.[1]);
 (async()=>{let driver;
 try{
-  await Promise.all([...all.map(item=>item.server),site,parent].map(listen));
+  await Promise.all([...servers.map(item=>item.server),site,parent].map(listen));
   driver=await createDriver(engine,args.browser||(engine==='firefox'?'C:/Program Files/Mozilla Firefox/firefox.exe':'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'),path.resolve(__dirname,'../node_modules'),{toolbarControls:true});
   await driver.install();
   const shot=async(page,name)=>{if(args.screenshots==='true'&&engine==='chromium'){const dir=path.join(__dirname,'artifacts','sources');fs.mkdirSync(dir,{recursive:true});await page.screenshot({path:path.join(dir,`${name}.png`)});}};
@@ -105,6 +112,29 @@ try{
   assert.ok(near.seen.segments>0,'the player loads from the chosen server');assert.equal(far.seen.segments,loaded,'and no longer from the first');
   await pick.close?.();
 
+  // Easy-read: the same list as a closed section between Picture and the footer; the old one-shot button is gone.
+  const easy=await driver.open(`http://127.0.0.1:${site.address().port}/reasons`);
+  await until(driver,easy,playing,'Hls.js plays for Easy-read');
+  await settings(easy);await easyRead(driver,easy);
+  await driver.pointerClick(easy,'#pvc-tab-settings');
+  await until(driver,easy,()=>document.getElementById('pvc-hdr-sources-badge').getClientRects().length>0&&/^\d+ ms$/.test(document.getElementById('pvc-hdr-sources-badge').textContent),'the badge shows the playing source');
+  assert.deepEqual(await driver.evaluate(easy,()=>({before:document.getElementById('pvc-section-sources').previousElementSibling.id,after:document.getElementById('pvc-section-sources').nextElementSibling.id,footer:[...document.querySelectorAll('#pvc-menu-footer button')].map(node=>node.id),open:document.getElementById('pvc-content-sources').getClientRects().length})),
+    {before:'pvc-section-filters',after:'pvc-menu-footer',footer:['pvc-perms-btn','pvc-report-err-btn'],open:0});
+  await driver.pointerClick(easy,'#pvc-hdr-sources');
+  await until(driver,easy,visible,'the section opens','pvc-tb-src-measure');
+  await until(driver,easy,()=>document.querySelectorAll('#pvc-tb-src-player-rows .pvc-tb-src-row').length===3,'three sources');
+  await driver.pointerClick(easy,'#pvc-tb-src-measure');
+  await until(driver,easy,()=>/^Measuring… \d+ s left$/.test(document.getElementById('pvc-tb-src-status').textContent),'measuring in the section');
+  await until(driver,easy,()=>document.getElementById('pvc-tb-src-measure').textContent==='Measure again','measured in the section',20000);
+  const reasons=await driver.evaluate(easy,rows,'pvc-tb-src-player-rows');
+  assert.ok(ms(reasons[0])>=0,reasons[0].value);
+  assert.deepEqual(reasons.slice(1).map(row=>[row.name,row.value,row.sub]),[['Refusing','–','Server refused the measurement'],['Silent','–','No answer within 4 seconds']]);
+  assert.deepEqual(await driver.evaluate(easy,()=>{const host=document.getElementById('pvc-host-sources'),button=document.getElementById('pvc-tb-src-measure');return [host.scrollWidth-host.clientWidth,Math.round(button.getBoundingClientRect().height)];}),[0,30],'the list fits and the button is 30 px');
+  await driver.evaluate(easy,()=>document.getElementById('pvc-report-err-btn').click());
+  await until(driver,easy,()=>!!document.getElementById('pvc-modal-code-block')?.textContent,'report preview');
+  assert.ok(['head','http-rejected','timeout'].includes(await driver.evaluate(easy,()=>JSON.parse(document.getElementById('pvc-modal-code-block').textContent).cdnMeasurementStatus)),'the report knows a measurement was made');
+  await easy.close?.();
+
   // Video.js: two files of one quality are backups; the choice returns to the same place.
   const vjs=await driver.open(`http://127.0.0.1:${site.address().port}/videojs`);
   await until(driver,vjs,playing,'Video.js plays',20000);
@@ -147,5 +177,5 @@ try{
   assert.equal(await driver.evaluate(top,visible,'pvc-tb-src-player'),false,'one card for a site with its own menu');
   await shot(top,'tried');
   console.log(JSON.stringify({engine,version:driver.version,far:after[0].value,near:after[1].value,tried:tried.map(row=>`${row.value} ${row.sub}`),result:'pass'}));
-}finally{await driver?.close();for(const server of [...all.map(item=>item.server),site,parent]){server.closeAllConnections();server.close();}}
+}finally{await driver?.close();for(const server of [...servers.map(item=>item.server),site,parent]){server.closeAllConnections();server.close();}}
 })().catch(error=>{console.error(error);process.exitCode=1;});

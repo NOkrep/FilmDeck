@@ -68,7 +68,7 @@ test('every new toolbar label has an English translation', () => {
     'Geri sar: {0} sn', 'İleri sar: {0} sn', 'Oynatılıyor {0}', 'Klavye kısayolları açık', 'Klavye kısayolları kapalı',
     'Gizli', 'Kayma {0}', 'Altyazıyı {0} ms erken göster', 'Altyazıyı {0} ms geç göster', 'Zamanlama adımı (fare tekerleği)',
     'Altyazı dosyası yükle · .srt ve .vtt · yalnız bu sayfada tutulur', 'Altyazıyı göster veya gizle',
-    'Görüntü filtreleri ve gece modu', 'Tema (fare tekerleği: önceki/sonraki)', 'Sürüm {0} · GPL-3.0', 'Parlaklık', 'Kontrast', 'Doygunluk',
+    'Sürdür', 'Duraklatıldı', 'Dil (fare tekerleği: önceki/sonraki)', 'Görüntü filtreleri ve gece modu', 'Tema (fare tekerleği: önceki/sonraki)', 'Sürüm {0} · GPL-3.0', 'Parlaklık', 'Kontrast', 'Doygunluk',
     'Açık tut', 'Kolay okunur düzen', 'Yüksek kontrast', 'Hareketi azalt', 'Araç çubuğu izlerken solmadan ekranda kalır',
     'Klasik paneli gösterir; araç çubuğuna oradaki Erişilebilirlik bölümünden dönülür', 'Tema renklerini geçici olarak yüksek kontrastlı renklerle değiştirir', 'Panel animasyonlarını kapatır']) {
     assert.ok(source.includes(`'${key}': '`), `${key} is translated`);

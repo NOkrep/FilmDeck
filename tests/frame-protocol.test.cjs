@@ -86,11 +86,10 @@ test('report relay strips comments, deletion preferences, DOM/URL extras and fre
   assert.equal(JSON.stringify(protocol.cleanReport(labelled)).includes('PRIVATE'), false);
 });
 
-test('reply relay permits only bounded manual timing and validated diagnostic payloads', () => {
-  const cleaned = protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', ms: 40, report: report(), privateText: 'PRIVATE' });
-  assert.equal(cleaned.ms, 40); assert.equal(cleaned.report.frame.context, 'iframe');
+test('reply relay permits only fixed codes and validated diagnostic payloads', () => {
+  const cleaned = protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', report: report(), privateText: 'PRIVATE' });
+  assert.equal(cleaned.report.frame.context, 'iframe');
   assert.equal(JSON.stringify(cleaned).includes('PRIVATE'), false);
-  assert.equal(protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', ms: Infinity }), null);
   const preferences = { theme: 'atlas', layout: 'toolbar', keepVisible: true, textScale: 100, highContrast: false, reduceMotion: true };
   assert.deepEqual({ ...protocol.cleanCommand({ name: 'hud-preferences', value: preferences, owner, revision: 1 }).value }, preferences);
   assert.equal(protocol.cleanCommand({ name: 'hud-preferences', value: { ...preferences, theme: 'https://private.invalid/' }, owner, revision: 1 }), null);
@@ -106,10 +105,8 @@ test('reply relay permits only bounded manual timing and validated diagnostic pa
   for (const step of [0, 15, -61, 120, 0.5, '10']) assert.equal(protocol.cleanCommand({ name: 'seek', value: step, owner, revision: 1 }), null);
   assert.equal(protocol.cleanState({ ...state(), hudPreferences: { ...preferences, theme: 'x'.repeat(33) } }), null);
   assert.deepEqual(Object.keys(protocol.cleanState({ ...state(), hudPreferences: { ...preferences, privateText: 'PRIVATE' } }).hudPreferences).sort(), Object.keys(preferences).sort());
-  assert.equal(protocol.cleanReply({ id: 1, owner, ok: false, code: 'failed', pingStatus: 'blocked' }).pingStatus, 'blocked');
-  assert.equal(protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', ms: 40, ageMinutes: 3 }).ageMinutes, 3);
-  assert.equal(protocol.cleanReply({ id: 1, owner, ok: false, code: 'failed', pingStatus: 'https://private.invalid/' }), null);
-  assert.equal(protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', ms: 40, ageMinutes: 1e9 }), null);
+  assert.equal(protocol.cleanCommand({ name: 'ping', owner, revision: 1 }), null, 'the one-shot measurement is gone (v0.8.10); sources measure instead');
+  assert.deepEqual(Object.keys(protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', ms: 40, pingStatus: 'https://private.invalid/' })).sort(), ['code', 'id', 'ok', 'owner']);
   assert.equal(protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', report: {} }), null);
   for(const code of ['activation-required','policy-blocked','not-ready'])assert.equal(protocol.cleanReply({id:1,owner,ok:false,code}).code,code);
   assert.equal(protocol.cleanReply({id:1,owner,ok:false,code:'PRIVATE_EXCEPTION'}),null);

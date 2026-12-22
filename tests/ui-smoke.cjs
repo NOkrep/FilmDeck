@@ -71,7 +71,7 @@ async function main() {
         return {about:document.querySelector('#pvc-about').textContent,volume:document.querySelector('#pvc-volume-slider').value,
           makerInside:document.querySelector('#pvc-about').contains(document.querySelector('#pvc-brand-footer')),
           summary:document.querySelector('#pvc-about summary').textContent,
-          svg:!!document.querySelector('#pvc-ping-btn svg'),close:document.querySelector('#pvc-close-popup-btn').getAttribute('aria-label')};
+          svg:!!document.querySelector('#pvc-report-err-btn svg'),close:document.querySelector('#pvc-close-popup-btn').getAttribute('aria-label')};
       });
       assert.equal(state.makerInside,true);
       assert.equal(state.summary,language==='en'?'About FilmDeck':'FilmDeck Hakkında');

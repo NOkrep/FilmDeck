@@ -131,19 +131,19 @@ test('Video.js ad restoration enables saved choices before disabling the tempora
   h.run('controller.stop()');assert.deepEqual(enabled,[true,false]);
 });
 test('the ad watch runs only after the page is armed, once, and keeps running without a video', () => {
-  const timers = [], ticks = [], counts = { stop: 0, ping: 0, pingEngine: 0, monitor: 0 };
+  const timers = [], ticks = [], counts = { stop: 0, monitor: 0 };
   let pagehide = null;
   const context = vm.createContext({ remotePresentation: null, selection: { video: null, player: null },
-    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ }, loopEngine: { check() {} }, sourceMeter: { check() {} }, toolbarOpenPopover: null,
+    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ }, loopEngine: { check() {} }, sourceMeter: { check() {} }, toolbarShown: true, sharedControlsOpen: () => false,
     checkFrameLoss() {}, frameLossPanelOpen: () => false, customSubtitleCues: [],
     findVideoAndPlayer: () => context.selection, hasSelectedAdMarker: video => !!video,
-    startPeriodicPingEngine: () => counts.pingEngine++, monitorVideoResolution: () => counts.monitor++, testCdnPing: () => counts.ping++,
+    monitorVideoResolution: () => counts.monitor++,
     window: { addEventListener: (type, fn) => { if (type === 'pagehide') pagehide = fn; } } });
   vm.runInContext(section('  let adWatchTimer', '  // END AD LIFECYCLE'), context);
-  assert.deepEqual([timers.length, counts.pingEngine, counts.ping, counts.monitor], [0, 0, 0, 0], 'loading the engine starts nothing');
+  assert.deepEqual([timers.length, counts.monitor], [0, 0], 'loading the engine starts nothing');
 
   vm.runInContext('armPage(); armPage();', context);
-  assert.deepEqual([timers.length, counts.pingEngine, counts.ping, counts.monitor], [1, 1, 1, 0], 'arming twice starts one watch; no video yet');
+  assert.deepEqual([timers.length, counts.monitor], [1, 0], 'arming twice starts one watch; no video yet');
   timers.shift()();
   assert.deepEqual(ticks, [false]); assert.equal(timers.length, 1, 'a missing video does not end the watch');
   context.selection = { video: {}, player: null };

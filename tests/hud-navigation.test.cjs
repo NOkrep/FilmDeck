@@ -64,8 +64,8 @@ function harness(reducedMotion = false) {
   const file = add('pvc-sub-file-input', '', subtitles); file.value = 'PRIVATE_SUBTITLE.srt';
   add('language', 'pvc-language-row'); add('pvc-adapter-bar'); const footer = add('pvc-menu-footer');
   add('pvc-brand-footer', 'pvc-brand-footer');
-  add('pvc-ping-btn', 'pvc-footer-btn', footer);
-  const hotkeys = add('pvc-hotkeys-toggle-btn'); hotkeys.addEventListener('click', () => { hotkeys.retainedListener = true; });
+  add('pvc-perms-btn', 'pvc-footer-btn', footer);
+  add('pvc-section-loop', 'pvc-menu-section pvc-section-collapsed'); add('pvc-section-sources', 'pvc-menu-section pvc-section-collapsed');
   const timers = new Map(); let timerId = 0;
   const context = vm.createContext({
     remotePresentation: null, remoteSourceSession: null,
@@ -82,7 +82,7 @@ function harness(reducedMotion = false) {
     + section('  function resetIdleTimer', '  const SNAP_THRESHOLD'), context);
   const run = code => vm.runInContext(code, context);
   run('setupHudNavigation(popup)');
-  return { popup, slider, file, hotkeys, context, run, timers, find: id => popup.querySelector('#' + id) };
+  return { popup, slider, file, context, run, timers, find: id => popup.querySelector('#' + id) };
 }
 
 test('only Player is shown initially; task groups retain existing controls and handlers', () => {
@@ -95,8 +95,6 @@ test('only Player is shown initially; task groups retain existing controls and h
   assert.equal(h.find('pvc-section-filters').classList.contains('pvc-section-collapsed'), true);
   for (const id of ['subtitles', 'settings']) assert.equal(h.find('pvc-panel-' + id).hidden, true);
   assert.equal(h.find('pvc-panel-player').querySelector('#pvc-speed-slider'), h.slider);
-  assert.equal(h.find('pvc-panel-settings').querySelector('#pvc-hotkeys-toggle-btn'), h.hotkeys);
-  h.hotkeys.emit('click'); assert.equal(h.hotkeys.retainedListener, true);
   assert.equal(h.find('pvc-accessibility').hasAttribute('open'), false);
 });
 
@@ -265,38 +263,37 @@ test('theme family labels translate without changing the choice or selected sett
   h.run('setUiLanguage("en", false)'); assert.equal(select.childNodes[1].getAttribute('label'), 'Light');
 });
 
-test('CDN loader tracks the real async operation and restores the button afterwards', async () => {
-  const h = harness(); let complete;
-  h.context.testCdnPing = () => new Promise(resolve => { complete = resolve; });
-  const start = source.indexOf("    popup.querySelector('#pvc-ping-btn').onclick =");
-  const end = source.indexOf('\n    };', start) + '\n    };'.length;
-  h.run(section('  let periodicPingTimer', '  async function testCdnPing') + source.slice(start, end));
-  h.context.testCdnPing = () => new Promise(resolve => { complete = resolve; });
-  const button = h.find('pvc-ping-btn');
-  const promise = button.onclick({ stopPropagation() {} });
-  assert.equal(button.disabled, true); assert.equal(button.getAttribute('aria-busy'), 'true');
-  assert.equal(button.querySelector('.pvc-loading-grid').childNodes.length, 5);
-  complete({ ms: 12 }); await promise;
-  assert.equal(button.disabled, false); assert.equal(button.getAttribute('aria-busy'), 'false');
-  assert.equal(button.querySelector('.pvc-loading-grid'), null); assert.match(button.textContent, /12 ms/);
-  h.context.testCdnPing = async () => { throw new Error('synthetic failure'); };
-  await button.onclick({ stopPropagation() {} });
-  assert.equal(button.disabled, false); assert.equal(button.getAttribute('aria-busy'), 'false');
-  assert.equal(button.querySelector('.pvc-loading-grid'), null);
+test('Loop follows Speed on Player and Sources sits between Picture and the footer in Settings, both closed (v0.8.10)', () => {
+  const h = harness(), order = id => h.find(id).childNodes.map(node => node.id);
+  const player = order('pvc-panel-player'), settings = order('pvc-panel-settings');
+  assert.equal(player.indexOf('pvc-section-loop'), player.indexOf('pvc-section-speed') + 1);
+  assert.deepEqual(settings.slice(settings.indexOf('pvc-section-filters'), settings.indexOf('pvc-menu-footer') + 1), ['pvc-section-filters', 'pvc-section-sources', 'pvc-menu-footer']);
+  for (const id of ['pvc-section-loop', 'pvc-section-sources']) assert.equal(h.find(id).classList.contains('pvc-section-collapsed'), true);
+});
+
+test('keyboard shortcuts are a switch row like the other options, and the panel, the toolbar key and the frame share one state', () => {
+  const h = harness(), box = h.find('pvc-hotkeys-toggle'), toasts = [], sent = [];
+  assert.equal(h.find('pvc-accessibility').contains(box), true);
+  assert.deepEqual([box.type, box.getAttribute('role'), box.checked], ['checkbox', 'switch', true]);
+  assert.equal(box.parent.classList.contains('pvc-switch'), true); assert.match(box.parent.parent.textContent, /Keyboard shortcuts/);
+  Object.assign(h.context, { showToast: text => toasts.push(text), scheduleToolbarSync() {}, remotePresentation: {}, remoteControl: (name, value) => sent.push([name, value]) });
+  box.checked = false; box.emit('change');
+  assert.equal(h.run('hotkeysEnabled'), false);
+  h.run('setHotkeysEnabled(true)'); // The toolbar's key icon.
+  assert.equal(box.checked, true);
+  assert.deepEqual(sent, [['hotkeys', false], ['hotkeys', true]]);
+  assert.deepEqual(toasts, ['Klavye Kısayolları Devre Dışı', 'Klavye Kısayolları Aktif']);
 });
 
 test('component decoration is idempotent and retains checkbox values, input identity and listeners', () => {
-  const h = harness(); const checkbox = new Element('INPUT'), button = new Element('BUTTON'), feedback = new Element('TEXTAREA');
-  checkbox.type = 'checkbox'; checkbox.checked = true; feedback.value = 'PRIVATE_COMMENT';
+  const h = harness(); const checkbox = new Element('INPUT');
+  checkbox.type = 'checkbox'; checkbox.checked = true;
   let afterCount = 0, changes = 0; checkbox.after = () => { afterCount++; };
   checkbox.addEventListener('change', () => { changes++; });
   const root = {
-    querySelectorAll: selector => selector.includes('input[type=') ? [checkbox] : [button],
-    querySelector: () => feedback
+    querySelectorAll: () => [checkbox]
   };
   h.context.componentRoot = root; h.run('decorateUiComponents(componentRoot); decorateUiComponents(componentRoot)');
   assert.equal(afterCount, 1); assert.equal(checkbox.checked, true); assert.equal(checkbox.type, 'checkbox');
-  assert.equal(feedback.value, 'PRIVATE_COMMENT'); assert.equal(feedback.classList.contains('pvc-feedback-field'), true);
-  assert.equal(button.classList.contains('pvc-raised-button'), true);
   checkbox.emit('change'); assert.equal(changes, 1);
 });

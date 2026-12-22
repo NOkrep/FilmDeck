@@ -14,7 +14,7 @@ function section(start, end) {
 }
 const localization = section('  const UI_MESSAGES', '  // END UI LOCALIZATION');
 const diagnostics = section('  const DIAGNOSTIC_LOG_BUFFER', '  function getActiveContainer');
-const report = section('  function diagnosticChoice', '  function showPermissionsGuideModal');
+const report = section('  function mediaTimingStatus', '  function showPermissionsGuideModal');
 const qualityContext = section('  const qualityControlState', '  // END QUALITY CONTEXT');
 
 class Element {
@@ -77,7 +77,7 @@ function harness(options = {}) {
     audioGainNodeInstance: { gain: { value: 2 } },
     audioContextInstance: { state: 'running' },
     audioSourceElementMap: new WeakMap(),
-    customSubtitleCues: [{ text: 'PRIVATE_SUBTITLE' }], subtitleOffsetMs: 0, subtitleDrift: null, subtitleLoadStatus: 'loaded', subtitleRenderStatus: 'no-active-cue', lastPingStatus: 'not-tested', isMediaInShadowDom: false,
+    customSubtitleCues: [{ text: 'PRIVATE_SUBTITLE' }], subtitleOffsetMs: 0, subtitleDrift: null, subtitleLoadStatus: 'loaded', subtitleRenderStatus: 'no-active-cue', lastPingStatus: options.measured || 'not-tested', sourceMeter: { view: () => options.sources || { player: [], tried: [] } }, isMediaInShadowDom: false,
     findLibraryPlayer: () => options.hls || null,
     mediaTrackSources: () => options.tracks || { source: 'native', audio: [], text: [] },
     observedHlsPlayers: new WeakMap(options.hls ? [[options.hls, { manifestObserved: true, declaredLevelCount: options.hls.levels.length }]] : []),
@@ -392,6 +392,17 @@ test('clipboard success matches preview; rejection never claims success', async 
       assert.match(h.output.toasts.at(-1), /kopyalandı/);
     }
   }
+});
+
+test('the report says how response time could be read: the last Measure, the player’s own requests, or not at all', () => {
+  const status = options => harness(options).run("buildDiagnosticPayload('TEST').cdnMeasurementStatus");
+  const source = (on, ms) => ({ on, ms });
+  assert.equal(status({ video: null }), 'no-video');
+  assert.equal(status({}), 'timing-unavailable');
+  assert.equal(status({ sources: { player: [source(true, -1), source(false, 40)], tried: [] } }), 'timing-unavailable', 'another source’s number is not the playing one');
+  assert.equal(status({ sources: { player: [source(true, 40)], tried: [] } }), 'resource-timing');
+  assert.equal(status({ sources: { player: [source(true, -1)], tried: [source(true, 55)] } }), 'resource-timing');
+  assert.equal(status({ measured: 'blocked', sources: { player: [source(true, 40)], tried: [] } }), 'blocked');
 });
 
 test('DRM reporting does not initialize audio or export key-system free text', () => {

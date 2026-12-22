@@ -87,24 +87,24 @@ try{
   assert.match(motion.before,/0\.125s/);assert.match(motion.during,/^0s/);
   await driver.evaluate(page,()=>document.getElementById('pvc-active-adapter-badge').blur());await closed(driver,page,'blur closes it');
 
-  // Touch: a long press explains a button without running it; a tap explains a status; a tap elsewhere closes.
+  // Touch: a long press explains the Sources section without opening it; a tap explains a status; a tap elsewhere closes.
   await driver.pointerClick(page,'#pvc-tab-settings');
-  await until(driver,page,()=>document.getElementById('pvc-ping-btn')?.getClientRects().length>0,'settings shows CDN');
-  const tip=await driver.evaluate(page,()=>document.getElementById('pvc-ping-btn').getAttribute('data-pvc-tip'));
-  assert.ok(tip,'CDN has its explanation');
-  await touch(driver,page,'pvc-ping-btn','pointerdown');await delay(200);
-  await touch(driver,page,'pvc-ping-btn','pointerup');await delay(100);
+  await until(driver,page,()=>document.getElementById('pvc-hdr-sources')?.getClientRects().length>0,'settings shows Sources');
+  const tip=await driver.evaluate(page,()=>document.getElementById('pvc-hdr-sources').getAttribute('data-pvc-tip'));
+  assert.ok(tip,'Sources has its explanation');
+  await touch(driver,page,'pvc-hdr-sources','pointerdown');await delay(200);
+  await touch(driver,page,'pvc-hdr-sources','pointerup');await delay(100);
   assert.equal((await driver.evaluate(page,state)).open,false,'a short tap on a button does not open it');
-  await touch(driver,page,'pvc-ping-btn','pointerdown');await opened(driver,page,'a long press opens it');
-  await touch(driver,page,'pvc-ping-btn','pointerup');
-  await driver.evaluate(page,()=>document.getElementById('pvc-ping-btn').click());
-  assert.notEqual(await driver.evaluate(page,()=>document.getElementById('pvc-ping-btn').getAttribute('aria-busy')),'true','the release does not start a measurement');
+  await touch(driver,page,'pvc-hdr-sources','pointerdown');await opened(driver,page,'a long press opens it');
+  await touch(driver,page,'pvc-hdr-sources','pointerup');
+  await driver.evaluate(page,()=>document.getElementById('pvc-hdr-sources').click());
+  assert.equal(await driver.evaluate(page,()=>document.querySelector('#pvc-section-sources').classList.contains('pvc-section-collapsed')),true,'the release does not open the section');
   assert.equal((await driver.evaluate(page,state)).open,true,'it stays to be read');
   await driver.evaluate(page,()=>document.getElementById('pvc-tab-player').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true,pointerType:'touch',pointerId:6})));
   await closed(driver,page,'a tap elsewhere closes it');
   await delay(600);
-  await driver.evaluate(page,()=>document.getElementById('pvc-ping-btn').click());
-  await until(driver,page,()=>document.getElementById('pvc-ping-btn').getAttribute('aria-busy')!=='true','the next real tap measures');
+  await driver.evaluate(page,()=>document.getElementById('pvc-hdr-sources').click());
+  await until(driver,page,()=>!document.querySelector('#pvc-section-sources').classList.contains('pvc-section-collapsed'),'the next real tap opens it');
   // Removing what it explains closes it.
   await driver.evaluate(page,()=>document.getElementById('pvc-tab-player').click());
   await driver.evaluate(page,()=>document.getElementById('pvc-active-adapter-badge').focus());await touch(driver,page,'pvc-active-adapter-badge','pointerdown');await touch(driver,page,'pvc-active-adapter-badge','pointerup');

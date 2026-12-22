@@ -15,21 +15,30 @@ async function main(){
     assert.equal(await driver.evaluate(page,()=>getComputedStyle(document.querySelector('#pvc-error-modal')).backdropFilter),'none','report must not continuously blur playing content');
     // The panel starts from the operating system's setting, which a CI machine may have on.
     await driver.evaluate(page,()=>{const box=document.querySelector('#pvc-a11y-reduceMotion');if(box.checked)box.click();});
-    // Motion: hover halo on the row, delayed check, focus lines, none of it changing layout or the control's own hit area.
+    // Motion: hover halo around the circle and the delayed check, none of it changing layout or the control's own hit area.
     const motion=selector=>driver.evaluate(page,selector=>{
       const modal=document.querySelector('#pvc-error-modal'),visual=modal.querySelector(selector+' + .pvc-check-visual'),halo=getComputedStyle(visual,'::before');
-      const frame=modal.querySelector('.pvc-feedback-frame'),input=modal.querySelector(selector).getBoundingClientRect(),body=modal.querySelector('.pvc-modal-body');
+      const input=modal.querySelector(selector).getBoundingClientRect(),body=modal.querySelector('.pvc-modal-body');
       return{halo:Number(halo.opacity),haloSize:halo.width,check:getComputedStyle(visual.querySelector('polyline')).transitionDelay,
-        top:getComputedStyle(frame,'::before').transform,bottom:getComputedStyle(frame,'::after').transform,hit:[input.width,input.height],overflowX:body.scrollWidth-body.clientWidth};},selector);
+        hit:[input.width,input.height],overflowX:body.scrollWidth-body.clientWidth};},selector);
     // A short window scrolls the body: the invisible native box must travel with its row.
     const aligned=await driver.evaluate(page,()=>{const card=document.querySelector('#pvc-error-modal .pvc-modal-card'),body=card.querySelector('.pvc-modal-body');
       card.style.setProperty('max-height','260px','important');body.scrollTop=body.scrollHeight;
       const box=document.querySelector('#pvc-include-site'),gap=Math.abs(box.getBoundingClientRect().top-box.nextElementSibling.getBoundingClientRect().top),scrolled=body.scrollTop>0;
       card.style.removeProperty('max-height');body.scrollTop=0;return{scrolled,gap};});
     assert.ok(aligned.scrolled,'the test scrolled the report');assert.ok(aligned.gap<=4,'native checkbox stays on its row after scrolling');
+    // The approved look (22 Dec 2026): circles end every row in one column, the window's buttons are flat pills, the counter is small.
+    const look=await driver.evaluate(page,()=>{const modal=document.querySelector('#pvc-error-modal'),box=node=>node.getBoundingClientRect(),style=id=>getComputedStyle(modal.querySelector(id));
+      const checks=[...modal.querySelectorAll('.pvc-check-input')],end=Math.round(box(modal.querySelector('#pvc-user-feedback-input')).right);
+      return{column:checks.map(input=>Math.round(box(input).right)-end),over:checks.every(input=>{const a=box(input),b=box(input.nextElementSibling);return Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1;}),
+        after:checks.every(input=>box(input.closest('label').firstElementChild).right<=box(input).left),flat:['#pvc-copy-payload-btn','#pvc-open-github-link'].map(id=>[style(id).boxShadow,style(id).borderRadius,Math.round(box(modal.querySelector(id)).height)]),
+        filled:style('#pvc-open-github-link').backgroundColor!==style('#pvc-copy-payload-btn').backgroundColor,close:style('#pvc-close-modal-btn').borderRadius,count:[style('#pvc-comment-count').textAlign,style('#pvc-comment-count').fontSize],field:style('#pvc-user-feedback-input').boxShadow};});
+    assert.deepEqual(look,{column:[0,0,0],over:true,after:true,flat:[['none','15px',30],['none','15px',30]],filled:true,close:'50%',count:['right','11px'],field:'none'});
+    // This page's video is a live stream: there is nothing to loop, so Easy-read shows no Loop section.
+    assert.equal(await driver.evaluate(page,()=>document.querySelector('#pvc-section-loop').hidden),true,'no Loop section on a live stream');
     const rest=await motion('#pvc-include-site');
-    assert.equal(rest.haloSize,'48px');assert.equal(rest.check,'0s','unchecked rows have no pending delay');
-    assert.equal(rest.top,'matrix(0, 0, 0, 1, 0, 0)','lines rest hidden');assert.deepEqual(rest.hit,[20,20]);assert.ok(rest.overflowX<=0,'the halo adds no sideways scroll');
+    assert.equal(rest.haloSize,'34px');assert.equal(rest.check,'0s','unchecked rows have no pending delay');
+    assert.deepEqual(rest.hit,[20,20]);assert.ok(rest.overflowX<=0,'the halo adds no sideways scroll');
     // A runner without a hover-capable pointer correctly never shows it.
     if(await driver.evaluate(page,()=>matchMedia('(hover: hover)').matches)){
       await driver.hover(page,'#pvc-include-site');
@@ -37,13 +46,9 @@ async function main(){
     }
     await driver.pointerClick(page,'#pvc-include-comment');
     assert.equal((await motion('#pvc-include-comment')).check,'0.15s','the check draws after the circle starts');
-    await driver.evaluate(page,()=>{const box=document.querySelector('#pvc-include-comment');if(!box.checked)box.click();document.querySelector('#pvc-user-feedback-input').focus();});
-    await until(driver,page,()=>getComputedStyle(document.querySelector('.pvc-feedback-frame'),'::after').transform==='matrix(1, 0, 0, 1, 0, 0)','focus lines grow');
-    await driver.evaluate(page,()=>{const field=document.querySelector('#pvc-user-feedback-input');field.style.height='180px';});
-    assert.ok(await driver.evaluate(page,()=>{const frame=document.querySelector('.pvc-feedback-frame').getBoundingClientRect(),field=document.querySelector('#pvc-user-feedback-input').getBoundingClientRect();return Math.abs(frame.bottom-field.bottom)<1;}),'the bottom line follows a resized field');
-    await driver.evaluate(page,()=>{document.querySelector('#pvc-user-feedback-input').style.height='';document.querySelector('#pvc-user-feedback-input').blur();document.querySelector('#pvc-a11y-reduceMotion').click();});
-    const reduced=await driver.evaluate(page,()=>{const modal=document.querySelector('#pvc-error-modal'),checked=document.querySelector('#pvc-include-comment + .pvc-check-visual');return[getComputedStyle(modal.querySelector('.pvc-check-visual'),'::before').transitionDuration,getComputedStyle(modal.querySelector('.pvc-feedback-frame'),'::after').transitionDuration,getComputedStyle(modal.querySelector('.pvc-check-visual polyline')).transitionDuration,getComputedStyle(checked.querySelector('polyline')).transitionDuration,getComputedStyle(checked.querySelector('path')).transitionDuration];});
-    assert.deepEqual(reduced,['0s','0s','0s','0s','0s'],'reduced motion covers the pseudo-elements and the checked drawing');
+    await driver.evaluate(page,()=>{const box=document.querySelector('#pvc-include-comment');if(!box.checked)box.click();document.querySelector('#pvc-a11y-reduceMotion').click();});
+    const reduced=await driver.evaluate(page,()=>{const modal=document.querySelector('#pvc-error-modal'),checked=document.querySelector('#pvc-include-comment + .pvc-check-visual');return[getComputedStyle(modal.querySelector('.pvc-check-visual'),'::before').transitionDuration,getComputedStyle(modal.querySelector('.pvc-check-visual polyline')).transitionDuration,getComputedStyle(checked.querySelector('polyline')).transitionDuration,getComputedStyle(checked.querySelector('path')).transitionDuration];});
+    assert.deepEqual(reduced,['0s','0s','0s','0s'],'reduced motion covers the pseudo-elements and the checked drawing');
     await driver.evaluate(page,()=>{document.querySelector('#pvc-a11y-reduceMotion').click();const box=document.querySelector('#pvc-include-comment');if(box.checked)box.click();});
     const checks=await driver.evaluate(page,async()=>{
       const modal=document.querySelector('#pvc-error-modal'),input=modal.querySelector('textarea'),code=modal.querySelector('pre');
