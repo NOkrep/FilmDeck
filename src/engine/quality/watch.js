@@ -1,3 +1,7 @@
+  let qualityWatchTimer = null;
+  let lastObservedResolution = 'Ölçülüyor...';
+  let adapterHealthStatus = 'healthy';
+  let localVideoSeen = false, localSearchAfterLoss = false;
   function startQualityWatch() {
     clearTimeout(qualityWatchTimer);
     if (remotePresentation) { qualityWatchTimer = null; return; }

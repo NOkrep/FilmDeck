@@ -95,6 +95,10 @@
   let cachedKickVolOwner = null;
   let cachedKickSpeedOwner = null;
   let kickSpeedUiTimer = null;
+  function releaseDetachedKickHandlers() {
+    if (cachedKickVolOwner?.isConnected === false) { cachedKickVolOwner = null; cachedKickVolSetter = null; cachedKickVolHook = null; }
+    if (cachedKickSpeedOwner?.isConnected === false) { cachedKickSpeedOwner = null; cachedKickSpeedSetter = null; cachedKickSpeedHook = null; }
+  }
 
   function invokeKickVolumeSlider(percent) {
     const roots = document.querySelectorAll('[data-testid="volume-slider"], .volume-slider, [role="slider"][aria-label*="volume" i], [role="slider"][aria-label*="ses" i], input[type="range"][aria-label*="volume" i]');

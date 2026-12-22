@@ -14,13 +14,13 @@ function check({part,text,change=()=>{}}) {
 
 test('the engine keeps the floor rule and the list of waiting upward links only gets shorter',()=>{
   const result=checkEngineLayers(root);
-  // Measured on v0.8.13.1. Lower these numbers when a step removes links; never raise them.
-  assert.ok(result.upwardLinks<=58,`${result.upwardLinks} upward links`);assert.ok(result.upwardNames<=125,`${result.upwardNames} upward names`);
+  // Measured on v0.8.13.2; v0.8.13.1 had 58 and 125. Lower these numbers when a step removes links; never raise them.
+  assert.ok(result.upwardLinks<=48,`${result.upwardLinks} upward links`);assert.ok(result.upwardNames<=95,`${result.upwardNames} upward names`);
 });
 test('a new upward link is reported with its place, also between parts that already have one',()=>{
   const add=text=>()=>check({part:'media/audio',text:`  function deliberate() { return ${text}; }\n`});
   assert.throws(add('scheduleToolbarSync()'),/src\/engine\/media\/audio\.js:\d+ \(floor 3\) uses scheduleToolbarSync from toolbar\/layout \(floor 6\)/);
-  assert.throws(add('hudPlacement'),/media\/audio\.js:\d+ .* uses hudPlacement from frames\/remote/);
+  assert.throws(add('hudCollapsed'),/media\/audio\.js:\d+ .* uses hudCollapsed from frames\/remote/);
 });
 test('links downwards and on the same floor are free',()=>{
   assert.doesNotThrow(()=>check({part:'toolbar/loop',text:'  function deliberate() { return [findVideoAndPlayer, showErrorModal]; }\n'}));

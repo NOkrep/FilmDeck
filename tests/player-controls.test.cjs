@@ -54,7 +54,7 @@ function harness(host = 'example.invalid') {
     + section('  let targetEnforcedPlaybackRate', '  function initAudioGraphForVideo')
     + section('  function requestQuality', '  function cycleNextQuality')
     + section('  function renderDynamicQualityButtons', '  async function switchToPuhuMncdnDirectly')
-    + section('  async function requestMediaHead', '  // What the report says about'), context);
+    + section('  async function requestMediaHead', '  // FRAME LOSS WATCH'), context);
   const run = code => vm.runInContext(code, context);
   const json = code => JSON.parse(run(`JSON.stringify(${code})`));
   const flush = () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); };
@@ -545,7 +545,7 @@ function puhuRetryHarness(){
   const waits={'pvc-puhu-retry-wait':{hidden:true},'pvc-tb-retry-wait':{hidden:true}};
   h.context.document.getElementById=id=>id==='pvc-puhu-retry-source-btn'?button:waits[id]||null;
   h.context.event={stopPropagation:()=>stops++};
-  vm.runInContext(section('  async function switchToPuhuMncdnDirectly','  let lastPingStatus'),h.context);
+  vm.runInContext(section('  async function switchToPuhuMncdnDirectly','  // What the report says about'),h.context);
   return {...h,button,waits,player,switches,get reloads(){return reloads;},get stops(){return stops;}};
 }
 

@@ -6,7 +6,7 @@ const source = fs.readFileSync(path.join(__dirname,'..','injected.js'),'utf8');
 function harness() {
   const posts = [], calls = [], timers = new Map(), cancelledFrames=[]; let next = 0;
   const window = {postMessage: message => posts.push(message)}; window.top = window;
-  const context = vm.createContext({window, qualityWatchTimer:null, filterUpdateFrame:null, document:{getElementById:()=>null,addEventListener(){}},
+  const context = vm.createContext({window, qualityWatchTimer:null, filterUpdateFrame:null, hudPlacement:null, hudPlacementResyncUntil:0, document:{getElementById:()=>null,addEventListener(){}},
     setTimeout: callback => {timers.set(++next,callback);return next;}, clearTimeout:id=>timers.delete(id),
     cancelAnimationFrame:id=>cancelledFrames.push(id),
     currentHudPreferences:()=>({theme:'atlas',layout:'classic',keepVisible:false,textScale:100,highContrast:false,reduceMotion:false}), applyHudPreferences(){}, adoptMediaVolume(){},

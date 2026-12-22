@@ -264,3 +264,21 @@
   window.addEventListener('pagehide', () => sourceMeter.stop());
   // END SOURCE LATENCY
 
+  let lastPingStatus = 'not-tested';
+  // Manuel ölçüm: yalnızca HEAD, kimlik bilgisi/referrer yok, GET fallback yok. Yalnız kullanıcı isteğiyle çağrılır.
+  async function requestMediaHead(url, onAbort) {
+    const controller = new AbortController();
+    onAbort?.(() => controller.abort());
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    try {
+      const startTime = performance.now();
+      const response = await fetch(url, {
+        method: 'HEAD', cache: 'no-store', mode: 'cors', credentials: 'omit',
+        referrerPolicy: 'no-referrer', redirect: 'error', signal: controller.signal
+      });
+      return response.ok ? { ms: performance.now() - startTime } : { error: 'http-rejected' };
+    } catch (err) {
+      return { error: controller.signal.aborted ? 'timeout' : 'blocked' };
+    } finally { clearTimeout(timeout); }
+  }
+

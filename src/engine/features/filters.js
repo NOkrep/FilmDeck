@@ -1,3 +1,12 @@
+  // Görüntü Filtreleri ve Gece Kalkanı Durumu (In-Memory)
+  let videoFilterState = {
+    brightness: 100, // 50 - 150
+    contrast: 100,   // 50 - 150
+    saturate: 100,   // 0 - 200
+    nightShield: false,
+    invert: false
+  };
+
   // =========================================================================
   // 🎨 GÖRÜNTÜ FİLTRELERİ VE GECE KALKANI MOTORU (MADDE 3)
   // =========================================================================

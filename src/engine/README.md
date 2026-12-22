@@ -26,7 +26,7 @@ The parts are arranged like the floors of a building. A part may use names from 
 
 | Folder | What is inside |
 |---|---|
-| `core` | Version, start-up guard, shared state, opening and closing the panel |
+| `core` | Version, start-up guard, shared state, page messages, opening and closing the panel |
 | `ui` | Texts, themes, tooltip, preferences, dialogs, panel, placement |
 | `toolbar` | Compact toolbar and its popovers |
 | `frames` | Showing a player from another frame in the top panel |

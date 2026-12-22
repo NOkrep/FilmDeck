@@ -1,3 +1,4 @@
+  let toolbarGroup = 'player', toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
   // =========================================================================
   // COMPACT TOOLBAR (preview, TOOLBAR_REDESIGN.md). It lives inside the panel root, so placement,
   // dragging, idle fading, themes and the embedded-player bridge stay shared with the classic panel.
