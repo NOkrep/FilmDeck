@@ -104,8 +104,6 @@
 
       if (HOSTNAME.includes('kick.com')) {
         KickAdapter.syncKickPlayerSpeed(validRate);
-      } else if (HOSTNAME.includes('trt') || currentActiveAdapterName === 'TrtAdapter') {
-        TrtAdapter.syncTrtUiSpeed(validRate);
       }
 
       const slider = document.getElementById('pvc-speed-slider');

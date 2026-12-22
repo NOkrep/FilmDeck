@@ -127,7 +127,7 @@
       audioSplitterNodeInstance = graph.splitter; audioMergerNodeInstance = graph.merger;
 
       applyAudioGraphRouting(source);
-      return { ctx: audioContextInstance, gainNode: audioGainNodeInstance };
+      return { ctx: audioContextInstance };
     } catch (err) {
       return null;
     }

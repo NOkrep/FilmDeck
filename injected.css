@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.12
+ * injected.css - FilmDeck by NOk v0.8.13
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -228,16 +228,6 @@
 #pvc-controller-popup .pvc-about p { margin: 6px 0 !important; }
 #pvc-controller-popup .pvc-about a { color: var(--pvc-accent-ink) !important; }
 
-.pvc-menu-badge {
-  background: var(--pvc-elevated, #1b2a33) !important;
-  color: var(--pvc-text, #edf2f3) !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  padding: 2px 6px !important;
-  border-radius: 4px !important;
-  letter-spacing: 0.3px !important;
-}
-
 .pvc-menu-title {
   font-size: 12.5px !important;
   font-weight: 700 !important;
@@ -341,11 +331,6 @@
 .pvc-label {
   font-size: 11px !important;
   font-weight: 600 !important;
-  color: var(--pvc-muted, #a2b6c0) !important;
-}
-
-.pvc-subtext {
-  font-size: 10px !important;
   color: var(--pvc-muted, #a2b6c0) !important;
 }
 
@@ -674,7 +659,6 @@
 
 /* 7. Toast Bildirimi (Evrensel & Tam Ekran Uyumlu) */
 #pvc-quick-toast,
-#pvc-toast-notice,
 .pvc-toast {
   position: fixed !important;
   top: 24px !important;
@@ -1463,11 +1447,7 @@
 #pvc-toolbar .pvc-tb-filter-name .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
 #pvc-toolbar .pvc-tb-filter input { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
 #pvc-toolbar .pvc-tb-filter > .pvc-tb-muted { text-align: right !important; font-variant-numeric: tabular-nums !important; }
-:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-opts.pvc-tb-opts-2 { grid-template-columns: 1fr 1fr !important; }
-#pvc-toolbar .pvc-tb-opts-2 .pvc-tb-opt { gap: 6px !important; padding: 7px 6px !important; }
-#pvc-toolbar .pvc-tb-opts-2 .pvc-ui-icon { width: 14px !important; height: 14px !important; flex-basis: 14px !important; }
 #pvc-toolbar .pvc-tb-accent { color: var(--pvc-accent-ink) !important; }
-#pvc-toolbar .pvc-tb-theme-nav { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: center !important; gap: 8px !important; font-size: 11px !important; }
 #pvc-toolbar .pvc-tb-swatches { display: flex !important; gap: 6px !important; }
 #pvc-toolbar .pvc-tb-swatches > span { width: 14px !important; height: 14px !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--pvc-border) !important; }
 #pvc-toolbar .pvc-tb-help { width: 270px !important; gap: 6px !important; }
@@ -1531,8 +1511,6 @@
 #pvc-toolbar .pvc-tb-shield:hover .pvc-tb-shield-label, #pvc-toolbar .pvc-tb-shield:focus-visible .pvc-tb-shield-label { max-width: 140px !important; opacity: 1 !important; margin-right: 5px !important; }
 #pvc-toolbar .pvc-tb-limit { display: inline-flex !important; color: var(--pvc-warning) !important; }
 #pvc-toolbar .pvc-tb-limit .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
-#pvc-toolbar .pvc-tb-limit-note { display: flex !important; align-items: flex-start !important; gap: 6px !important; color: var(--pvc-warning) !important; font-size: 11px !important; line-height: 1.35 !important; }
-#pvc-toolbar .pvc-tb-limit-note .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; margin-top: 1px !important; }
 #pvc-toolbar .pvc-tb-mark { position: absolute !important; top: -3px !important; right: -3px !important; width: 14px !important; height: 14px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }
 #pvc-toolbar .pvc-tb-mark .pvc-ui-icon { width: 9px !important; height: 9px !important; flex-basis: 9px !important; }
 #pvc-toolbar .pvc-tb-count { position: absolute !important; top: -4px !important; right: -4px !important; min-width: 15px !important; height: 15px !important; box-sizing: border-box !important; padding: 0 4px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border-radius: 8px !important; background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; font-size: 9.5px !important; font-weight: 700 !important; line-height: 1 !important; font-variant-numeric: tabular-nums !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }

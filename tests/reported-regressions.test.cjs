@@ -6,12 +6,12 @@ function section(from,to){const a=source.indexOf(from),b=source.indexOf(to,a);as
 test('initial open continues iframe discovery when the local video has no metadata',()=>{
   const posts=[];let listener;
   const window={addEventListener(type,callback){listener=callback;},postMessage:message=>posts.push(message)};window.parent=window;
-  const context=vm.createContext({window,document:{getElementById:()=>({style:{}})},frameProtocol:null,
+  const context=vm.createContext({window,document:{getElementById:()=>({style:{},querySelector:()=>null})},frameProtocol:null,
     resetPopupToDefaultPosition(){},clampPopupToViewport(){},resetIdleTimer(){},startQualityWatch(){},
     renderDynamicQualityButtons(){},updateRealtimeResolutionBadge(){},showToast(){},EXTENSION_VERSION:'test',
-    monitorVideoResolution(){},adoptMediaVolume(){},
+    monitorVideoResolution(){},adoptMediaVolume(){},clearFrameLossOffer(){},initAudioGraphForVideo(){},adLifecycle:{isActive:()=>false},
     video:{readyState:0},findVideoAndPlayer:()=>({video:context.video})});
-  vm.runInContext(section("  window.addEventListener('message', (event) => {",'  console.log(`[NOkrep] FilmDeck'),context);
+  vm.runInContext(section("  window.addEventListener('message', (event) => {",'  console.log(`[NOkrep] FilmDeck')+section('  function showPvcPopup','  function togglePvcPopup'),context);
   listener({source:window,data:{type:'PVC_OPEN_POPUP'}});assert.equal(posts.at(-1).type,'PVC_OPEN_IN_CHILD_FRAMES');
   context.video.readyState=4;listener({source:window,data:{type:'PVC_OPEN_POPUP'}});assert.equal(posts.at(-1).type,'PVC_HUD_OPENED');
 });

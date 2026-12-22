@@ -260,6 +260,26 @@
       }
       return false;
     },
+    // Calls the first named handler that accepts the value near one of the roots. Speed and volume share the search;
+    // their roots, handler names, value scale and caches differ, so each caller keeps its own.
+    callFirstReactSetter(roots, names, value) {
+      for (const root of roots) {
+        const fiberKey = Object.keys(root).find(k => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$') || k.startsWith('__reactProps$'));
+        if (!fiberKey || !root[fiberKey]) continue;
+        let setter = null;
+        searchFiberTree(fiberKey.startsWith('__reactProps$') ? { memoizedProps: root[fiberKey] } : root[fiberKey], (node) => {
+          const props = node.memoizedProps;
+          if (!props || typeof props !== 'object') return false;
+          for (const name of names) {
+            if (typeof props[name] !== 'function') continue;
+            try { props[name](value); setter = props[name]; return true; } catch (e) {}
+          }
+          return false;
+        }, 80);
+        if (setter) return { setter, root };
+      }
+      return null;
+    },
     findAndInvokeReactSpeed(rate) {
       const rateLabel = `${rate}x`;
       if (cachedKickSpeedOwner?.isConnected === false) { cachedKickSpeedSetter = null; cachedKickSpeedHook = null; }
@@ -279,32 +299,9 @@
         document.querySelector('.player-container')
       ].filter(Boolean);
 
-      for (const root of rootCandidates) {
-        const fiberKey = Object.keys(root).find(k => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$') || k.startsWith('__reactProps$'));
-        if (!fiberKey || !root[fiberKey]) continue;
-
-        let success = false;
-        searchFiberTree(fiberKey.startsWith('__reactProps$') ? { memoizedProps: root[fiberKey] } : root[fiberKey], (node) => {
-          const props = node.memoizedProps;
-          if (props && typeof props === 'object') {
-            const speedSetters = ['setPlaybackRate', 'setSpeed', 'onPlaybackRateChange', 'handlePlaybackRateChange'];
-            for (const name of speedSetters) {
-              if (typeof props[name] === 'function') {
-                try {
-                  props[name](rate);
-                  cachedKickSpeedSetter = props[name];
-                  cachedKickSpeedOwner = root;
-                  success = true;
-                  return true;
-                } catch (e) {}
-              }
-            }
-          }
-          return false;
-        }, 80);
-        if (success) return true;
-      }
-      return false;
+      const found = this.callFirstReactSetter(rootCandidates, ['setPlaybackRate', 'setSpeed', 'onPlaybackRateChange', 'handlePlaybackRateChange'], rate);
+      if (found) { cachedKickSpeedSetter = found.setter; cachedKickSpeedOwner = found.root; }
+      return !!found;
     },
     findAndInvokeReactVolume(percent) {
       const normalizedVol = Math.max(0, Math.min(1, percent / 100));
@@ -329,32 +326,9 @@
         document.querySelector('#channel-player')
       ].filter(Boolean);
 
-      for (const root of rootCandidates) {
-        const fiberKey = Object.keys(root).find(k => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$') || k.startsWith('__reactProps$'));
-        if (!fiberKey || !root[fiberKey]) continue;
-
-        let success = false;
-        searchFiberTree(fiberKey.startsWith('__reactProps$') ? { memoizedProps: root[fiberKey] } : root[fiberKey], (node) => {
-          const props = node.memoizedProps;
-          if (props && typeof props === 'object') {
-            const volSetters = ['setVolume', 'onVolumeChange', 'handleVolumeChange', 'setVolumeLevel'];
-            for (const name of volSetters) {
-              if (typeof props[name] === 'function') {
-                try {
-                  props[name](normalizedVol);
-                  cachedKickVolSetter = props[name];
-                  cachedKickVolOwner = root;
-                  success = true;
-                  return true;
-                } catch (e) {}
-              }
-            }
-          }
-          return false;
-        }, 80);
-        if (success) return true;
-      }
-      return false;
+      const found = this.callFirstReactSetter(rootCandidates, ['setVolume', 'onVolumeChange', 'handleVolumeChange', 'setVolumeLevel'], normalizedVol);
+      if (found) { cachedKickVolSetter = found.setter; cachedKickVolOwner = found.root; }
+      return !!found;
     },
     syncKickPlayerVolume(percent) {
       try {

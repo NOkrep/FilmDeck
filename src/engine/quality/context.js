@@ -32,7 +32,7 @@
     qualityControlState.playlistMapping = 'unknown';
     qualityControlState.generation++;
     activeForcedQualityId = ''; activeForcedQualityLabel = '';
-    pendingQualityLabel = ''; pendingQualityHeight = 0;
+    pendingQualityLabel = '';
     cachedDiscoveredQualities = [];
   }
   function getNativeQualityMenuOptions(video, allowNamedPuhu = false) {

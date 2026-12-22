@@ -110,11 +110,7 @@
       </div>
     `);
 
-    getActiveContainer().appendChild(modal);
-    modal.setAttribute('lang', uiLanguage);
-    localizeUi(modal);
-    applyUiAccessibility(modal);
-    decorateUiComponents(modal);
+    mountUiDialog(modal);
 
     ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'keydown', 'keypress', 'keyup'].forEach(evtType => {
       modal.addEventListener(evtType, (e) => {
@@ -191,6 +187,23 @@
     activateUiDialog(modal, { keepOnEscape: () => feedbackInput.value.length > 0 });
   }
 
+  function mountUiDialog(modal) {
+    getActiveContainer().appendChild(modal);
+    modal.setAttribute('lang', uiLanguage);
+    localizeUi(modal);
+    applyUiAccessibility(modal);
+    decorateUiComponents(modal);
+  }
+  // The three read-only dialogs. The report dialog has a text field, so it also keeps key and touch events from the page.
+  function bindSimpleDialogBackdrop(modal) {
+    ['click', 'mousedown', 'pointerdown'].forEach(evtType => {
+      modal.addEventListener(evtType, (e) => {
+        if (e.target === modal) closeUiDialog(modal);
+        else e.stopPropagation();
+      });
+    });
+  }
+
   function showPermissionsGuideModal() {
     const existing = document.getElementById('pvc-permissions-modal');
     if (existing) existing.remove();
@@ -226,17 +239,8 @@
       </div>
     `);
 
-    getActiveContainer().appendChild(modal);
-    modal.setAttribute('lang', uiLanguage);
-    localizeUi(modal);
-    applyUiAccessibility(modal);
-    decorateUiComponents(modal);
-    ['click', 'mousedown', 'pointerdown'].forEach(evtType => {
-      modal.addEventListener(evtType, (e) => {
-        if (e.target === modal) closeUiDialog(modal);
-        else e.stopPropagation();
-      });
-    });
+    mountUiDialog(modal);
+    bindSimpleDialogBackdrop(modal);
     document.getElementById('pvc-close-perms-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     document.getElementById('pvc-dismiss-perms-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     activateUiDialog(modal, { initial: '#pvc-dismiss-perms-btn' });
@@ -286,17 +290,8 @@
       </div>
     `);
 
-    getActiveContainer().appendChild(modal);
-    modal.setAttribute('lang', uiLanguage);
-    localizeUi(modal);
-    applyUiAccessibility(modal);
-    decorateUiComponents(modal);
-    ['click', 'mousedown', 'pointerdown'].forEach(evtType => {
-      modal.addEventListener(evtType, (e) => {
-        if (e.target === modal) closeUiDialog(modal);
-        else e.stopPropagation();
-      });
-    });
+    mountUiDialog(modal);
+    bindSimpleDialogBackdrop(modal);
 
     modal.querySelectorAll('.pvc-adapter-option').forEach(el => {
       el.addEventListener('click', (e) => {
@@ -342,17 +337,8 @@
       </div>
     `);
 
-    getActiveContainer().appendChild(modal);
-    modal.setAttribute('lang', uiLanguage);
-    localizeUi(modal);
-    applyUiAccessibility(modal);
-    decorateUiComponents(modal);
-    ['click', 'mousedown', 'pointerdown'].forEach(evtType => {
-      modal.addEventListener(evtType, (e) => {
-        if (e.target === modal) closeUiDialog(modal);
-        else e.stopPropagation();
-      });
-    });
+    mountUiDialog(modal);
+    bindSimpleDialogBackdrop(modal);
     modal.querySelector('#pvc-drm-key-system').textContent = uiText(drm.keySystem); // Our own fallback names are translated; real key-system ids pass through.
     document.getElementById('pvc-close-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     document.getElementById('pvc-dismiss-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };

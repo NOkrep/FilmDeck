@@ -1,4 +1,4 @@
-# FilmDeck by NOk (v0.8.12 — kaynak geliştirmesi)
+# FilmDeck by NOk (v0.8.13 — kaynak geliştirmesi)
 
 **Türkçe** · [English](#english)
 

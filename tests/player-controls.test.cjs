@@ -42,7 +42,7 @@ function harness(host = 'example.invalid') {
     targetTrtQualitySuffix: null, lastCapturedTrtStreamUrl: '',
     userForcedAdapterName: '', currentActiveAdapterName: 'GenericAdapter', adapterHealthStatus: 'healthy',
     cachedDiscoveredQualities: [], activeForcedQualityId: '', activeForcedQualityLabel: '',
-    pendingQualityLabel: '', pendingQualityHeight: 0, pendingTimeoutTimer: null,
+    pendingQualityLabel: '', pendingTimeoutTimer: null,
     fetch: async (url, options) => { requests.push({ url, options }); return { ok: true }; }
   });
   vm.runInContext(section('  // UI TOOLTIP', '  // END UI TOOLTIP'), context);

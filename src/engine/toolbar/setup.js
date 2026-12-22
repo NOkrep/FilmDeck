@@ -197,6 +197,10 @@
     popup.appendChild(toolbar);
     const byId = id => document.getElementById(id);
     const on = (id, handler) => byId(id)?.addEventListener('click', event => { event.stopPropagation(); resetIdleTimer(popup); handler(event); });
+    // Buttons that carry their value in an attribute, such as data-pvc-seek="-10".
+    const onEach = (name, handler) => toolbar.querySelectorAll(`[data-pvc-${name}]`).forEach(button => button.addEventListener('click', event => {
+      event.stopPropagation(); resetIdleTimer(popup); handler(button.getAttribute(`data-pvc-${name}`), button);
+    }));
     const brand = byId('pvc-tb-brand');
     brand.tabIndex = 0; brand.setAttribute('role', 'button');
     // Same product logo as the classic header, with the same text fallback when the image cannot load.
@@ -268,12 +272,8 @@
     on('pvc-tb-loop-b', () => loopCommand('mark-b'));
     on('pvc-tb-loop-whole-opt', () => loopCommand('whole'));
     on('pvc-tb-loop-clear', () => loopCommand('clear'));
-    toolbar.querySelectorAll('[data-pvc-loop]').forEach(button => button.addEventListener('click', event => {
-      event.stopPropagation(); resetIdleTimer(popup); loopCommand(button.getAttribute('data-pvc-loop'), Number(button.getAttribute('data-pvc-loop-value')) || 0);
-    }));
-    toolbar.querySelectorAll('[data-pvc-loop-quick]').forEach(button => button.addEventListener('click', event => {
-      event.stopPropagation(); resetIdleTimer(popup); loopCommand('quick', Number(button.getAttribute('data-pvc-loop-quick')));
-    }));
+    onEach('loop', (command, button) => loopCommand(command, Number(button.getAttribute('data-pvc-loop-value')) || 0));
+    onEach('loop-quick', value => loopCommand('quick', Number(value)));
     bindLoopBar(byId('pvc-tb-loop-bar'));
     setUiTip(byId('pvc-tb-loop-a'), 'A noktasını şu anki zamana koy');
     setUiTip(byId('pvc-tb-loop-b'), 'B noktasını şu anki zamana koy');
@@ -291,10 +291,10 @@
     bindToolbarWheel(channel, direction => setAudioMode(direction < 0 ? 'mono' : 'stereo'));
     setUiTip(channel, 'Stereo: sol ve sağ ayrı kalır · Mono: iki kanal iki kulakta, tek kulakla dinlemeye uygun');
     on('pvc-tb-adapter-change', () => { closeToolbarPopover(); byId('pvc-change-adapter-btn')?.click(); });
-    toolbar.querySelectorAll('[data-pvc-speed]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); setSpeed(parseFloat(button.getAttribute('data-pvc-speed'))); }));
-    toolbar.querySelectorAll('[data-pvc-vol]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); setAudioVolume(Number(button.getAttribute('data-pvc-vol'))); }));
-    toolbar.querySelectorAll('[data-pvc-seek]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); seekBy(Number(button.getAttribute('data-pvc-seek'))); }));
-    toolbar.querySelectorAll('[data-pvc-step]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); toolbarSeekStep = Number(button.getAttribute('data-pvc-step')); syncToolbar(); }));
+    onEach('speed', value => setSpeed(parseFloat(value)));
+    onEach('vol', value => setAudioVolume(Number(value)));
+    onEach('seek', value => seekBy(Number(value)));
+    onEach('step', value => { toolbarSeekStep = Number(value); syncToolbar(); });
     byId('pvc-tb-speed-slider').addEventListener('input', event => { event.stopPropagation(); resetIdleTimer(popup); setSpeed(parseFloat(event.target.value)); });
     byId('pvc-tb-volume-slider').addEventListener('input', event => { event.stopPropagation(); resetIdleTimer(popup); setAudioVolume(parseInt(event.target.value, 10)); });
     bindToolbarList(byId('pvc-tb-target-btn'), byId('pvc-tb-target-list'), value => {
@@ -310,7 +310,7 @@
     for (const id of ['mark', 'cancel']) on(`pvc-tb-sub-drift-${id}`, () => { byId(`pvc-sub-drift-${id}`)?.click(); scheduleToolbarSync(); });
     bindSubtitleOffsetInput(byId('pvc-tb-sub-offset-input'), byId('pvc-tb-sub-offset-apply'));
     bindSubtitleLinePicker(byId('pvc-tb-sub-line-search'), byId('pvc-tb-sub-lines'));
-    toolbar.querySelectorAll('[data-pvc-substep]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); toolbarSubtitleStep = Number(button.getAttribute('data-pvc-substep')); syncToolbar(); }));
+    onEach('substep', value => { toolbarSubtitleStep = Number(value); syncToolbar(); });
     bindToolbarWheel(byId('pvc-tb-sub-step'), direction => { toolbarSubtitleStep = toolbarStepAfter(TOOLBAR_SUBTITLE_STEPS, toolbarSubtitleStep, direction, 100); syncToolbar(); });
     on('pvc-tb-sub-white', () => { setSubtitleAppearance('color', 'white'); scheduleToolbarSync(); });
     on('pvc-tb-sub-yellow', () => { setSubtitleAppearance('color', 'yellow'); scheduleToolbarSync(); });
@@ -321,9 +321,7 @@
     // Settings group: the same state and buttons as the classic Settings tab.
     const languages = [...toolbar.querySelectorAll('[data-pvc-lang]')].map(button => button.getAttribute('data-pvc-lang'));
     const pickLanguage = language => { setUiLanguage(language); syncToolbar(); placeToolbarPopover(); };
-    toolbar.querySelectorAll('[data-pvc-lang]').forEach(button => button.addEventListener('click', event => {
-      event.stopPropagation(); resetIdleTimer(popup); pickLanguage(button.getAttribute('data-pvc-lang'));
-    }));
+    onEach('lang', pickLanguage);
     // The wheel steps through the list without opening it (user request, 22 Dec 2026); it stops at the ends.
     bindToolbarWheel(byId('pvc-tb-lang'), direction => {
       const next = languages[languages.indexOf(uiLanguage) - direction];
@@ -369,9 +367,7 @@
     });
     mode.addEventListener('dblclick', event => { event.stopPropagation(); resetIdleTimer(popup); openToolbarPopover('groups'); });
     bindToolbarWheel(mode, direction => setToolbarGroup(toolbarGroupAfter(TOOLBAR_GROUP_IDS, toolbarGroup, -direction)));
-    toolbar.querySelectorAll('[data-pvc-goto]').forEach(item => item.addEventListener('click', event => {
-      event.stopPropagation(); setToolbarGroup(item.getAttribute('data-pvc-goto')); closeToolbarPopover(true);
-    }));
+    onEach('goto', id => { setToolbarGroup(id); closeToolbarPopover(true); });
     // Accessibility: each switch flips the classic checkbox, so both layouts and the frame bridge stay in step.
     // Easy-read is the classic panel; its Accessibility section is opened so the way back is in view.
     for (const [key, , , tip] of TOOLBAR_A11Y) {

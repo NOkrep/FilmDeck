@@ -2,7 +2,6 @@
   // 🌐 ÇİFT CDN VE SMIL / BVR / TRT AĞ KANCASI (XHR / FETCH)
   // =========================================================================
   let targetNowBvrBandwidth = null;
-  let lastCapturedNowPlaylistUrl = '';
   let targetTrtQualitySuffix = null;
   let lastCapturedTrtStreamUrl = '';
 
@@ -21,7 +20,6 @@
 
     if (url.includes('erbvr.com') || url.includes('ercdn.net')) {
       if (url.includes('.smil/playlist.m3u8') || url.includes('.m3u8')) {
-        lastCapturedNowPlaylistUrl = url;
         addDiagnosticLog('INFO', 'STREAM_DETECTED');
       }
 

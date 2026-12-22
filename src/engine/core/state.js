@@ -42,18 +42,7 @@
       if (frameProtocol && window.parent !== window && !isFullscreenMode() && !remoteSourceSession) {
         window.postMessage({ type: 'PVC_REQUEST_TOP_TOGGLE' }, '*'); return;
       }
-      const popup = document.getElementById('pvc-controller-popup') || buildPvcPopup();
-      popup.style.display = 'block';
-      resetPopupToDefaultPosition(popup);
-      clampPopupToViewport(popup);
-      resetIdleTimer(popup);
-      startQualityWatch();
-      renderDynamicQualityButtons();
-      updateRealtimeResolutionBadge();
-      const { video } = findVideoAndPlayer();
-      window.postMessage({ type: video && video.readyState > 0 ? 'PVC_HUD_OPENED' : 'PVC_OPEN_IN_CHILD_FRAMES' }, '*');
-      if (video && video.readyState > 0) { monitorVideoResolution(video); adoptMediaVolume(video); }
-      showToast(`FilmDeck Aktif (v${EXTENSION_VERSION})`);
+      showPvcPopup(document.getElementById('pvc-controller-popup') || buildPvcPopup());
     }
   });
 
@@ -69,7 +58,6 @@
   let activeForcedQualityId = '';
   let activeForcedQualityLabel = '';
   let pendingQualityLabel = '';
-  let pendingQualityHeight = 0;
   let pendingTimeoutTimer = null;
   let lastObservedResolution = 'Ölçülüyor...';
   let cachedDiscoveredQualities = [];
@@ -78,9 +66,7 @@
   let adapterHealthStatus = 'healthy';
   let activeDrmState = { isDrm: false, keySystem: '', label: '' };
   let isMediaInShadowDom = false;
-  let targetPuhuMediaLevel = null;
   let targetPuhuSmilLevel = null;
-  let puhuFallbackAttempted = false;
   let lastCapturedDygApiUrl = '';
 
   // Klavye Kısayolları Durumu (In-Memory)
