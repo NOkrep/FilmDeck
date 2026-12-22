@@ -13,7 +13,7 @@
           qualityWatchTimer = setTimeout(tick, 750); return;
         }
         const { video } = findVideoAndPlayer(); if (video) monitorVideoResolution(video);
-        publishRemoteSourceState(); qualityWatchTimer = setTimeout(tick, 750); return;
+        announceEvent('frameStateChanged'); qualityWatchTimer = setTimeout(tick, 750); return;
       }
       const popup = document.getElementById('pvc-controller-popup');
       if (!popup || popup.style.display === 'none') { qualityWatchTimer = null; return; }
@@ -262,12 +262,12 @@
     });
     video.addEventListener('enterpictureinpicture', () => {
       updatePipButtonsState(true);
-      if (remoteSourceSession) publishRemoteSourceState();
+      announceEvent('frameStateChanged');
       renderCustomSubtitleCue(video);
     });
     video.addEventListener('leavepictureinpicture', () => {
       updatePipButtonsState(false);
-      if (remoteSourceSession) publishRemoteSourceState();
+      announceEvent('frameStateChanged');
       renderCustomSubtitleCue(video);
     });
 

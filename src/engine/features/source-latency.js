@@ -259,7 +259,7 @@
     declared: readPlayerSources, traffic: readSourceTraffic, address: currentSourceAddress,
     direct: video => sourceHostKey(video.currentSrc || ''),
     finished: status => { lastPingStatus = status; },
-    changed: () => sourcesChanged()
+    changed: () => announceEvent('sourcesChanged')
   });
   window.addEventListener('pagehide', () => sourceMeter.stop());
   // END SOURCE LATENCY

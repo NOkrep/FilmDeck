@@ -38,6 +38,12 @@
     pendingQualityLabel = '';
     cachedDiscoveredQualities = [];
   }
+  function releaseDetachedQualityContext() {
+    if (qualityControlState.context?.video?.isConnected !== false) return;
+    resetQualityContext(null, null, GenericAdapter);
+    const qualities = document.getElementById('pvc-dynamic-quality-container');
+    if (qualities) { qualities.__nokQualities = null; qualities.__nokQualitySignature = ''; setUiMarkup(qualities, ''); }
+  }
   function getNativeQualityMenuOptions(video, allowNamedPuhu = false) {
     const root = video?.closest?.(QUALITY_PLAYER_ROOT);
     if (!root || root.closest?.('#pvc-controller-popup')) return [];

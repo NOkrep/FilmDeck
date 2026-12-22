@@ -210,7 +210,7 @@
       setUiText(hdrBadge, `%${percent}`);
       hdrBadge.style.color = percent > 200 ? 'var(--pvc-danger, #f43f5e)' : (percent > 100 ? 'var(--pvc-warning, #fbbf24)' : 'var(--pvc-accent-ink, #92bfd5)');
     }
-    updateCollapsedSummaryBar();
+    announceEvent('playbackChanged');
   }
   // The panel shows the media's real level, so a first touch cannot jump the volume. A change the
   // panel did not make (the site's own control, its autoplay mute) replaces the panel's value.
@@ -221,7 +221,7 @@
     currentAudioVolumePercent = actual;
     if (audioSourceElementMap.has(video)) initAudioGraphForVideo(video);
     renderVolumeHud(actual);
-    if (remoteSourceSession) publishRemoteSourceState();
+    announceEvent('frameStateChanged');
   }
 
   function setAudioVolume(percent) {
@@ -291,7 +291,7 @@
 
     syncAudioModeUi(mode);
 
-    updateCollapsedSummaryBar();
+    announceEvent('playbackChanged');
     showToast(`Ses Modu: ${mode === 'mono' ? 'Mono (Birleşik Kanal)' : 'Stereo (Çift Kanal)'}`);
   }
 

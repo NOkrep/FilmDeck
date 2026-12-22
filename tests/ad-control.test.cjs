@@ -131,10 +131,10 @@ test('Video.js ad restoration enables saved choices before disabling the tempora
   h.run('controller.stop()');assert.deepEqual(enabled,[true,false]);
 });
 test('the ad watch runs only after the page is armed, once, and keeps running without a video', () => {
-  const timers = [], ticks = [], counts = { stop: 0, monitor: 0 };
+  const timers = [], ticks = [], events = [], counts = { stop: 0, monitor: 0 };
   let pagehide = null;
   const context = vm.createContext({ remotePresentation: null, selection: { video: null, player: null },
-    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ }, loopEngine: { check() {} }, sourceMeter: { check() {} }, toolbarShown: true, sharedControlsOpen: () => false,
+    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ }, loopEngine: { check() {} }, sourceMeter: { check() {} }, announceEvent: name => events.push(name),
     checkFrameLoss() {}, frameLossPanelOpen: () => false, customSubtitleCues: [],
     findVideoAndPlayer: () => context.selection, hasSelectedAdMarker: video => !!video,
     monitorVideoResolution: () => counts.monitor++,
@@ -153,6 +153,7 @@ test('the ad watch runs only after the page is armed, once, and keeps running wi
   context.remotePresentation = {};
   timers.shift()();
   assert.deepEqual(ticks, [false, true]); assert.equal(timers.length, 1, 'a presenting frame leaves the media to its owner and keeps its timer');
+  assert.deepEqual(events, ['mediaWatchTick', 'mediaWatchTick'], 'one announcement for each checked tick, none from a presenting frame');
 
   pagehide();
   assert.equal(counts.stop, 1); assert.equal(timers.length, 1, 'leaving undoes the ad state; a restored page keeps its watch');

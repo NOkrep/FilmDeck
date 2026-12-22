@@ -178,9 +178,9 @@ test('candidate cache expires, invalidates on media events and immediately repla
 });
 
 test('discovery observer ignores HUD and filter style changes, but invalidates a replaced media node', () => {
-  let observer, scans = 0;
+  let observer, scans = 0; const events = [];
   const context = vm.createContext({ performance: { now: () => 0 },
-    retryPendingRemoteSource() {}, releaseDetachedMediaState() {},
+    announceEvent: name => events.push(name), releaseDetachedMediaState() {},
     deepFindMediaElements: () => { scans++; return []; },
     MutationObserver: class { constructor(callback) { observer = callback; } observe(_target, options) { assert.equal(options.attributes, undefined); } },
     document: { documentElement: {}, addEventListener() {} }
@@ -193,7 +193,7 @@ test('discovery observer ignores HUD and filter style changes, but invalidates a
   for(let i=0;i<200;i++){
     observer([{target:{},addedNodes:[{nodeType:3},{nodeType:1,tagName:'SPAN',querySelector:()=>null}],removedNodes:[]}]);run();
   }
-  assert.equal(scans,1,'unrelated text/chat DOM churn must not rescan the entire media tree');
+  assert.equal(scans,1,'unrelated text/chat DOM churn must not rescan the entire media tree');assert.deepEqual(events,[]);
   observer([{ target: {}, addedNodes: [{ nodeType: 1, tagName: 'VIDEO' }], removedNodes: [] }]); run();
   assert.equal(scans, 2);
 });
@@ -260,7 +260,7 @@ test('inactive iframe presentation suspends discovery/publication and resumes wh
   const timers = new Map(); let next=0, discoveries=0, publications=0, fullscreen=false;
   const context = vm.createContext({remotePresentation:null,remoteSourceSession:'session',remoteSourceActive:false,qualityWatchTimer:null,
     qualityControlState:{context:null,request:null},document:{hidden:false},remoteFullscreen:()=>fullscreen,
-    findVideoAndPlayer(){discoveries++;return {video:null};},monitorVideoResolution(){},publishRemoteSourceState(){publications++;},
+    findVideoAndPlayer(){discoveries++;return {video:null};},monitorVideoResolution(){},announceEvent(name){assert.equal(name,'frameStateChanged');publications++;},
     setTimeout(fn){timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
   vm.runInContext(section('  function startQualityWatch()', '  function updateVideoTargetControls'),context);
   vm.runInContext('startQualityWatch()',context);

@@ -92,7 +92,7 @@
     const ratio = (start, span) => span > 0 ? Math.round(Math.max(0, Math.min(1, (start - EDGE_MARGIN) / span)) * 1000) / 1000 : 0;
     hudPlacement = { x: ratio(rect.left, free.x), y: ratio(rect.top, free.y) };
     if (remotePresentation) remoteControl('hud-placement', hudPlacement);
-    else if (remoteSourceSession) publishRemoteSourceState();
+    else announceEvent('frameStateChanged');
   }
   function applyHudPlacement(popup) {
     if (!hudPlacement || !popup || popup.style.display === 'none') return;

@@ -68,7 +68,7 @@
     if (!frameLossWatch.sample(video, frameLossComparable(video)) || !canHelp) return;
     frameLossPending = true;
     renderFrameLossNotice();
-    if (remoteSourceSession) publishRemoteSourceState(); // An idle panel's frame stops publishing on its own.
+    announceEvent('frameStateChanged'); // An idle panel's frame stops publishing on its own.
   }
   function answerFrameLoss(accept) {
     frameLossAnswered = true; frameLossPending = false; frameLossWatch.reset();
@@ -82,7 +82,7 @@
       if (videoFiltersActive()) resetVideoFilters();
     }
     if (remotePresentation) remoteControl('frame-loss-answered', true);
-    else if (remoteSourceSession) publishRemoteSourceState();
+    else announceEvent('frameStateChanged');
     renderFrameLossNotice();
   }
   // END FRAME LOSS WATCH

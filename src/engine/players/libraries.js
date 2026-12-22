@@ -16,11 +16,11 @@
       pendingRefresh = true;
       setTimeout(() => {
         pendingRefresh = false;
-        if (state.video.isConnected !== false && findVideoAndPlayer().video === state.video) renderDynamicQualityButtons();
+        if (state.video.isConnected !== false) announceEvent('hlsLevelsChanged', state.video);
       }, 100);
     };
     hls.on('hlsManifestLoading', () => {
-      invalidateQualityVideo(state.video);
+      announceEvent('hlsSourceLoading', state.video);
       state.manifestObserved = false;
       state.declaredLevelCount = null;
       refresh();

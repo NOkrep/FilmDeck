@@ -5,8 +5,8 @@
     timeout: '4 saniyede yanıt gelmedi', blocked: 'Sunucu veya tarayıcı ölçüme izin vermedi' });
   const remoteTriedSources = new Map();
   let remoteTriedPage = null, sourcePublishTimer = null;
-  function sourcesChanged() {
-    updateSourceControls();
+  // Many results arrive close together, so the top panel gets them at most every 300 ms.
+  function publishSourcesSoon() {
     if (!remoteSourceSession || sourcePublishTimer !== null) return;
     sourcePublishTimer = setTimeout(() => { sourcePublishTimer = null; publishRemoteSourceState(); }, 300);
   }

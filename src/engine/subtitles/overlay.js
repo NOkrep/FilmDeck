@@ -169,6 +169,11 @@
     input.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); applyTypedSubtitleOffset(input); } });
     apply?.addEventListener('click', event => { event.stopPropagation(); applyTypedSubtitleOffset(input); });
   }
+  function redrawSubtitleLine() {
+    if (!customSubtitleCues.length) return;
+    const { video } = findVideoAndPlayer();
+    if (video) renderCustomSubtitleCue(video);
+  }
   // Redraws the line and rebuilds the browser's own track after any timing change.
   function applySubtitleTiming() {
     setUiText(document.getElementById('pvc-sub-offset-badge'), subtitleOffsetText(subtitleOffsetMs, false));
@@ -223,6 +228,6 @@
     setUiText(cancel, rate && !waiting ? 'Düzeltmeyi kaldır' : 'Vazgeç');
     cancel.hidden = !rate && !waiting;
     cancel.setAttribute('data-pvc-drift-action', waiting ? 'cancel' : 'clear');
-    scheduleToolbarSync();
+    announceEvent('subtitleDriftChanged');
   }
 

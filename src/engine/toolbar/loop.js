@@ -6,10 +6,6 @@
     const { video, player } = findVideoAndPlayer();
     loopEngine.apply(op, value, video, player);
   }
-  function loopChanged() {
-    updateLoopControls();
-    if (remoteSourceSession) publishRemoteSourceState();
-  }
   function currentLoopView() {
     if (remotePresentation) return { ...remotePresentation.loop, available: remotePresentation.loop.duration > 0 };
     return loopEngine.view(findVideoAndPlayer().video);

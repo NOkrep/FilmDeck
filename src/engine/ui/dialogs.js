@@ -1,6 +1,3 @@
-  let idleDelaySeconds = 2;
-  let idleTimerStep1 = null;
-  let idleTimerStep2 = null;
   // Shared dialog behaviour: named by its title, focus starts inside, Tab stays inside,
   // Escape closes, and focus returns to the control that opened it.
   const UI_DIALOG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -345,28 +342,5 @@
     document.getElementById('pvc-close-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     document.getElementById('pvc-dismiss-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
     activateUiDialog(modal, { initial: '#pvc-dismiss-drm-btn' });
-  }
-
-  function resetIdleTimer(popup) {
-    if (!popup) return;
-    popup.classList.remove('pvc-idle-hidden', 'pvc-idle-semi');
-    popup.__nokActivity?.(true);
-
-    clearTimeout(idleTimerStep1);
-    clearTimeout(idleTimerStep2);
-    if (hudAccessibility.keepVisible) return;
-
-    idleTimerStep1 = setTimeout(() => {
-      const keyboardFocus = () => popup.__nokKeyboardFocus !== false && popup.contains(document.activeElement);
-      if (!popup.matches(':hover') && !keyboardFocus()) {
-        popup.classList.add('pvc-idle-semi');
-      }
-      idleTimerStep2 = setTimeout(() => {
-        if (!popup.matches(':hover') && !keyboardFocus()) {
-          popup.classList.add('pvc-idle-hidden');
-          popup.__nokActivity?.(false);
-        }
-      }, 2000);
-    }, idleDelaySeconds * 1000);
   }
 

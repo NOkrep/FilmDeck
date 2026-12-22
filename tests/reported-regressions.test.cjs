@@ -11,7 +11,7 @@ test('initial open continues iframe discovery when the local video has no metada
     renderDynamicQualityButtons(){},updateRealtimeResolutionBadge(){},showToast(){},EXTENSION_VERSION:'test',
     monitorVideoResolution(){},adoptMediaVolume(){},clearFrameLossOffer(){},initAudioGraphForVideo(){},adLifecycle:{isActive:()=>false},
     video:{readyState:0},findVideoAndPlayer:()=>({video:context.video})});
-  vm.runInContext(section("  window.addEventListener('message', (event) => {",'  // The one way to show the panel')+section('  function showPvcPopup','  function togglePvcPopup'),context);
+  vm.runInContext(section("  window.addEventListener('message', (event) => {",'  // EVENT LISTENERS')+section('  function showPvcPopup','  function togglePvcPopup'),context);
   listener({source:window,data:{type:'PVC_OPEN_POPUP'}});assert.equal(posts.at(-1).type,'PVC_OPEN_IN_CHILD_FRAMES');
   context.video.readyState=4;listener({source:window,data:{type:'PVC_OPEN_POPUP'}});assert.equal(posts.at(-1).type,'PVC_HUD_OPENED');
 });
@@ -78,14 +78,16 @@ test('removed media releases cached targets, filters, quality context and detach
     controlledVideo:removed,lastFilteredVideo:removed,restoreVideoFilter:video=>restored.push(video),
     qualityControlState:{context:{video:removed}},GenericAdapter:{},
     resetQualityContext(){context.qualityControlState.context=null;},
-    document:{getElementById:()=>select},remoteSourceCandidates:[removed,live],
+    document:{getElementById:()=>select},remoteSourceCandidates:[removed,live],remoteSourceQualities:[{}],
     cachedKickVolOwner:removed,cachedKickVolSetter:()=>{},cachedKickVolHook:{},
     cachedKickSpeedOwner:removed,cachedKickSpeedSetter:()=>{},cachedKickSpeedHook:{}});
   vm.runInContext(section('  function setUiMarkup','  function setUiText')+section('  function releaseDetachedMediaState','  function scoreVideoCandidate')
-    +section('  function releaseDetachedKickHandlers','  function invokeKickVolumeSlider'),context);
-  vm.runInContext('releaseDetachedMediaState()',context);
+    +section('  function releaseDetachedKickHandlers','  function invokeKickVolumeSlider')+section('  function releaseDetachedVideoFilter','  function applyVideoFiltersToElement')
+    +section('  function releaseDetachedRemoteSource','  function retryPendingRemoteSource')+section('  function releaseDetachedQualityContext','  function getNativeQualityMenuOptions'),context);
+  // The last three listen to 'pageMediaChanged' in this order (engine-events.test.cjs).
+  vm.runInContext('releaseDetachedMediaState();releaseDetachedVideoFilter();releaseDetachedRemoteSource();releaseDetachedQualityContext()',context);
   for(const key of ['controlledVideo','lastFilteredVideo','cachedKickVolOwner','cachedKickSpeedOwner','cachedKickVolSetter','cachedKickSpeedSetter'])assert.equal(context[key],null,key);
   assert.equal(select.__nokVideos,null);assert.equal(context.qualityControlState.context,null);
   assert.deepEqual(restored,[removed]);assert.equal(context.mediaDiscoveryCache.candidates[0].video,live);
-  assert.equal(context.remoteSourceCandidates.length,1);
+  assert.equal(context.remoteSourceCandidates.length,1);assert.equal(context.remoteSourceQualities.length,0);
 });

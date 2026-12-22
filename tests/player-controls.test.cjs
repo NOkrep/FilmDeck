@@ -36,7 +36,7 @@ function harness(host = 'example.invalid') {
     addDiagnosticLog: (level, event, details) => logs.push({ level, event, details }),
     detectDrmStatus: media => ({ isDrm: media?.drm === true }),
     findVideoAndPlayer: () => ({ video: context.selectedVideo === undefined ? video : context.selectedVideo, player: context.activePlayer }),
-    updateCollapsedSummaryBar() {},
+    updateCollapsedSummaryBar() {}, announceEvent() {},
     updateRealtimeResolutionBadge() {},
     PuhuTvAdapter: dummy('PuhuTvAdapter'), KickAdapter: dummy('KickAdapter'), NowTvAdapter: dummy('NowTvAdapter'),
     targetTrtQualitySuffix: null, lastCapturedTrtStreamUrl: '',
@@ -145,8 +145,8 @@ test('Hls labels prefer declared resolution and do not copy active dimensions to
 });
 
 test('Hls late manifest events refresh inventory once, and loading resets observed count', () => {
-  const h = harness(); const events = {}; let refreshes = 0;
-  h.context.renderDynamicQualityButtons = () => { refreshes++; };
+  const h = harness(); const events = {}, news = [];
+  h.context.announceEvent = (name, detail) => { assert.equal(detail, h.video); news.push(name); };
   const hls = { media: h.video, currentLevel: 0, levels: [{ height: 0 }],
     on: (event, handler) => { (events[event] ||= []).push(handler); } };
   h.video.hls = hls;
@@ -155,10 +155,10 @@ test('Hls late manifest events refresh inventory once, and loading resets observ
   hls.levels = [{ height: 720 }, { height: 1080 }];
   events.hlsManifestLoaded[0]('hlsManifestLoaded', { levels: hls.levels });
   events.hlsLevelsUpdated[0](); h.flush();
-  assert.equal(refreshes, 1);
+  assert.deepEqual(news, ['hlsLevelsChanged']);
   assert.equal(h.json('HlsJsAdapter.getQualities(video, null)').length, 2);
   assert.equal(h.run('observedHlsPlayers.get(video.hls).declaredLevelCount'), 2);
-  events.hlsManifestLoading[0]();
+  events.hlsManifestLoading[0](); assert.deepEqual(news, ['hlsLevelsChanged', 'hlsSourceLoading']);
   assert.equal(h.run('observedHlsPlayers.get(video.hls).manifestObserved'), false);
   assert.equal(h.run('observedHlsPlayers.get(video.hls).declaredLevelCount'), null);
 });

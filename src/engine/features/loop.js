@@ -143,7 +143,7 @@
   const loopEngine = createLoopEngine({
     now: (video, player) => player && typeof player.currentTime === 'function' ? Number(player.currentTime()) || 0 : video.currentTime || 0,
     seek: (video, player, time) => { if (player && typeof player.currentTime === 'function') player.currentTime(time); else video.currentTime = time; },
-    changed: () => loopChanged(),
+    changed: () => announceEvent('loopChanged'),
     toast: message => showToast(message)
   });
   window.addEventListener('pagehide', () => loopEngine.stop());

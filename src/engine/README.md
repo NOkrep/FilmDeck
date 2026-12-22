@@ -25,6 +25,20 @@ The parts are arranged like the floors of a building. A part may use names from 
 - A new part needs a floor; `folder/*` covers a whole folder and an exact name wins over it.
 - The check compares names. If it stops on a local variable that only has the same name as a shared one, rename the local variable. `localNames` holds the one case that is older than the rule.
 
+## Events
+
+When something changes on a low floor and a higher floor has to show it, the low part announces it and does not call the higher one:
+
+```js
+announceEvent('playbackChanged');                            // media/speed.js: "the speed changed", nothing more
+onEngineEvent('playbackChanged', updateCollapsedSummaryBar); // core/event-listeners.js: who reacts
+```
+
+- The names are a fixed list in `core/events.js`; a name that is not there throws. Only `core/event-listeners.js` adds listeners, so one file shows who reacts to what and in which order.
+- Listeners run at once, before `announceEvent` returns, just like a direct call.
+- An event is news about something that has already happened. To ask another part to do something, or to get an answer, call its function; the floor rule still applies.
+- An event may run only the refreshes that its change needs. `tests/engine-events.test.cjs` checks the list of names, the order and the conditions.
+
 | Folder | What is inside |
 |---|---|
 | `core` | Version, start-up guard, shared state, page messages, opening and closing the panel |
