@@ -5,6 +5,7 @@
   "ui/tooltip.js",
   "ui/preferences.js",
   "core/state.js",
+  "subtitles/state.js",
   "frames/remote.js",
   "players/libraries.js",
   "net/stream-hooks.js",

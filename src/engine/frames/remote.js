@@ -217,10 +217,9 @@
           case 'appearance': Object.assign(subtitleAppearance, value); updateSubtitleAppearanceControls();
             if (video.__nokSubtitleTrack?.cues) for (const cue of video.__nokSubtitleTrack.cues) { cue.snapToLines = false; cue.line = 100 - value.bottom; }
             renderCustomSubtitleCue(video); break;
-          case 'subtitle-load': customSubtitleCues = value; subtitleFileName = 'External subtitles'; resetSubtitleTiming();
-            subtitleOverlayEnabled = true; subtitleLoadStatus = 'loaded'; addDiagnosticLog('INFO', 'SUBTITLE_LOADED');
+          case 'subtitle-load': loadSubtitleCues(value); addDiagnosticLog('INFO', 'SUBTITLE_LOADED');
             injectNativeTextTrackCues(video); renderCustomSubtitleCue(video); break;
-          case 'subtitle-visible': subtitleOverlayEnabled = value; injectNativeTextTrackCues(video); renderCustomSubtitleCue(video); break;
+          case 'subtitle-visible': setSubtitleVisible(value); injectNativeTextTrackCues(video); renderCustomSubtitleCue(video); break;
           case 'subtitle-offset': if (value === 0) { resetSubtitleTiming(); applySubtitleTiming(); addDiagnosticLog('INFO', 'SUBTITLE_OFFSET_CHANGED', { offsetMs: 0 }); } else shiftSubtitleSync(value); break;
           case 'subtitle-drift': if (value === 'mark') markSubtitleSyncPoint(); else clearSubtitleDrift(value); break;
           case 'subtitle-offset-set': setSubtitleOffset(value); break;
@@ -296,10 +295,10 @@
       currentAudioMode = state.audioMode; syncRemoteFilters(state); Object.assign(subtitleAppearance, state.appearance);
       applyHudPreferences(state.hudPreferences);
       syncAudioModeUi(currentAudioMode); setHudCollapsed(state.hudCollapsed);
-      subtitleOverlayEnabled = state.subtitleEnabled; subtitleOffsetMs = state.subtitleOffset;
+      setSubtitleVisible(state.subtitleEnabled);
       // The top panel only shows the correction; the media frame computes and applies it.
-      subtitleDrift = state.subtitleDriftRate ? { rate: state.subtitleDriftRate, anchor: 0 } : null;
-      subtitleSyncPoint = state.subtitleSyncPoint >= 0 ? { time: state.subtitleSyncPoint, offset: 0 } : null;
+      setSubtitleTiming({ offset: state.subtitleOffset, drift: state.subtitleDriftRate ? { rate: state.subtitleDriftRate, anchor: 0 } : null,
+        syncPoint: state.subtitleSyncPoint >= 0 ? { time: state.subtitleSyncPoint, offset: 0 } : null });
       value('pvc-speed-slider', state.requestedRate); value('pvc-volume-slider', state.requestedVolume);
       updateVolumeSliderVisualGain(document.getElementById('pvc-volume-slider'), state.requestedVolume);
       updateFilterUiBadges(); updateSubtitleAppearanceControls();

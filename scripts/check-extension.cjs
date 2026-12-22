@@ -31,7 +31,7 @@ function checkExtension(root, {tag, baseVersion, trackedFiles = []} = {}) {
   if (!read('THIRD_PARTY_NOTICES.md').trim()) throw Error('Third-party license notices must be retained.');
   if (read('injected.js').match(/const EXTENSION_VERSION = '([^']+)'/)?.[1] !== version) throw Error('Engine version differs from manifest.');
   if (readText(path.join(root, 'injected.js')) !== buildEngine(root)) throw Error('injected.js differs from src/engine. Make the change in src/engine, then run: npm run build');
-  const {upwardLinks} = checkEngineLayers(root);
+  const {upwardLinks, outsideWrites} = checkEngineLayers(root);
   if (!read('README.md').split('\n')[0].includes(`(v${version} `)) throw Error('README version differs from manifest.');
   // A label such as -pre_release is allowed; the version it names must still be exact.
   if (tag && !(tag === `v${version}` || (tag.startsWith(`v${version}-`) && /^[A-Za-z0-9._-]+$/.test(tag.slice(version.length + 2))))) throw Error('Version tag differs from manifest.');
@@ -70,7 +70,7 @@ function checkExtension(root, {tag, baseVersion, trackedFiles = []} = {}) {
   for (const name of trackedFiles) {
     if (/^(?:tests\/artifacts\/|tmp\/|dist\/|node_modules\/)|^(?:SITE_COMPATIBILITY|ACCEPTANCE_STATUS|PRIVATE_TEST_NOTES|LOCAL_AGENT_PROCEDURE)\.md$|(?:^|\/)\.env(?:\.|$)|\.(?:pem|key)$/i.test(name)) throw Error(`Private or generated file is tracked: ${name}`);
   }
-  return {version, upwardLinks, runtimeFiles:[...payload].sort()};
+  return {version, upwardLinks, outsideWrites, runtimeFiles:[...payload].sort()};
 }
 
 if (require.main === module) {
@@ -90,7 +90,7 @@ if (require.main === module) {
     const ref = process.env.GITHUB_REF || '';
     const result = checkExtension(root, {trackedFiles, baseVersion, tag:ref.startsWith('refs/tags/v') ? ref.slice('refs/tags/'.length) : undefined});
     for (const file of ['injected.js','content.js','background.js','frame-protocol.js','early-hooks.js']) execFileSync(process.execPath, ['--check', path.join(root,file)], {stdio:'inherit'});
-    console.log(`FilmDeck ${result.version}: version, permissions, locales, icons, GPL notices and ${result.runtimeFiles.length} runtime files verified. Engine floors: ${result.upwardLinks} known upward links left.`);
+    console.log(`FilmDeck ${result.version}: version, permissions, locales, icons, GPL notices and ${result.runtimeFiles.length} runtime files verified. Engine floors: ${result.upwardLinks} known upward links and ${result.outsideWrites} outside writes left.`);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {checkExtension, versionParts};
