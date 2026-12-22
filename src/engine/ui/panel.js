@@ -520,7 +520,7 @@
           const parsedCues = parseSrtOrVttContent(content);
           subFileInput.value = '';
           if (parsedCues.length === 0) {
-            subtitleLoadStatus = 'empty';
+            failSubtitleLoad('empty');
             addDiagnosticLog('WARN', 'SUBTITLE_PARSE_EMPTY');
             if (subStatusText) {
               setUiText(subStatusText, 'Geçerli altyazı satırı okunamadı. SRT/VTT biçimini kontrol edin.');
@@ -529,19 +529,14 @@
             showToast('Altyazı yüklenemedi: geçerli zamanlanmış satır bulunamadı.');
             return;
           }
-          customSubtitleCues = parsedCues;
-          // Loading a file is an explicit request to show it, even after a previous hide.
-          subtitleOverlayEnabled = true;
+          loadSubtitleCues(parsedCues);
           subToggleBtn.classList.add('pvc-active');
           setUiText(subToggleBtn, 'Altyazı: Açık', 'eye');
-          subtitleLoadStatus = 'loaded';
           addDiagnosticLog('INFO', 'SUBTITLE_LOADED');
-          subtitleFileName = file.name;
-          resetSubtitleTiming();
           setUiText(document.getElementById('pvc-sub-offset-badge'), '0ms');
           updateSubtitleDriftControls();
           if (subStatusText) {
-            setUiText(subStatusText, `${subtitleFileName} (${customSubtitleCues.length} satır RAM'de)`);
+            setUiText(subStatusText, `${file.name} (${customSubtitleCues.length} satır RAM'de)`);
             subStatusText.style.color = 'var(--pvc-success, #34d399)';
           }
           const { video } = findVideoAndPlayer();
@@ -561,7 +556,7 @@
         }
       };
       reader.onerror = () => {
-        subtitleLoadStatus = 'read-error';
+        failSubtitleLoad('read-error');
         addDiagnosticLog('WARN', 'SUBTITLE_READ_FAILED');
         subFileInput.value = '';
         if (subStatusText) {
@@ -575,7 +570,7 @@
 
     subToggleBtn.onclick = (e) => {
       e.stopPropagation();
-      subtitleOverlayEnabled = !subtitleOverlayEnabled;
+      setSubtitleVisible(!subtitleOverlayEnabled);
       subToggleBtn.classList.toggle('pvc-active', subtitleOverlayEnabled); subToggleBtn.setAttribute('aria-checked', String(subtitleOverlayEnabled));
       setUiText(subToggleBtn, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff');
       if (remotePresentation) { remoteControl('subtitle-visible', subtitleOverlayEnabled); return; }

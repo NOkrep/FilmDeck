@@ -15,7 +15,7 @@
   function drawSubtitleCue(video) {
     const overlay = document.getElementById('pvc-subtitle-overlay');
     if (!video || !subtitleOverlayEnabled || customSubtitleCues.length === 0) {
-      subtitleRenderStatus = !subtitleOverlayEnabled ? 'disabled' : customSubtitleCues.length === 0 ? 'not-loaded' : 'no-video';
+      setSubtitleRenderStatus(!subtitleOverlayEnabled ? 'disabled' : customSubtitleCues.length === 0 ? 'not-loaded' : 'no-video');
       if (overlay) overlay.style.setProperty('display', 'none', 'important');
       return;
     }
@@ -33,7 +33,7 @@
       if (video.__nokSubtitleTrack) video.__nokSubtitleTrack.mode = nativeMode ? 'showing' : 'hidden';
       if (nativeMode && video.__nokSubtitleTrack) {
         targetOverlay.style.setProperty('display', 'none', 'important');
-        subtitleRenderStatus = 'native-requested';
+        setSubtitleRenderStatus('native-requested');
         return;
       }
       // Altyazıyı sayfanın altına değil, seçili videonun görünür alanına yerleştir.
@@ -56,7 +56,7 @@
       const visibleTop = Math.max(0, top), visibleBottom = Math.min(window.innerHeight, top + height);
       if (visibleRight <= visibleLeft || visibleBottom <= visibleTop) {
         targetOverlay.style.setProperty('display', 'none', 'important');
-        subtitleRenderStatus = 'video-offscreen';
+        setSubtitleRenderStatus('video-offscreen');
         return;
       }
       targetOverlay.style.setProperty('left', `${(visibleLeft + visibleRight) / 2}px`, 'important');
@@ -65,10 +65,10 @@
       targetOverlay.style.setProperty('transform', 'translate(-50%, -100%)', 'important');
       targetOverlay.style.setProperty('max-width', `${(visibleRight - visibleLeft) * 0.92}px`, 'important');
       targetOverlay.style.setProperty('display', 'block', 'important');
-      subtitleRenderStatus = 'overlay-requested';
+      setSubtitleRenderStatus('overlay-requested');
     } else {
       targetOverlay.style.setProperty('display', 'none', 'important');
-      subtitleRenderStatus = 'no-active-cue';
+      setSubtitleRenderStatus('no-active-cue');
     }
   }
 
@@ -101,7 +101,7 @@
       showToast('Önce bir .srt veya .vtt altyazı dosyası yükleyin');
       return;
     }
-    subtitleOffsetMs = clampSubtitleOffset(subtitleOffsetMs + deltaMs);
+    setSubtitleTiming({ offset: clampSubtitleOffset(subtitleOffsetMs + deltaMs) });
     applySubtitleTiming();
     addDiagnosticLog('INFO', 'SUBTITLE_OFFSET_CHANGED', { offsetMs: subtitleOffsetMs });
     showToast(`Altyazı Senkronu: ${subtitleOffsetText(subtitleOffsetMs, false)}`);
@@ -110,7 +110,7 @@
   function setSubtitleOffset(ms) {
     if (remotePresentation) { remoteControl('subtitle-offset-set', ms); return; }
     if (customSubtitleCues.length === 0) { showToast('Önce bir .srt veya .vtt altyazı dosyası yükleyin'); return; }
-    subtitleOffsetMs = clampSubtitleOffset(Math.round(ms)); subtitleDrift = null; subtitleSyncPoint = null;
+    setSubtitleTiming({ offset: clampSubtitleOffset(Math.round(ms)), drift: null, syncPoint: null });
     applySubtitleTiming();
     addDiagnosticLog('INFO', 'SUBTITLE_OFFSET_CHANGED', { offsetMs: subtitleOffsetMs });
     showToast(`Altyazı Senkronu: ${subtitleOffsetText(subtitleOffsetMs, false)}`);
@@ -176,9 +176,6 @@
     const { video } = findVideoAndPlayer();
     if (video) { injectNativeTextTrackCues(video); renderCustomSubtitleCue(video); }
   }
-  function resetSubtitleTiming() {
-    subtitleOffsetMs = 0; subtitleDrift = null; subtitleSyncPoint = null;
-  }
   // First press: "the subtitle is right now". Second press, after fixing it with − / +: the drift line.
   function markSubtitleSyncPoint() {
     if (remotePresentation) { remoteControl('subtitle-drift', 'mark'); return; }
@@ -186,17 +183,17 @@
     if (customSubtitleCues.length === 0 || !video) { showToast('Önce bir .srt veya .vtt altyazı dosyası yükleyin'); return; }
     const point = { time: video.currentTime, offset: subtitleOffsetAt(subtitleOffsetMs, subtitleDrift, video.currentTime) };
     if (!subtitleSyncPoint) {
-      subtitleSyncPoint = point; addDiagnosticLog('INFO', 'SUBTITLE_SYNC_POINT_MARKED');
+      setSubtitleTiming({ syncPoint: point }); addDiagnosticLog('INFO', 'SUBTITLE_SYNC_POINT_MARKED');
       showToast('1. nokta kaydedildi. Altyazı kayınca − / + ile düzeltip 2. noktayı kaydedin.');
       applySubtitleTiming(); return;
     }
     const result = subtitleDriftFrom(subtitleSyncPoint, point);
     if (result.error === 'too-close') { showToast('2. nokta 1. noktadan en az 1 dakika uzakta olmalı.'); return; }
-    subtitleSyncPoint = null;
+    setSubtitleTiming({ syncPoint: null });
     if (result.error) {
       showToast(result.error === 'no-change' ? 'İki noktada kayma aynı; zamanla kayma yok.' : 'Kayma çok hızlı; dosya bu videoya ait olmayabilir.');
     } else {
-      subtitleDrift = { rate: result.rate, anchor: result.anchor }; subtitleOffsetMs = result.base;
+      setSubtitleTiming({ offset: result.base, drift: { rate: result.rate, anchor: result.anchor } });
       addDiagnosticLog('INFO', 'SUBTITLE_DRIFT_SET', { driftMsPerMinute: result.rate * 60 });
       showToast(`Kayma düzeltmesi açık: her 10 dakikada ${subtitleDriftAmount(result.rate)} sn`);
     }
@@ -207,10 +204,10 @@
     if (remotePresentation) { remoteControl('subtitle-drift', action); return; }
     if (action === 'clear' && subtitleDrift) {
       const { video } = findVideoAndPlayer();
-      subtitleOffsetMs = Math.round(subtitleOffsetAt(subtitleOffsetMs, subtitleDrift, video ? video.currentTime : subtitleDrift.anchor));
-      subtitleDrift = null; addDiagnosticLog('INFO', 'SUBTITLE_DRIFT_CLEARED');
+      const offset = Math.round(subtitleOffsetAt(subtitleOffsetMs, subtitleDrift, video ? video.currentTime : subtitleDrift.anchor));
+      setSubtitleTiming({ offset, drift: null }); addDiagnosticLog('INFO', 'SUBTITLE_DRIFT_CLEARED');
     }
-    subtitleSyncPoint = null;
+    setSubtitleTiming({ syncPoint: null });
     applySubtitleTiming();
   }
   function updateSubtitleDriftControls() {

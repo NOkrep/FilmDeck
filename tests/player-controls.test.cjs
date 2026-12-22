@@ -49,7 +49,7 @@ function harness(host = 'example.invalid') {
   vm.runInContext(section('  const UI_MESSAGES', '  // END UI LOCALIZATION')
     + section('  const mediaLibraryBindings', '  function hookIvsInstance')
     + section('  const TrtAdapter', '  function updateCollapsedSummaryBar')
-    + section('  function parseTimecodeToSeconds', '  function shiftSubtitleSync')
+    + section('  function loadSubtitleCues', '  // END SUBTITLE STATE') + section('  function parseTimecodeToSeconds', '  function shiftSubtitleSync')
     + section('  function diagnosticNumber', '  function addDiagnosticLog')
     + section('  let targetEnforcedPlaybackRate', '  function initAudioGraphForVideo')
     + section('  function requestQuality', '  function cycleNextQuality')

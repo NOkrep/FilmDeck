@@ -21,6 +21,7 @@ The parts are arranged like the floors of a building. A part may use names from 
 
 - `upwardLinks` lists the links that broke the rule when it was introduced. They are being removed step by step. Do not add to this list.
 - When you remove one of them, the check asks you to delete it from the list, so it cannot come back.
+- A shared value is changed only by the part that declares it; every other part calls a function of that part. Reading is free within the floor rule. `subtitles/state.js` is the example to follow. `outsideWrites` lists the older exceptions, and it may only get shorter too.
 - A new part needs a floor; `folder/*` covers a whole folder and an exact name wins over it.
 - The check compares names. If it stops on a local variable that only has the same name as a shared one, rename the local variable. `localNames` holds the one case that is older than the rule.
 
@@ -34,6 +35,6 @@ The parts are arranged like the floors of a building. A part may use names from 
 | `media` | Finding videos, speed, audio, DRM state, source switching |
 | `quality` | Quality choices, their verification and the watch loop |
 | `features` | Ads, loop, source response time, tracks, frame loss, PiP, filters |
-| `subtitles` | Encoding, parsing, timing and drawing |
+| `subtitles` | Shared subtitle state, encoding, parsing, timing and drawing |
 | `report` | In-memory event log and the report text |
 | `net` | Early network hooks |

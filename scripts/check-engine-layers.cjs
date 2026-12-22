@@ -1,11 +1,13 @@
-// Checks the floor rule of src/engine: a part may use its own floor and the floors below it, never one above.
-// src/engine/layers.json holds the floors and the upward links that are still waiting to be removed.
+// Checks two rules of src/engine: a part may use its own floor and the floors below it, never one above;
+// and a shared value is changed only by the part that declares it. src/engine/layers.json holds the floors
+// and the older exceptions to both rules that are still waiting to be removed.
 // This is a small reader for the style of these files, not a full JavaScript parser.
 const path = require('node:path');
 const {engineParts, readText} = require('./build-engine.cjs');
 
 const LAYERS = 'src/engine/layers.json';
 const NAME = /(?<![\w$])[A-Za-z_$][\w$]*/g;
+const ASSIGNS = /^(?:(?:[-+*/%&|^]|\*\*|<<|>>>?|&&|\|\||\?\?)?=(?![=>])|\+\+|--)/; // name = 1, name += 1, name++
 
 // Drops comments, strings and regular expressions; keeps line breaks and the ${...} code inside templates.
 function codeOnly(source, file) {
@@ -69,7 +71,7 @@ function sharedNames(code, file) {
   return names;
 }
 
-// Every use of a name that another part declares: {from, to, name, line}.
+// Every use of a name that another part declares: {from, to, name, line, writes}.
 function engineLinks(parts) {
   const read = parts.map(({name, text}) => ({id:name.replace(/^src\/engine\/|\.js$/g, ''), code:codeOnly(text, name), name}));
   const home = new Map();
@@ -86,15 +88,25 @@ function engineLinks(parts) {
     while (/\s/.test(code[after] || '')) after++;
     if (code[before] === '.' && code.slice(before - 2, before + 1) !== '...') continue; // object.name
     if (code[after] === ':' && (code[before] === '{' || code[before] === ',')) continue; // {name: value}
-    links.push({from:id, to, name, line:code.slice(0, match.index).split('\n').length});
+    const writes = ASSIGNS.test(code.slice(after, after + 4)) || /\+\+|--/.test(code.slice(before - 1, before + 1));
+    links.push({from:id, to, name, line:code.slice(0, match.index).split('\n').length, writes});
   }
   return links;
 }
 
 const readLayers = root => JSON.parse(readText(path.join(root, LAYERS)));
 
+// Compares what was found with the listed exceptions: nothing may be added, and what is gone must leave the list.
+function onlyListed(found, listed, list, rule) {
+  const waiting = new Set(Object.entries(listed).flatMap(([link, names]) => names.map(name => `${link}: ${name}`)));
+  const added = [...found.keys()].filter(key => !waiting.has(key)), gone = [...waiting].filter(key => !found.has(key));
+  if (added.length) throw Error(`${rule}:\n${added.map(key => `  ${found.get(key)}`).join('\n')}\nSee "Floors" in src/engine/README.md.`);
+  if (gone.length) throw Error(`These entries of ${list} are gone. Delete them from ${LAYERS} so that they cannot come back:\n  ${gone.join('\n  ')}`);
+  return waiting.size;
+}
+
 function checkEngineLayers(root, {parts = engineParts(root), layers = readLayers(root)} = {}) {
-  const {floors, upwardLinks, localNames} = layers, ids = parts.map(part => part.name.replace(/^src\/engine\/|\.js$/g, ''));
+  const {floors, upwardLinks, outsideWrites, localNames} = layers, ids = parts.map(part => part.name.replace(/^src\/engine\/|\.js$/g, ''));
   const floor = new Map();
   // An exact name wins over a folder such as "players/*".
   for (const id of ids) {
@@ -103,17 +115,16 @@ function checkEngineLayers(root, {parts = engineParts(root), layers = readLayers
     if (found < 0) throw Error(`${id} has no floor. Add it to ${LAYERS}.`);
     floor.set(id, found);
   }
-  const waiting = new Set(Object.entries(upwardLinks).flatMap(([link, names]) => names.map(name => `${link}: ${name}`)));
-  const found = new Map();
-  for (const {from, to, name, line} of engineLinks(parts)) {
-    if (floor.get(from) >= floor.get(to) || localNames[from]?.includes(name)) continue;
-    const key = `${from} > ${to}: ${name}`;
-    if (!found.has(key)) found.set(key, `src/engine/${from}.js:${line} (floor ${floor.get(from)}) uses ${name} from ${to} (floor ${floor.get(to)})`);
+  const upward = new Map(), written = new Map();
+  for (const {from, to, name, line, writes} of engineLinks(parts)) {
+    if (localNames[from]?.includes(name)) continue;
+    const key = `${from} > ${to}: ${name}`, place = `src/engine/${from}.js:${line}`;
+    if (floor.get(from) < floor.get(to) && !upward.has(key)) upward.set(key, `${place} (floor ${floor.get(from)}) uses ${name} from ${to} (floor ${floor.get(to)})`);
+    if (writes && !written.has(key)) written.set(key, `${place} changes ${name}, which belongs to ${to}`);
   }
-  const added = [...found.keys()].filter(key => !waiting.has(key)), gone = [...waiting].filter(key => !found.has(key));
-  if (added.length) throw Error(`A lower floor of the engine must not use a higher one:\n${added.map(key => `  ${found.get(key)}`).join('\n')}\nSee "Floors" in src/engine/README.md.`);
-  if (gone.length) throw Error(`These upward links are gone. Delete them from ${LAYERS} so that they cannot come back:\n  ${gone.join('\n  ')}`);
-  return {upwardLinks:Object.keys(upwardLinks).length, upwardNames:waiting.size};
+  const upwardNames = onlyListed(upward, upwardLinks, 'upwardLinks', 'A lower floor of the engine must not use a higher one');
+  const outsideWriteNames = onlyListed(written, outsideWrites, 'outsideWrites', 'Only the part that declares a shared value may change it; call a function of that part instead');
+  return {upwardLinks:Object.keys(upwardLinks).length, upwardNames, outsideWrites:outsideWriteNames};
 }
 
 module.exports = {checkEngineLayers, codeOnly, engineLinks, readLayers, sharedNames};
