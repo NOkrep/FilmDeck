@@ -27,8 +27,9 @@ const mediaServer=(wait,open=true,question='answers')=>{
 const far=mediaServer(160),near=mediaServer(20),closed=mediaServer(20,false),all=[far,near,closed];
 const refusing=mediaServer(20,true,'refuses'),silent=mediaServer(20,true,'silent'),servers=[...all,refusing,silent];
 const head='<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}video,.video-js{width:640px;height:360px}</style>';
+// maxMaxBufferLength is the real limit: without it Hls.js fills 60 MB, so this small stream arrives whole within a second.
 const hlsPage=src=>`${head}<video muted autoplay playsinline></video><script src="/runtime/hls.min.js"></script><script>const video=document.querySelector('video');
-  const hls=new Hls({maxBufferLength:4});window.hls=hls;hls.attachMedia(video);hls.loadSource('${src}');video.play().catch(()=>{});</script>`;
+  const hls=new Hls({maxBufferLength:4,maxMaxBufferLength:4});window.hls=hls;hls.attachMedia(video);hls.loadSource('${src}');video.play().catch(()=>{});</script>`;
 const master=list=>`#EXTM3U\n${list.map(([name,item])=>`#EXT-X-STREAM-INF:BANDWIDTH=600000,RESOLUTION=854x480,PATHWAY-ID="${name}"\n${item.url('480.m3u8')}\n`).join('')}`;
 const pages={
   '/master.m3u8':()=>master([['Far',far],['Near',near],['Closed',closed]]),
