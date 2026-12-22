@@ -27,13 +27,34 @@ async function main(){
       const box=document.querySelector('#pvc-include-site'),gap=Math.abs(box.getBoundingClientRect().top-box.nextElementSibling.getBoundingClientRect().top),scrolled=body.scrollTop>0;
       card.style.removeProperty('max-height');body.scrollTop=0;return{scrolled,gap};});
     assert.ok(aligned.scrolled,'the test scrolled the report');assert.ok(aligned.gap<=4,'native checkbox stays on its row after scrolling');
-    // The approved look (22 Dec 2026): circles end every row in one column, the window's buttons are flat pills, the counter is small.
+    // The approved look (22 Dec 2026): circles end every row in one column, the window's buttons are pills, the counter is small.
     const look=await driver.evaluate(page,()=>{const modal=document.querySelector('#pvc-error-modal'),box=node=>node.getBoundingClientRect(),style=id=>getComputedStyle(modal.querySelector(id));
       const checks=[...modal.querySelectorAll('.pvc-check-input')],end=Math.round(box(modal.querySelector('#pvc-user-feedback-input')).right);
       return{column:checks.map(input=>Math.round(box(input).right)-end),over:checks.every(input=>{const a=box(input),b=box(input.nextElementSibling);return Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1;}),
-        after:checks.every(input=>box(input.closest('label').firstElementChild).right<=box(input).left),flat:['#pvc-copy-payload-btn','#pvc-open-github-link'].map(id=>[style(id).boxShadow,style(id).borderRadius,Math.round(box(modal.querySelector(id)).height)]),
+        after:checks.every(input=>box(input.closest('label').firstElementChild).right<=box(input).left),pills:['#pvc-copy-payload-btn','#pvc-open-github-link'].map(id=>[style(id).borderRadius,Math.round(box(modal.querySelector(id)).height)]),
         filled:style('#pvc-open-github-link').backgroundColor!==style('#pvc-copy-payload-btn').backgroundColor,close:style('#pvc-close-modal-btn').borderRadius,count:[style('#pvc-comment-count').textAlign,style('#pvc-comment-count').fontSize],field:style('#pvc-user-feedback-input').boxShadow};});
-    assert.deepEqual(look,{column:[0,0,0],over:true,after:true,flat:[['none','15px',30],['none','15px',30]],filled:true,close:'50%',count:['right','11px'],field:'none'});
+    assert.deepEqual(look,{column:[0,0,0],over:true,after:true,pills:[['15px',30],['15px',30]],filled:true,close:'50%',count:['right','11px'],field:'none'});
+    // Raised buttons (user design, 22 Dec 2026): a 3px edge that is lighter than a dark button and darker than a light one.
+    const raised=()=>driver.evaluate(page,()=>{const light=text=>{const n=text.match(/[\d.]+/g).map(Number),v=text.startsWith('color')?n.slice(0,3):n.slice(0,3).map(x=>x/255);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
+      return ['#pvc-copy-payload-btn','#pvc-open-github-link','#pvc-perms-btn'].map(id=>{const s=getComputedStyle(document.querySelector(id)),colours=s.boxShadow.match(/(?:rgba?|color)\([^)]*\)/g);
+        return {y:new DOMMatrix(s.transform).f,depth:/ 0px 3px 0px 0px/.test(s.boxShadow),edge:light(colours.at(-1))>light(s.backgroundColor)?'lighter':'darker'};});});
+    const theme=id=>driver.evaluate(page,id=>{const select=document.querySelector('#pvc-theme-select');select.value=id;select.dispatchEvent(new Event('change',{bubbles:true}));},id);
+    const settled=()=>until(driver,page,()=>document.querySelector('#pvc-copy-payload-btn').getAnimations().length===0,'colours settle');
+    const at=edge=>({y:-2,depth:true,edge});
+    await settled();assert.deepEqual(await raised(),[at('lighter'),at('darker'),at('lighter')],'Atlas: dark buttons get a light edge, the light main button a dark one');
+    await theme('daylight');await settled();assert.deepEqual(await raised(),[at('darker'),at('lighter'),at('darker')],'Daylight: the other way round');
+    await theme('atlas');await settled();
+    // The clickable area does not move with the button: the same outer points hit it at rest and raised.
+    const reach=()=>driver.evaluate(page,()=>{const button=document.querySelector('#pvc-copy-payload-btn'),box=button.getBoundingClientRect(),y=new DOMMatrix(getComputedStyle(button).transform).f,top=box.top-y,x=box.left+box.width/2;
+      return {y,hits:[top-2,top+32].map(point=>button.contains(document.elementFromPoint(x,point)))};});
+    assert.deepEqual(await reach(),{y:-2,hits:[true,true]});
+    // An older rule clipped the footer buttons, and a press on their rim was lost.
+    assert.deepEqual(await driver.evaluate(page,()=>[...document.querySelectorAll('.pvc-raise')].filter(node=>getComputedStyle(node).overflow!=='visible').map(node=>node.id)),[],'no raised button clips its clickable area');
+    if(await driver.evaluate(page,()=>matchMedia('(hover: hover)').matches)){
+      await driver.hover(page,'#pvc-copy-payload-btn');
+      await until(driver,page,()=>new DOMMatrix(getComputedStyle(document.querySelector('#pvc-copy-payload-btn')).transform).f===-3,'the button rises under the pointer');
+      assert.deepEqual(await reach(),{y:-3,hits:[true,true]});
+    }
     // This page's video is a live stream: there is nothing to loop, so Easy-read shows no Loop section.
     assert.equal(await driver.evaluate(page,()=>document.querySelector('#pvc-section-loop').hidden),true,'no Loop section on a live stream');
     const rest=await motion('#pvc-include-site');
@@ -46,6 +67,13 @@ async function main(){
     }
     await driver.pointerClick(page,'#pvc-include-comment');
     assert.equal((await motion('#pvc-include-comment')).check,'0.15s','the check draws after the circle starts');
+    // The comment field's lines grow from the right while it has focus.
+    const lines=()=>driver.evaluate(page,()=>{const line=document.querySelector('#pvc-user-feedback-input').parentElement;return ['::before','::after'].map(name=>{const s=getComputedStyle(line,name);return [new DOMMatrix(s.transform).a,s.height,parseFloat(s.transformOrigin)>=parseFloat(s.width)-1];});});
+    assert.deepEqual(await lines(),[[0,'2px',true],[0,'2px',true]],'no line without focus');
+    await until(driver,page,()=>!document.querySelector('#pvc-user-feedback-input').disabled,'the comment is open');
+    await driver.pointerClick(page,'#pvc-user-feedback-input');
+    await until(driver,page,()=>['::before','::after'].every(name=>new DOMMatrix(getComputedStyle(document.querySelector('#pvc-user-feedback-input').parentElement,name).transform).a===1),'both lines are drawn');
+    await driver.evaluate(page,()=>document.querySelector('#pvc-user-feedback-input').blur());
     await driver.evaluate(page,()=>{const box=document.querySelector('#pvc-include-comment');if(!box.checked)box.click();document.querySelector('#pvc-a11y-reduceMotion').click();});
     const reduced=await driver.evaluate(page,()=>{const modal=document.querySelector('#pvc-error-modal'),checked=document.querySelector('#pvc-include-comment + .pvc-check-visual');return[getComputedStyle(modal.querySelector('.pvc-check-visual'),'::before').transitionDuration,getComputedStyle(modal.querySelector('.pvc-check-visual polyline')).transitionDuration,getComputedStyle(checked.querySelector('polyline')).transitionDuration,getComputedStyle(checked.querySelector('path')).transitionDuration];});
     assert.deepEqual(reduced,['0s','0s','0s','0s'],'reduced motion covers the pseudo-elements and the checked drawing');

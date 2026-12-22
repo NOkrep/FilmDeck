@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.10 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.11 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.10';
+  const EXTENSION_VERSION = '0.8.11';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -591,6 +591,14 @@
   // Called only with fixed product labels, never page, report or subtitle content.
   function uiLabel(icon, text) {
     return `${uiIcon(icon)}<span data-pvc-ui-label>${text}</span>`;
+  }
+  // Five moving squares beside a text that says what is awaited; shown only while something is really pending.
+  function uiWaiting(id) {
+    return `<span id="${id}" class="pvc-loading-grid" aria-hidden="true" hidden>${'<i></i>'.repeat(5)}</span>`;
+  }
+  function setUiWaiting(id, on) {
+    const loader = document.getElementById(id);
+    if (loader && loader.hidden === !!on) loader.hidden = !on;
   }
   let uiLanguage = 'en';
   const uiOriginalText = new WeakMap();
@@ -1667,7 +1675,7 @@
     }
     userForcedAdapterName = state.forcedAdapter === 'none' ? '' : state.forcedAdapter;
     lastObservedResolution = state.hasVideo ? `${state.width}x${state.height} (${state.height}p)` : '—';
-    text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); text('pvc-mini-res-val', `${state.height || '—'}p`);
+    text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); setUiWaiting('pvc-res-wait', false); text('pvc-mini-res-val', `${state.height || '—'}p`);
     text('pvc-hdr-speed-badge', `${state.requestedRate}x`); text('pvc-mini-speed-val', `${state.rate}x`);
     text('pvc-hdr-volume-badge', `%${state.requestedVolume}`); text('pvc-mini-vol-val', `%${state.volume} (${state.audioMode === 'mono' ? 'M' : 'S'})`);
     text('pvc-hdr-audio-badge', state.audioMode.toUpperCase()); text('pvc-active-adapter-badge', state.adapter);
@@ -1722,6 +1730,7 @@
     }
     setUiText(document.getElementById('pvc-quality-count-badge'), `${state.qualities.length} seviye`);
     const labels = { pending: 'Bekleniyor', confirmed: 'Doğrulandı', 'decoded-match': 'Görüntü eşleşti', 'rendition-confirmed': 'Oynatıcı seçti; görüntü bekleniyor', 'timed-out': 'Doğrulanamadı', rejected: 'Reddedildi' };
+    setQualityWaiting(state.verification);
     setUiText(document.getElementById('pvc-quality-status'), state.verification === 'not-verified' ? 'Kalite isteği yok.'
       : `İstenen ${state.requestedHeight ? state.requestedHeight + 'p' : '—'} · oynatılan ${state.height ? state.height + 'p' : '—'} · ${labels[state.verification]}`);
     setUiTipStop(document.getElementById('pvc-quality-status'), qualityChipTip(null, state.verification));
@@ -4606,6 +4615,7 @@
     const { video, player } = findVideoAndPlayer();
     const badge = document.getElementById('pvc-realtime-res-badge');
     if (!badge) return;
+    setUiWaiting('pvc-res-wait', !!video && !video.videoWidth && video.networkState === 2);
 
     if (video && video.videoWidth > 0 && video.videoHeight > 0) {
       const w = video.videoWidth;
@@ -5995,10 +6005,15 @@
     }
     updateQualityStatusText(video);
   }
+  function setQualityWaiting(status) {
+    const waiting = status === 'pending' || status === 'rendition-confirmed';
+    setUiWaiting('pvc-quality-wait', waiting); setUiWaiting('pvc-tb-quality-wait', waiting);
+  }
   function updateQualityStatusText(video) {
     const status = document.getElementById('pvc-quality-status');
     if (!status) return;
     const request = qualityControlState.request;
+    setQualityWaiting(request?.status);
     const labels = { pending: 'Bekleniyor', confirmed: 'Doğrulandı', 'decoded-match': 'Görüntü eşleşti',
       'rendition-confirmed': 'Oynatıcı seçti; görüntü bekleniyor', 'timed-out': 'Doğrulanamadı', rejected: 'Reddedildi' };
     setUiTipStop(status, request ? qualityChipTip(null, request.status) : null);
@@ -6183,6 +6198,7 @@
     button.hidden = !canRetryPuhuSource(selection?.video, player);
     button.disabled = puhuSourceRetryInFlight;
     button.setAttribute('aria-busy', String(puhuSourceRetryInFlight));
+    setUiWaiting('pvc-puhu-retry-wait', puhuSourceRetryInFlight); setUiWaiting('pvc-tb-retry-wait', puhuSourceRetryInFlight);
   }
   async function retryPuhuSource(event) {
     event.stopPropagation();
@@ -6524,7 +6540,7 @@
             <p id="pvc-site-scope-note" class="pvc-modal-desc"></p>
             <output id="pvc-site-domain-preview"></output>
             <label class="pvc-report-field pvc-report-check"><span>Kendi açıklamamı rapora ekle (isteğe bağlı)</span><span class="pvc-check"><input id="pvc-include-comment" type="checkbox"></span></label>
-            <textarea id="pvc-user-feedback-input" disabled maxlength="4000" aria-label="İsteğe bağlı açıklama" placeholder="Ad, e-posta, adres, bağlantı veya hesap bilgisi yazmayın."></textarea>
+            <span class="pvc-line"><textarea id="pvc-user-feedback-input" disabled maxlength="4000" aria-label="İsteğe bağlı açıklama" placeholder="Ad, e-posta, adres, bağlantı veya hesap bilgisi yazmayın."></textarea></span>
             <output id="pvc-comment-count" aria-label="Açıklama karakter sayısı">0 / 4000</output>
             <p class="pvc-modal-desc">Açıklamanız otomatik anonimleştirilmez. Paylaşmadan önce aşağıdaki raporu kontrol edin.
               Bu panel sayfanın içinde çalışır; yazdığınız açıklama sayfanın betiklerinden gizlenmez.
@@ -6535,8 +6551,8 @@
           <pre id="pvc-modal-code-block" class="pvc-modal-code"></pre>
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-copy-payload-btn" class="pvc-modal-btn-secondary">${uiLabel('copy', 'JSON Kopyala')}</button>
-          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary">${uiLabel('github', 'Kopyala ve GitHub’da aç')}</a>
+          <button id="pvc-copy-payload-btn" class="pvc-modal-btn-secondary pvc-raise">${uiLabel('copy', 'JSON Kopyala')}</button>
+          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary pvc-raise">${uiLabel('github', 'Kopyala ve GitHub’da aç')}</a>
         </div>
       </div>
     `);
@@ -6652,7 +6668,7 @@
           </div>
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-dismiss-perms-btn" class="pvc-modal-btn-secondary" style="width:100%;">Tamam, Kapat</button>
+          <button id="pvc-dismiss-perms-btn" class="pvc-modal-btn-secondary pvc-raise" style="width:100%;">Tamam, Kapat</button>
         </div>
       </div>
     `);
@@ -6712,7 +6728,7 @@
           ${optionsHtml}
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-dismiss-adapter-btn" class="pvc-modal-btn-secondary" style="width: 100%;">Kapat</button>
+          <button id="pvc-dismiss-adapter-btn" class="pvc-modal-btn-secondary pvc-raise" style="width: 100%;">Kapat</button>
         </div>
       </div>
     `);
@@ -6768,7 +6784,7 @@
           </p>
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-dismiss-drm-btn" class="pvc-modal-btn-secondary" style="width: 100%;">Anladım, Kapat</button>
+          <button id="pvc-dismiss-drm-btn" class="pvc-modal-btn-secondary pvc-raise" style="width: 100%;">Anladım, Kapat</button>
         </div>
       </div>
     `);
@@ -7093,9 +7109,9 @@
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>− ve + adımı</span></div><div class="pvc-tb-opts">${opts('substep', TOOLBAR_SUBTITLE_STEPS, value => value >= 1000 ? `${value / 1000}s` : `${value}ms`)}</div></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Şu anki kayma</span><button type="button" id="pvc-tb-sub-reset" class="pvc-tb-mini">${uiIcon('reset')}<span>Sıfırla</span></button></div>
           <span id="pvc-tb-sub-offset-big" class="pvc-tb-big" data-pvc-i18n-skip>0 ms</span>
-          <span class="pvc-sub-field-row"><input type="text" id="pvc-tb-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" aria-label="Kaymayı yaz (− erken, + geç)" autocomplete="off" spellcheck="false" /><button type="button" id="pvc-tb-sub-offset-apply" class="pvc-tb-mini">Uygula</button></span></div>
+          <span class="pvc-sub-field-row"><span class="pvc-line pvc-line-one"><input type="text" id="pvc-tb-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" aria-label="Kaymayı yaz (− erken, + geç)" autocomplete="off" spellcheck="false" /></span><button type="button" id="pvc-tb-sub-offset-apply" class="pvc-tb-mini">Uygula</button></span></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Şu an bu satır</span></div>
-          <input type="search" id="pvc-tb-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" aria-label="Satır ara" autocomplete="off" spellcheck="false" />
+          <span class="pvc-line pvc-line-one"><input type="search" id="pvc-tb-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" aria-label="Satır ara" autocomplete="off" spellcheck="false" /></span>
           <div id="pvc-tb-sub-lines" class="pvc-sub-lines" role="listbox" aria-label="Altyazı satırları"></div>
           <span class="pvc-tb-note">Şu an duyduğunuz satırı seçin; altyazı o satırdan devam eder.</span></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Zamanla kayma</span></div>
@@ -7133,7 +7149,7 @@
             ${['a', 'b'].map(point => `<span id="pvc-tb-loop-handle-${point}" class="pvc-tb-loop-handle" role="slider" tabindex="0" aria-label="${point.toUpperCase()} noktası" aria-valuemin="0" data-pvc-loop-point="${point}" hidden></span>`).join('')}</div>
           ${['a', 'b'].map(point => { const name = point.toUpperCase(); return `<div class="pvc-tb-loop-row"><span class="pvc-tb-loop-letter" aria-hidden="true" data-pvc-i18n-skip>${name}</span><span id="pvc-tb-loop-${point}-time" class="pvc-tb-loop-at" data-pvc-i18n-skip>--:--</span>
             <span class="pvc-tb-loop-acts"><button type="button" class="pvc-tb-opt" data-pvc-loop="nudge-${point}" data-pvc-loop-value="-1" aria-label="${name}: 1 sn geri" data-pvc-i18n-skip>−1</button><button type="button" class="pvc-tb-opt" data-pvc-loop="mark-${point}" aria-label="${name} noktasını şu anki zamana koy">Şimdi</button><button type="button" class="pvc-tb-opt" data-pvc-loop="nudge-${point}" data-pvc-loop-value="1" aria-label="${name}: 1 sn ileri" data-pvc-i18n-skip>+1</button><button type="button" class="pvc-tb-opt" data-pvc-loop="clear-${point}" aria-label="${name} noktasını sil" data-pvc-i18n-skip>×</button></span></div>`; }).join('')}
-          <div class="pvc-tb-row"><span id="pvc-tb-loop-summary" class="pvc-tb-note">Ayarlanmadı</span><span class="pvc-tb-row-end"><button type="button" id="pvc-tb-loop-toggle" class="pvc-tb-opt" hidden>${uiLabel('repeat', 'Duraklat')}</button><button type="button" id="pvc-tb-loop-clear" class="pvc-tb-mini">Temizle</button></span></div></div>
+          <div class="pvc-tb-row"><span id="pvc-tb-loop-summary" class="pvc-tb-note">Ayarlanmadı</span><span class="pvc-tb-row-end"><button type="button" id="pvc-tb-loop-toggle" class="pvc-tb-opt pvc-raise" hidden>${uiLabel('repeat', 'Duraklat')}</button><button type="button" id="pvc-tb-loop-clear" class="pvc-tb-mini pvc-raise">Temizle</button></span></div></div>
       </div>
       <div id="pvc-tb-pop-volume" class="pvc-tb-popover" aria-label="Ses ve kanallar" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ses ve kanallar</span>
@@ -7154,8 +7170,8 @@
       <div id="pvc-tb-pop-quality" class="pvc-tb-popover" aria-label="Video kalitesi" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Oynatıcının bildirdiği seçenekler</span></div>
           <div id="pvc-tb-quality-list" class="pvc-tb-opts"></div>
-          <span id="pvc-tb-quality-status" class="pvc-tb-note" data-pvc-i18n-skip></span>
-          <button type="button" id="pvc-tb-retry-source" class="pvc-tb-opt pvc-tb-wide" hidden>${uiIcon('refresh')}<span>1080p kaynağını yeniden dene</span></button>
+          <span class="pvc-wait-row">${uiWaiting('pvc-tb-quality-wait')}<span id="pvc-tb-quality-status" class="pvc-tb-note" data-pvc-i18n-skip></span></span>
+          <button type="button" id="pvc-tb-retry-source" class="pvc-tb-opt pvc-tb-wide" hidden>${uiIcon('refresh')}<span>1080p kaynağını yeniden dene</span>${uiWaiting('pvc-tb-retry-wait')}</button>
           <span id="pvc-tb-retry-note" class="pvc-tb-note" hidden>Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.</span></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Oynatıcı tespiti</span></div>
           <div class="pvc-tb-row"><span class="pvc-tb-muted">Adaptör</span><span class="pvc-tb-row-end"><span id="pvc-tb-adapter" class="pvc-tb-badge" data-pvc-i18n-skip></span><button type="button" id="pvc-tb-adapter-change" class="pvc-tb-mini">Değiştir</button></span></div>
@@ -7192,7 +7208,7 @@
         <div id="pvc-tb-src-tried" class="pvc-tb-card" hidden><div class="pvc-tb-card-head"><span>Bu sayfada denenenler</span></div>
           <span class="pvc-tb-note">İzlerken ölçüldü. Birine dönmek için sitenin kendi menüsünü kullanın.</span>
           <div id="pvc-tb-src-tried-rows" class="pvc-tb-src-rows"></div></div>
-        <div id="pvc-tb-src-foot" class="pvc-tb-src-foot"><span id="pvc-tb-src-status" class="pvc-tb-note">Yaklaşık 10 sn</span><button type="button" id="pvc-tb-src-measure" class="pvc-tb-opt">Ölç</button></div>
+        <div id="pvc-tb-src-foot" class="pvc-tb-src-foot">${uiWaiting('pvc-tb-src-wait')}<span id="pvc-tb-src-status" class="pvc-tb-note">Yaklaşık 10 sn</span><button type="button" id="pvc-tb-src-measure" class="pvc-tb-opt pvc-raise">Ölç</button></div>
       </div>
       <div id="pvc-tb-pop-help" class="pvc-tb-popover pvc-tb-help" aria-label="Yardım" hidden>
         <span class="pvc-tb-help-title">Yardım</span>
@@ -7677,10 +7693,8 @@
     const text = make('span', 'pvc-tb-src-text', row), line = make('span', 'pvc-tb-src-line', text), name = make('span', 'pvc-tb-src-name', line);
     if (item.label) { name.setAttribute('data-pvc-i18n-skip', ''); name.textContent = item.label; }
     else setUiText(name, kind === 'player' && selectable ? `Sunucu ${item.number}` : `Kaynak ${item.number}`);
-    const dots = make('span', 'pvc-tb-src-dots', row); dots.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 5; i++) make('i', '', dots);
     const value = make('span', 'pvc-tb-src-value', row);
-    row.__nokSource = { tag: make('span', 'pvc-tb-src-tag', line), sub: make('span', 'pvc-tb-src-sub', text), dots, ms: make('strong', '', value), spread: make('small', '', value) };
+    row.__nokSource = { tag: make('span', 'pvc-tb-src-tag', line), sub: make('span', 'pvc-tb-src-sub', text), ms: make('strong', '', value), spread: make('small', '', value) };
     return row;
   }
   function renderSourceRows(container, items, kind, selectable, details) {
@@ -7698,7 +7712,6 @@
       row.classList.toggle('pvc-tb-src-failed', item.ms < 0 && !!item.error && item.error !== 'none');
       parts.tag.hidden = !tag; setUiText(parts.tag, tag || '');
       parts.sub.hidden = !sub; setUiText(parts.sub, sub || '');
-      parts.dots.hidden = !sampling; [...parts.dots.children].forEach((dot, i) => dot.classList.toggle('pvc-tb-on', i < item.n));
       setUiText(parts.ms, item.ms >= 0 ? `${item.ms} ms` : empty); row.classList.toggle('pvc-tb-src-empty', item.ms < 0);
       const spread = item.ms >= 0 && item.spread >= 0 && !sampling ? `± ${item.spread}` : '';
       parts.spread.hidden = !spread; if (parts.spread.textContent !== spread) parts.spread.textContent = spread;
@@ -7735,6 +7748,7 @@
     byId('pvc-tb-src-note').hidden = several;
     // With only tried servers there is nothing to press, unless the playing one hides its timing: then it can be asked.
     byId('pvc-tb-src-foot').hidden = !view.player.length || compare && !view.measuring && !playing?.measured && ms >= 0;
+    setUiWaiting('pvc-tb-src-wait', view.measuring);
     setUiText(byId('pvc-tb-src-status'), view.measuring ? `Ölçülüyor… ${view.left} sn kaldı` : measured.length ? 'Kaynak başına 5 örnek, 10 sn' : 'Yaklaşık 10 sn');
     const button = byId('pvc-tb-src-measure');
     setUiText(button, view.measuring ? 'Durdur' : measured.length ? 'Yeniden ölç' : 'Ölç');
@@ -8205,7 +8219,7 @@
 
       <!-- Canlı Render Çözünürlüğü Rozeti -->
       <div id="pvc-realtime-res-container" class="pvc-info-bar" title="Oynatıcıda o an işlenen video piksel boyutu">
-        <span id="pvc-realtime-res-badge" class="pvc-info-value" aria-live="polite">
+        ${uiWaiting('pvc-res-wait')}<span id="pvc-realtime-res-badge" class="pvc-info-value" aria-live="polite">
           ${uiLabel('video', 'Gerçek: Ölçülüyor...')}
         </span>
         <button id="pvc-refresh-res-btn" class="pvc-mini-btn pvc-mini-icon" title="Çözünürlük ve Paketleri Yenile">${uiIcon('refresh')}</button>
@@ -8217,7 +8231,7 @@
           <span class="pvc-info-label">Adaptör:</span>
           <span id="pvc-active-adapter-badge" class="pvc-val-badge">Otomatik</span>
         </div>
-        <button id="pvc-change-adapter-btn" class="pvc-mini-btn" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
+        <button id="pvc-change-adapter-btn" class="pvc-mini-btn pvc-raise" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
       </div>
 
       <label class="pvc-video-target-row"><span>Video hedefi</span><select id="pvc-video-target" aria-label="Video hedefi"><option value="auto">Otomatik seçim</option></select></label>
@@ -8332,8 +8346,8 @@
         </div>
         <div id="pvc-content-quality" class="pvc-section-content">
           <div id="pvc-dynamic-quality-container" class="pvc-quality-chips"></div>
-          <p id="pvc-quality-status" class="pvc-settings-note" aria-live="polite">Kalite isteği yok.</p>
-          <button type="button" id="pvc-puhu-retry-source-btn" class="pvc-action-btn" hidden title="Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.">${uiLabel('refresh', '1080p kaynağını yeniden dene')}</button>
+          <div class="pvc-wait-row">${uiWaiting('pvc-quality-wait')}<p id="pvc-quality-status" class="pvc-settings-note" aria-live="polite">Kalite isteği yok.</p></div>
+          <button type="button" id="pvc-puhu-retry-source-btn" class="pvc-action-btn pvc-raise" hidden title="Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.">${uiLabel('refresh', '1080p kaynağını yeniden dene')}${uiWaiting('pvc-puhu-retry-wait')}</button>
         </div>
       </div>
 
@@ -8364,7 +8378,7 @@
           </div>
           <button id="pvc-btn-night-shield" class="pvc-switch-btn" role="switch" aria-checked="false" title="Mavi ışığı azaltan sıcak Gece Kalkanı">${uiLabel('moon', 'Gece Modu')}</button>
           <button id="pvc-btn-invert-color" class="pvc-switch-btn" role="switch" aria-checked="false" title="Renkleri ters çevir">${uiLabel('contrast', 'Ters Renk')}</button>
-          <button id="pvc-btn-reset-filters" class="pvc-action-btn pvc-full-btn" title="Tüm filtreleri sıfırla">${uiLabel('reset', 'Sıfırla')}</button>
+          <button id="pvc-btn-reset-filters" class="pvc-action-btn pvc-full-btn pvc-raise" title="Tüm filtreleri sıfırla">${uiLabel('reset', 'Sıfırla')}</button>
         </div>
       </div>
 
@@ -8379,7 +8393,7 @@
         </div>
         <div id="pvc-content-subtitles" class="pvc-section-content">
           <input type="file" id="pvc-sub-file-input" accept=".srt,.vtt" style="display: none !important;" />
-          <button id="pvc-sub-load-btn" class="pvc-action-btn pvc-full-btn" title="RAM üzerinden .srt veya .vtt dosyası yükle">${uiLabel('folder', '.SRT / .VTT Yükle')}</button>
+          <button id="pvc-sub-load-btn" class="pvc-action-btn pvc-full-btn pvc-raise" title="RAM üzerinden .srt veya .vtt dosyası yükle">${uiLabel('folder', '.SRT / .VTT Yükle')}</button>
           <button id="pvc-sub-toggle-btn" class="pvc-switch-btn pvc-active" role="switch" aria-checked="true" title="Altyazı katmanını göster/gizle">${uiLabel('eye', 'Altyazı: Açık')}</button>
           <label id="pvc-sub-tracks-row" class="pvc-video-target-row pvc-media-track-row" hidden><span>Videonun kendi altyazısı</span><select id="pvc-sub-tracks-select" aria-label="Videonun kendi altyazısı"></select></label>
           <div id="pvc-sub-status-text" class="pvc-status-line">
@@ -8394,16 +8408,16 @@
           <div class="pvc-sub-drift" aria-label="Zamanla kayma düzeltmesi">
             <p id="pvc-sub-drift-status" class="pvc-settings-note">Altyazı zamanla kayıyorsa: doğruyken 1. noktayı kaydedin, kayınca − / + ile düzeltip 2. noktayı kaydedin.</p>
             <div class="pvc-btn-grid-2">
-              <button id="pvc-sub-drift-mark" class="pvc-action-btn">${uiLabel('pin', '1. noktayı kaydet')}</button>
-              <button id="pvc-sub-drift-cancel" class="pvc-action-btn" data-pvc-drift-action="cancel" hidden>Vazgeç</button>
+              <button id="pvc-sub-drift-mark" class="pvc-action-btn pvc-raise">${uiLabel('pin', '1. noktayı kaydet')}</button>
+              <button id="pvc-sub-drift-cancel" class="pvc-action-btn pvc-raise" data-pvc-drift-action="cancel" hidden>Vazgeç</button>
             </div>
           </div>
           <details id="pvc-sub-jump" class="pvc-sub-appearance">
             <summary>Kaymayı yaz veya satır seç</summary>
             <label class="pvc-sub-field"><span>Kaymayı yaz (− erken, + geç)</span>
-              <span class="pvc-sub-field-row"><input type="text" id="pvc-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" autocomplete="off" spellcheck="false" /><button id="pvc-sub-offset-apply" class="pvc-action-btn">Uygula</button></span></label>
+              <span class="pvc-sub-field-row"><span class="pvc-line pvc-line-one"><input type="text" id="pvc-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" autocomplete="off" spellcheck="false" /></span><button id="pvc-sub-offset-apply" class="pvc-action-btn pvc-raise">Uygula</button></span></label>
             <label class="pvc-sub-field"><span>Şu an bu satır</span>
-              <input type="search" id="pvc-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" autocomplete="off" spellcheck="false" /></label>
+              <span class="pvc-line pvc-line-one"><input type="search" id="pvc-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" autocomplete="off" spellcheck="false" /></span></label>
             <div id="pvc-sub-lines" class="pvc-sub-lines" role="listbox" aria-label="Altyazı satırları"></div>
             <p class="pvc-settings-note">Şu an duyduğunuz satırı seçin; altyazı o satırdan devam eder.</p>
           </details>
@@ -8432,8 +8446,8 @@
 
       <!-- Footer: Rehber/Kısayollar ve Teşhis -->
       <div class="pvc-menu-footer" id="pvc-menu-footer">
-        <button id="pvc-perms-btn" class="pvc-footer-btn pvc-btn-sky" title="Klavye Kısayolları & İzin Rehberi">${uiLabel('keyboard', 'Kısayollar')}</button>
-        <button id="pvc-report-err-btn" class="pvc-footer-btn pvc-btn-amber" title="Zenginleştirilmiş teşhis paketini aç">${uiLabel('report', 'Teşhis')}</button>
+        <button id="pvc-perms-btn" class="pvc-footer-btn pvc-btn-sky pvc-raise" title="Klavye Kısayolları & İzin Rehberi">${uiLabel('keyboard', 'Kısayollar')}</button>
+        <button id="pvc-report-err-btn" class="pvc-footer-btn pvc-btn-amber pvc-raise" title="Zenginleştirilmiş teşhis paketini aç">${uiLabel('report', 'Teşhis')}</button>
       </div>
       <div id="pvc-brand-footer" class="pvc-brand-footer pvc-hide-on-collapse" title="by NOk">
         <span class="pvc-maker-prefix">by</span>

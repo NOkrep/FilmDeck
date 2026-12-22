@@ -59,7 +59,7 @@ try{
   const shot=async(page,name)=>{if(args.screenshots==='true'&&engine==='chromium'){const dir=path.join(__dirname,'artifacts','sources');fs.mkdirSync(dir,{recursive:true});await page.screenshot({path:path.join(dir,`${name}.png`)});}};
   const settings=async page=>{await driver.toolbar(page);
     await until(driver,page,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','panel opens');
-    await driver.evaluate(page,()=>{document.getElementById('pvc-a11y-keepVisible').click();document.querySelector('[data-pvc-goto="settings"]').click();});
+    await driver.evaluate(page,()=>{document.getElementById('pvc-a11y-keepVisible').click();const still=document.getElementById('pvc-a11y-reduceMotion');if(still.checked)still.click();document.querySelector('[data-pvc-goto="settings"]').click();});
     await until(driver,page,visible,'the sources chip appears','pvc-tb-sources');};
   const open=async(page,name)=>{await driver.pointerClick(page,'#pvc-tb-sources');await until(driver,page,visible,`${name}: popover`,'pvc-tb-pop-sources');};
 
@@ -81,9 +81,14 @@ try{
   await shot(page,'before');
   await driver.pointerClick(page,'#pvc-tb-src-measure');
   await until(driver,page,()=>/^Measuring… \d+ s left$/.test(document.getElementById('pvc-tb-src-status').textContent)&&document.getElementById('pvc-tb-src-measure').textContent==='Stop','measuring');
-  await until(driver,page,()=>document.querySelectorAll('#pvc-tb-src-player-rows .pvc-tb-src-row:nth-child(2) .pvc-tb-src-dots > i.pvc-tb-on').length===2,'dots fill as samples arrive',10000);
+  const squares=()=>{const wait=document.getElementById('pvc-tb-src-wait'),status=document.getElementById('pvc-tb-src-status').getBoundingClientRect(),box=wait.getBoundingClientRect();
+    return {shown:wait.getClientRects().length>0,beside:box.width>0&&box.right<=status.left,moving:wait.children.length===5&&[...wait.children].every(node=>/^pvc-square\d$/.test(getComputedStyle(node).animationName)),dots:document.querySelectorAll('.pvc-tb-src-dots').length};};
+  // The panel starts from the operating system's motion setting, so settings() turns it off first.
+  assert.deepEqual(await driver.evaluate(page,squares),{shown:true,beside:true,moving:true,dots:0},'five squares by the countdown, no dots in the rows');
+  await until(driver,page,()=>/^\d+ ms$/.test(document.querySelector('#pvc-tb-src-player-rows .pvc-tb-src-row:nth-child(2) .pvc-tb-src-value > strong').textContent),'values appear as samples arrive',10000);
   await shot(page,'during');
   await until(driver,page,()=>document.getElementById('pvc-tb-src-measure').textContent==='Measure again','measured',20000);
+  assert.equal((await driver.evaluate(page,squares)).shown,false,'the squares end with the measurement');
   const after=await driver.evaluate(page,rows,'pvc-tb-src-player-rows');
   assert.deepEqual(after.map(row=>[row.name,row.tag,row.checked]),[['Far','Playing','true'],['Near','Quickest','false'],['Closed','','false']],'rows keep their places and the quicker one is named');
   assert.ok(ms(after[0])>=150&&ms(after[1])<ms(after[0]),`${after[0].value} against ${after[1].value}`);
@@ -125,6 +130,7 @@ try{
   await until(driver,easy,()=>document.querySelectorAll('#pvc-tb-src-player-rows .pvc-tb-src-row').length===3,'three sources');
   await driver.pointerClick(easy,'#pvc-tb-src-measure');
   await until(driver,easy,()=>/^Measuring… \d+ s left$/.test(document.getElementById('pvc-tb-src-status').textContent),'measuring in the section');
+  assert.equal((await driver.evaluate(easy,squares)).beside,true,'the squares stand by the countdown in the section too');
   await until(driver,easy,()=>document.getElementById('pvc-tb-src-measure').textContent==='Measure again','measured in the section',20000);
   const reasons=await driver.evaluate(easy,rows,'pvc-tb-src-player-rows');
   assert.ok(ms(reasons[0])>=0,reasons[0].value);
@@ -159,8 +165,11 @@ try{
   assert.deepEqual([one.length,one[0].name,one[0].tag,one[0].checked],[1,'Source 1','Playing',null]);
   assert.ok(await driver.evaluate(top,visible,'pvc-tb-src-note'),'the note about the site menu');
   await shot(top,'single');
+  const earlier=far.seen.head;
   await driver.pointerClick(top,'#pvc-tb-src-measure');
-  await until(driver,top,()=>document.querySelectorAll('#pvc-tb-src-player-rows .pvc-tb-src-dots > i.pvc-tb-on').length>=1,'the frame measures and the top shows it',10000);
+  await until(driver,top,()=>document.getElementById('pvc-tb-src-wait').getClientRects().length>0,'the frame measures and the top shows it',10000);
+  for(let i=0;i<100&&far.seen.head<earlier+3;i++)await delay(100);
+  assert.ok(far.seen.head>=earlier+3,'the first samples are in before Stop');
   await driver.pointerClick(top,'#pvc-tb-src-measure');
   await until(driver,top,()=>document.getElementById('pvc-tb-src-measure').textContent==='Measure again','Stop reaches the frame and keeps the samples');
   const asked=far.seen.head;await delay(2500);assert.equal(far.seen.head,asked,'nothing is asked after Stop');

@@ -1,4 +1,4 @@
-# FilmDeck by NOk (v0.8.10 — kaynak geliştirmesi)
+# FilmDeck by NOk (v0.8.11 — kaynak geliştirmesi)
 
 **Türkçe** · [English](#english)
 
@@ -49,6 +49,9 @@ FilmDeck, emeğini açıkça paylaşan insanların sayesinde bu hâlde. Hepsine 
 - [WhiteNervosa — işaret kutuları](https://uiverse.io/WhiteNervosa/green-donkey-82) (@mrhyddenn'in çalışmasından bir varyasyon): teşhis raporundaki seçim kutuları.
 - [gharsh11032000 (Harsh Gupta) — anahtarlar](https://uiverse.io/gharsh11032000/brave-pug-20): erişilebilirlik tercihleri.
 - [german_7619 (German Rozó) — sekmeler](https://uiverse.io/german_7619/brown-sloth-50), Spacious74'ün (VishalS) varyasyonu: paneldeki dikey sekmeler.
+- [Voxybuns — düğmeler](https://uiverse.io/Voxybuns/lucky-fireant-71): Kolay okunur panelde ve pencerelerde iş yapan düğmelerin yükselmesi ve basılması.
+- [Nawsome — yükleniyor animasyonu](https://uiverse.io/Nawsome/slimy-tiger-93): kaynak ölçümü, kalite değişimi ve benzeri beklemelerde dönen kareler.
+- [eslam-hany (Eslam Hany) — metin alanı](https://uiverse.io/eslam-hany/strange-goose-48): rapor açıklaması ve altyazı alanlarında sağdan uzayan çizgiler.
 
 Uiverse, ücretsiz ve açık arayüz bileşenleri arayan herkes için harika bir kaynak; bileşenlerin kodu [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) arşivinde de duruyor.
 
@@ -138,6 +141,9 @@ FilmDeck is what it is thanks to people who share their work openly. Thank you t
 - [WhiteNervosa — checkboxes](https://uiverse.io/WhiteNervosa/green-donkey-82) (a variation of work by @mrhyddenn): the checkboxes in the diagnostic report.
 - [gharsh11032000 (Harsh Gupta) — switches](https://uiverse.io/gharsh11032000/brave-pug-20): the accessibility preferences.
 - [german_7619 (German Rozó) — tabs](https://uiverse.io/german_7619/brown-sloth-50), a variation by Spacious74 (VishalS): the vertical tabs in the panel.
+- [Voxybuns — buttons](https://uiverse.io/Voxybuns/lucky-fireant-71): how the action buttons of the Easy-read panel and the dialogs rise and sink.
+- [Nawsome — loader](https://uiverse.io/Nawsome/slimy-tiger-93): the moving squares while sources are measured, a quality change is pending and similar waits.
+- [eslam-hany (Eslam Hany) — text field](https://uiverse.io/eslam-hany/strange-goose-48): the lines that grow from the right in the report comment and the subtitle fields.
 
 Uiverse is a great place for anyone looking for free and open UI components; the components' code is also kept in the [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) archive.
 

@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.10
+ * injected.css - FilmDeck by NOk v0.8.11
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -908,7 +908,7 @@
   justify-content: flex-end !important;
 }
 
-/* Dialog buttons: flat pills like the panel's; the main action carries the theme colour (user choice, 22 Dec 2026). */
+/* Dialog buttons: pills like the panel's; the main action carries the theme colour (user choice, 22 Dec 2026). Their raised edge: .pvc-raise. */
 .pvc-modal-btn-secondary,
 .pvc-modal-btn-primary {
   display: inline-flex !important;
@@ -1619,9 +1619,6 @@
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-sub { color: var(--pvc-muted) !important; font-size: 10.5px !important; line-height: 1.3 !important; white-space: normal !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-failed .pvc-tb-src-sub { color: var(--pvc-warning) !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-failed .pvc-tb-src-name { color: var(--pvc-muted) !important; }
-:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-dots { flex: 0 0 auto !important; display: inline-flex !important; gap: 3px !important; }
-:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-dots > i { width: 5px !important; height: 5px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 22%, transparent) !important; }
-:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-dots > i.pvc-tb-on { background: var(--pvc-accent) !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-value { flex: 0 0 auto !important; display: inline-flex !important; align-items: baseline !important; justify-content: flex-end !important; gap: 4px !important; min-width: 48px !important; font-variant-numeric: tabular-nums !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-value > strong { font-size: 12px !important; font-weight: 650 !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-value > small { color: var(--pvc-muted) !important; font-size: 10px !important; }
@@ -1629,6 +1626,7 @@
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-best .pvc-tb-src-value > strong { color: var(--pvc-success) !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-best .pvc-tb-src-tag { color: var(--pvc-success) !important; background: color-mix(in srgb, var(--pvc-success) 18%, transparent) !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-foot { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-foot .pvc-tb-note { flex: 1 1 auto !important; min-width: 0 !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-foot .pvc-tb-opt { flex: 0 0 auto !important; padding: 5px 12px !important; }
 :is(#pvc-toolbar, .pvc-er-host) #pvc-tb-src-player[hidden] + #pvc-tb-src-tried { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
 
@@ -1642,8 +1640,7 @@
 #pvc-controller-popup .pvc-er-host :is(.pvc-tb-opt, .pvc-tb-mini):hover { background: color-mix(in srgb, var(--pvc-text) 13%, transparent) !important; }
 #pvc-controller-popup .pvc-er-host .pvc-tb-opt.pvc-tb-on, #pvc-controller-popup .pvc-er-host .pvc-tb-opt.pvc-tb-on:hover { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
 /* Flat buttons have no border; high contrast draws their edge. */
-#pvc-controller-popup.pvc-a11y-contrast :is(.pvc-er-host, #pvc-menu-footer) button,
-:is(#pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-contrast .pvc-modal-footer :is(button, a) { box-shadow: inset 0 0 0 1px var(--pvc-muted) !important; }
+#pvc-controller-popup.pvc-a11y-contrast .pvc-er-host button:not(.pvc-raise) { box-shadow: inset 0 0 0 1px var(--pvc-muted) !important; }
 #pvc-controller-popup.pvc-a11y-contrast .pvc-er-host .pvc-tb-opt.pvc-tb-on span { color: var(--pvc-accent-on) !important; }
 #pvc-controller-popup .pvc-er-host .pvc-tb-loop-acts .pvc-tb-opt { min-width: 30px !important; padding: 5px 8px !important; }
 #pvc-controller-popup .pvc-er-host .pvc-tb-row .pvc-tb-note { flex: 1 1 auto !important; min-width: 0 !important; }
@@ -1656,3 +1653,62 @@
 #pvc-controller-popup .pvc-er-host .pvc-tb-loop-handle { top: 3px !important; width: 16px !important; height: 16px !important; margin-left: -8px !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
 #pvc-controller-popup .pvc-er-host .pvc-tb-src-row { min-height: 32px !important; font-size: 13px !important; }
 #pvc-controller-popup .pvc-er-host .pvc-tb-src-value > strong { font-size: 13px !important; }
+
+/* Voxybuns/lucky-fireant-71, as a long pill in the current colours (user design, 22 Dec 2026): buttons that do something once
+   stand on a 3px edge, rise under the pointer and sink when pressed. Used in the dialogs and the Easy-read panel; the toolbar
+   stays flat. The edge mixes the button with its own text colour, so a dark button gets a lighter edge and a light one a darker
+   edge in every theme. --pvc-raise-line: 1px would add a line all around; it belongs in the shadow, because a border lets the
+   button's colour leak past its curve and looks jagged. :not(#pvc) only raises specificity above the flat rules. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc) {
+  --pvc-raise-cap: color-mix(in srgb, var(--pvc-text) 10%, var(--pvc-elevated)); --pvc-raise-edge: color-mix(in srgb, var(--pvc-raise-cap) 66%, var(--pvc-text));
+  --pvc-raise-line: 0px; --pvc-raise-y: -2px; --pvc-raise-depth: 3px;
+  position: relative !important; overflow: visible !important; border: 0 !important; border-radius: 15px !important; background: var(--pvc-raise-cap) !important; outline-offset: 4px !important;
+  transform: translateY(var(--pvc-raise-y)) !important;
+  box-shadow: 0 0 0 var(--pvc-raise-line) var(--pvc-raise-edge), 0 var(--pvc-raise-depth) 0 var(--pvc-raise-line) var(--pvc-raise-edge) !important;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 150ms ease-out !important;
+}
+/* The clickable area stays where it is while the button travels, so its edge never flickers and a press never misses. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc)::before { content: "" !important; position: absolute !important; inset: calc(-3px - var(--pvc-raise-y)) 0 calc(-3px + var(--pvc-raise-y)) !important; border-radius: 15px !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:is(.pvc-modal-btn-primary, .pvc-tb-on):not(#pvc) { --pvc-raise-cap: var(--pvc-accent); --pvc-raise-edge: color-mix(in srgb, var(--pvc-accent) 52%, var(--pvc-accent-on)); }
+@media (hover: hover) {
+  :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):hover { --pvc-raise-y: -3px; --pvc-raise-depth: 4px; }
+}
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):active { --pvc-raise-y: 1px; --pvc-raise-depth: 0px; }
+/* Nothing to press: it lies flat. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):disabled { --pvc-raise-y: 0px; --pvc-raise-depth: 0px; }
+/* Reduced motion: the raised shape stays, the travel goes. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):not(:disabled) { --pvc-raise-y: -2px; --pvc-raise-depth: 3px; transition: none !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):active { --pvc-raise-cap: var(--pvc-raise-edge); }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-contrast .pvc-raise:not(#pvc) { --pvc-raise-line: 1px; --pvc-raise-edge: var(--pvc-muted); }
+
+/* eslam-hany/strange-goose-48, only its focus lines (user design, 22 Dec 2026): they grow from the right in the theme colour.
+   One-line fields use the lower line alone. High contrast keeps its focus ring as well. */
+.pvc-line { position: relative !important; display: block !important; flex: 1 1 auto !important; min-width: 0 !important; }
+.pvc-line > * { display: block !important; }
+.pvc-line::before, .pvc-line::after { content: "" !important; position: absolute !important; z-index: 1 !important; right: 8px !important; height: 2px !important; border-radius: 1px !important; background: var(--pvc-accent-ink) !important; transform: scaleX(0) !important; transform-origin: right center !important; transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1) !important; pointer-events: none !important; }
+.pvc-line::before { top: 0 !important; width: 35% !important; }
+.pvc-line::after { bottom: 0 !important; left: 8px !important; }
+.pvc-line-one::before { display: none !important; }
+.pvc-line:focus-within::before, .pvc-line:focus-within::after { transform: scaleX(1) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal):not(.pvc-a11y-contrast) .pvc-line > :is(input, textarea):not(#pvc):focus-visible { outline: none !important; box-shadow: none !important; }
+:is(#pvc-controller-popup, #pvc-error-modal).pvc-a11y-reduce-motion .pvc-line::before, :is(#pvc-controller-popup, #pvc-error-modal).pvc-a11y-reduce-motion .pvc-line::after { transition: none !important; }
+
+/* Nawsome/slimy-tiger-93: five 4px squares on a 5px grid. The same path, moved with transform instead of left/top. */
+.pvc-loading-grid { position: relative !important; display: inline-block !important; flex: 0 0 19px !important; width: 19px !important; height: 14px !important; vertical-align: middle !important; }
+.pvc-loading-grid[hidden] { display: none !important; }
+.pvc-loading-grid > i { position: absolute !important; top: 0 !important; left: 0 !important; width: 4px !important; height: 4px !important; border-radius: 2px !important; background: currentColor !important; animation: 2.4s ease-in-out 0.2s infinite !important; }
+.pvc-loading-grid { color: var(--pvc-accent-ink) !important; }
+button > .pvc-loading-grid { color: inherit !important; }
+.pvc-loading-grid > i:nth-child(1) { transform: translate(0, 0); animation-name: pvc-square1 !important; }
+.pvc-loading-grid > i:nth-child(2) { transform: translate(0, 5px); animation-name: pvc-square2 !important; }
+.pvc-loading-grid > i:nth-child(3) { transform: translate(5px, 5px); animation-name: pvc-square3 !important; }
+.pvc-loading-grid > i:nth-child(4) { transform: translate(10px, 5px); animation-name: pvc-square4 !important; }
+.pvc-loading-grid > i:nth-child(5) { transform: translate(15px, 5px); animation-name: pvc-square5 !important; }
+@keyframes pvc-square1 { 0% { transform: translate(0, 0); } 8.333%, 100% { transform: translate(0, 5px); } }
+@keyframes pvc-square2 { 0% { transform: translate(0, 5px); } 8.333% { transform: translate(0, 10px); } 16.67% { transform: translate(5px, 10px); } 25%, 83.33% { transform: translate(5px, 5px); } 91.67% { transform: translate(5px, 0); } 100% { transform: translate(0, 0); } }
+@keyframes pvc-square3 { 0%, 16.67%, 91.67%, 100% { transform: translate(5px, 5px); } 25% { transform: translate(5px, 0); } 33.33% { transform: translate(10px, 0); } 41.67%, 66.67% { transform: translate(10px, 5px); } 75% { transform: translate(10px, 10px); } 83.33% { transform: translate(5px, 10px); } }
+@keyframes pvc-square4 { 0%, 33.33% { transform: translate(10px, 5px); } 41.67% { transform: translate(10px, 10px); } 50% { transform: translate(15px, 10px); } 58.33%, 100% { transform: translate(15px, 5px); } }
+@keyframes pvc-square5 { 0%, 50% { transform: translate(15px, 5px); } 58.33% { transform: translate(15px, 0); } 66.67% { transform: translate(10px, 0); } 75%, 100% { transform: translate(10px, 5px); } }
+.pvc-wait-row { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
+.pvc-wait-row > :last-child { flex: 1 1 auto !important; min-width: 0 !important; }
+#pvc-controller-popup #pvc-realtime-res-container .pvc-loading-grid + .pvc-info-value { flex: 1 1 auto !important; }

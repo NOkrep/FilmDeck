@@ -37,8 +37,11 @@ try{
     const shared=await driver.evaluate(page,()=>document.getElementById('pvc-dynamic-quality-container').textContent.includes('same playlist'));
     assert.equal(shared,kind==='shared');
     await driver.evaluate(page,()=>{const b=[...document.querySelectorAll('#pvc-dynamic-quality-container button')].find(b=>b.textContent==='480p');b.click();});
+    // The squares turn only while the request is open (user design, 22 Dec 2026).
+    if(kind==='shared')await until(driver,page,()=>/Pending|waiting/.test(document.getElementById('pvc-quality-status').textContent)&&['pvc-quality-wait','pvc-tb-quality-wait'].every(id=>!document.getElementById(id).hidden),'the squares show the open request in both layouts');
     if(kind==='distinct')await until(driver,media,()=>document.querySelector('video').videoHeight===480,'distinct playlist decodes requested resolution');
     else await until(driver,page,()=>/Not confirmed/.test(document.getElementById('pvc-quality-status').textContent),'shared playlist stays unconfirmed');
+    if(kind==='shared')assert.ok(await driver.evaluate(page,()=>['pvc-quality-wait','pvc-tb-quality-wait'].every(id=>document.getElementById(id).hidden)),'and stop with it');
     const result=await driver.evaluate(page,()=>({confirmed:[...document.querySelectorAll('#pvc-dynamic-quality-container [aria-pressed="true"]')].map(n=>n.textContent)}));
     result.height=await driver.evaluate(media,()=>document.querySelector('video').videoHeight);
     if(kind==='shared'){assert.equal(result.height,720);assert.equal(result.confirmed.includes('480p'),false);}

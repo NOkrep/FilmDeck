@@ -542,10 +542,11 @@ function puhuRetryHarness(){
   h.context.targetPuhuSmilLevel=null;h.context.smoothPlayerSourceSwitch=(...args)=>switches.push(args);
   h.window.location={reload:()=>reloads++};
   const button={hidden:true,disabled:false,attributes:{},setAttribute(k,v){this.attributes[k]=v;}};
-  h.context.document.getElementById=id=>id==='pvc-puhu-retry-source-btn'?button:null;
+  const waits={'pvc-puhu-retry-wait':{hidden:true},'pvc-tb-retry-wait':{hidden:true}};
+  h.context.document.getElementById=id=>id==='pvc-puhu-retry-source-btn'?button:waits[id]||null;
   h.context.event={stopPropagation:()=>stops++};
   vm.runInContext(section('  async function switchToPuhuMncdnDirectly','  let lastPingStatus'),h.context);
-  return {...h,button,player,switches,get reloads(){return reloads;},get stops(){return stops;}};
+  return {...h,button,waits,player,switches,get reloads(){return reloads;},get stops(){return stops;}};
 }
 
 test('the manual Puhu source retry is visible alongside declared quality controls and stays hidden on other hosts, DRM or remote presentation',()=>{
@@ -580,11 +581,12 @@ test('Puhu retry allows another manual attempt after its reload fallback but nev
 test('concurrent retry clicks send one request and discard a response after player replacement',async()=>{
   const h=puhuRetryHarness();let finish,requests=0;
   h.context.fetch=()=>{requests++;return new Promise(resolve=>{finish=resolve;});};
-  const pending=h.run('retryPuhuSource(event)');assert.equal(h.button.disabled,true);
+  const waiting=()=>Object.values(h.waits).map(item=>!item.hidden);
+  const pending=h.run('retryPuhuSource(event)');assert.equal(h.button.disabled,true);assert.deepEqual(waiting(),[true,true],'both layouts show the wait');
   assert.equal(await h.run('retryPuhuSource(event)'),false);assert.equal(requests,1);
   h.video.parentElement={player:{currentTime(){},playbackRate(){}}};h.context.activePlayer=h.video.parentElement.player;
   finish({ok:true,json:async()=>({data:{video_url:'https://stream.mncdn.com/media/720p.smil/playlist.m3u8'}})});
-  await pending;h.flush();assert.equal(h.switches.length,0);assert.equal(h.reloads,0);assert.equal(h.button.disabled,false);
+  await pending;h.flush();assert.equal(h.switches.length,0);assert.equal(h.reloads,0);assert.equal(h.button.disabled,false);assert.deepEqual(waiting(),[false,false]);
 });
 
 test('one-level HLS inventory is augmented with the actual source menu without an extra observed-only option', () => {
