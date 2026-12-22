@@ -12,6 +12,7 @@ function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'filmdeck-contract-'));
   const paths = checkExtension(root).runtimeFiles.concat(['package.json','package-lock.json','README.md','LICENSE','THIRD_PARTY_NOTICES.md']);
   for (const name of new Set(paths)) { fs.mkdirSync(path.dirname(path.join(dir,name)),{recursive:true});fs.copyFileSync(path.join(root,name),path.join(dir,name)); }
+  fs.cpSync(path.join(root,'src'),path.join(dir,'src'),{recursive:true});
   t.after(()=>{assert.equal(path.dirname(dir),os.tmpdir());assert.ok(path.basename(dir).startsWith('filmdeck-contract-'));fs.rmSync(dir,{recursive:true});});
   return dir;
 }

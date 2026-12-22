@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
+const {buildEngine, readText} = require('./build-engine.cjs');
 
 function versionParts(value) {
   if (!/^(0|[1-9]\d*)(\.(0|[1-9]\d*)){0,3}$/.test(value)) throw Error('Version must contain 1–4 canonical numeric parts.');
@@ -28,6 +29,7 @@ function checkExtension(root, {tag, baseVersion, trackedFiles = []} = {}) {
       || !readme.includes('either version 3 of the License, or') || !readme.includes('(at your option) any later version')) throw Error('README must carry the copyright holder and the GPL-3.0-or-later notice.');
   if (!read('THIRD_PARTY_NOTICES.md').trim()) throw Error('Third-party license notices must be retained.');
   if (read('injected.js').match(/const EXTENSION_VERSION = '([^']+)'/)?.[1] !== version) throw Error('Engine version differs from manifest.');
+  if (readText(path.join(root, 'injected.js')) !== buildEngine(root)) throw Error('injected.js differs from src/engine. Make the change in src/engine, then run: npm run build');
   if (!read('README.md').split('\n')[0].includes(`(v${version} `)) throw Error('README version differs from manifest.');
   // A label such as -pre_release is allowed; the version it names must still be exact.
   if (tag && !(tag === `v${version}` || (tag.startsWith(`v${version}-`) && /^[A-Za-z0-9._-]+$/.test(tag.slice(version.length + 2))))) throw Error('Version tag differs from manifest.');
