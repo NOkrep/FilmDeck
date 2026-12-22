@@ -41,16 +41,29 @@
     }
     return target;
   }
+  // The fill behind "on" and "chosen" controls: 18% of the accent over the background, less where text on it would drop below 4.5.
+  function uiAccentFill(background, accent, inks) {
+    const rgb = value => value.slice(1).match(/../g).map(part => parseInt(part, 16));
+    const start = rgb(background), end = rgb(accent);
+    for (let share = 18; share > 0; share--) {
+      const mixed = '#' + start.map((value, i) => Math.round(value + (end[i] - value) * share / 100).toString(16).padStart(2, '0')).join('');
+      if (inks.every(ink => uiColorContrast(ink, mixed) >= 4.5)) return mixed;
+    }
+    return background;
+  }
   const UI_THEMES = ['standard', 'light', 'oled'].flatMap(family => UI_THEME_DEFINITIONS.filter(theme => theme[1] === family))
     .map(([id, family, scheme, bg, surface, elevated, border, text, muted, accent]) => {
     const backgrounds = [bg, surface, elevated];
+    const accentInk = uiReadableColor(accent, backgrounds);
+    const success = uiReadableColor('#34d399', backgrounds), warning = uiReadableColor('#f59e0b', backgrounds);
     return { id, family, scheme, name: id[0].toUpperCase() + id.slice(1), colors: {
       bg, surface, elevated, text, accent,
       border: uiReadableColor(border, backgrounds, 3),
       muted: uiReadableColor(muted, backgrounds),
-      'accent-ink': uiReadableColor(accent, backgrounds),
+      'accent-ink': accentInk,
+      'accent-fill': uiAccentFill(bg, accent, [accentInk, success, warning]),
       'accent-on': uiColorContrast('#111111', accent) >= uiColorContrast('#ffffff', accent) ? '#111111' : '#ffffff',
-      success: uiReadableColor('#34d399', backgrounds), warning: uiReadableColor('#f59e0b', backgrounds),
+      success, warning,
       danger: uiReadableColor('#f43f5e', backgrounds)
     } };
   });

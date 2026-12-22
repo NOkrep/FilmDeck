@@ -221,9 +221,12 @@
   }
 
   function toolbarPopoverAnchor(name) {
-    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', loop: 'pvc-tb-loop', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
+    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', loop: 'pvc-tb-loop-arrow', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
       subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme', sources: 'pvc-tb-sources' }[name]);
   }
+  // A button that is one part of a control (rewind, step and forward; the loop control) opens its popover for the whole
+  // control: the control gets the open look and the popover lines up with it. Focus and aria-expanded stay on the button.
+  function toolbarPopoverFrame(anchor) { return anchor.closest('.pvc-tb-seek, .pvc-tb-loop') || anchor; }
   // One strip at a time under the bar: a pending alert (no video found, then the frame-loss question) takes
   // the place of the group's own strip until it is resolved, in every group. Alerts mirror the classic panel.
   function updateToolbarStrips() {
@@ -276,7 +279,7 @@
     if (!toolbarOpenPopover) return;
     updateToolbarSide();
     const { panel, anchor } = toolbarOpenPopover;
-    const root = document.getElementById('pvc-toolbar').getBoundingClientRect(), at = anchor.getBoundingClientRect();
+    const root = document.getElementById('pvc-toolbar').getBoundingClientRect(), at = toolbarPopoverFrame(anchor).getBoundingClientRect();
     const viewportWidth = visibleViewport().width;
     let start = panel.id === 'pvc-tb-pop-groups' ? at.right - panel.offsetWidth : at.left;
     // In Settings the open popover sits beside Help instead of covering it (TOOLBAR_REDESIGN.md).
@@ -287,10 +290,11 @@
     }
     const left = toolbarPopoverLeft(start, panel.offsetWidth, root.left, viewportWidth, EDGE_MARGIN);
     panel.style.setProperty('left', `${left}px`, 'important');
-    // B3 link: a short accent line on the popover's edge, right under (or over) the button that opened it.
+    // B3 link: an accent line on the popover's edge, under (or over) the button that opened it, from the button's left end
+    // like the line on the button itself.
     if (panel.id === 'pvc-tb-pop-groups') { panel.removeAttribute('data-pvc-linked'); return; }
     const linkWidth = Math.max(16, Math.min(at.width - 16, 72)), corner = 16;
-    const linkLeft = Math.max(corner, Math.min(at.left - root.left - left + (at.width - linkWidth) / 2, panel.offsetWidth - corner - linkWidth));
+    const linkLeft = Math.max(corner, Math.min(at.left - root.left - left + Math.min(8, (at.width - linkWidth) / 2), panel.offsetWidth - corner - linkWidth));
     panel.style.setProperty('--pvc-tb-link-left', `${Math.round(linkLeft)}px`);
     panel.style.setProperty('--pvc-tb-link-width', `${Math.round(linkWidth)}px`);
     panel.setAttribute('data-pvc-linked', '');
@@ -299,7 +303,7 @@
     if (!toolbarOpenPopover) return;
     const { panel, anchor } = toolbarOpenPopover;
     toolbarOpenPopover = null;
-    panel.hidden = true; anchor.setAttribute('aria-expanded', 'false');
+    panel.hidden = true; anchor.setAttribute('aria-expanded', 'false'); toolbarPopoverFrame(anchor).classList.remove('pvc-tb-open');
     panel.querySelectorAll('.pvc-tb-listbox').forEach(list => { list.hidden = true; });
     panel.querySelectorAll('[aria-haspopup="listbox"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
     document.removeEventListener('pointerdown', onToolbarOutsidePointer, true);
@@ -317,7 +321,7 @@
     if (toolbarOpenPopover?.panel === panel) { closeToolbarPopover(); return; }
     closeToolbarPopover();
     toolbarOpenPopover = { panel, anchor };
-    panel.hidden = false; anchor.setAttribute('aria-expanded', 'true');
+    panel.hidden = false; anchor.setAttribute('aria-expanded', 'true'); toolbarPopoverFrame(anchor).classList.add('pvc-tb-open');
     if (name === 'subtiming') renderSubtitleLines(document.getElementById('pvc-tb-sub-lines'), document.getElementById('pvc-tb-sub-line-search')?.value || '');
     syncToolbar(); placeToolbarPopover();
     document.addEventListener('pointerdown', onToolbarOutsidePointer, true);

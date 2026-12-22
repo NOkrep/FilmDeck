@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.13.7
+ * injected.css - FilmDeck by NOk v0.8.13.8
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -14,6 +14,7 @@
   --pvc-muted: #a2b6c0;
   --pvc-accent: #6099b9;
   --pvc-accent-ink: #92bfd5;
+  --pvc-accent-fill: #192c35;
   --pvc-scheme: dark;
   --pvc-accent-on: #0a1418;
   --pvc-success: #34d399;
@@ -1102,6 +1103,7 @@
   --pvc-muted: #e2edf2 !important;
   --pvc-accent: #92bfd5 !important;
   --pvc-accent-ink: #bfe8ff !important;
+  --pvc-accent-fill: #212c37 !important;
 }
 #pvc-controller-popup.pvc-a11y-contrast .pvc-hud-tab[aria-selected="true"],
 #pvc-controller-popup.pvc-a11y-contrast .pvc-hud-tab[aria-selected="true"] span { color: var(--pvc-accent-on, #0a1418) !important; background: var(--pvc-accent) !important; }
@@ -1319,14 +1321,15 @@
 #pvc-toolbar .pvc-tb-chip { padding: 6px 9px !important; }
 #pvc-toolbar .pvc-tb-chip > .pvc-ui-icon:last-child { width: 12px !important; height: 12px !important; flex-basis: 12px !important; color: var(--pvc-muted) !important; }
 #pvc-toolbar .pvc-tb-group { display: inline-flex !important; align-items: center !important; gap: 4px !important; }
-#pvc-toolbar .pvc-tb-icon.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+/* One look per meaning (user choice, 23 Dec 2026). "On" and the current group: a flat fill with a ring. "Open" is at "The link" below. */
+#pvc-toolbar :is(.pvc-tb-icon, .pvc-tb-toggle, .pvc-tb-loop-icon).pvc-tb-on, #pvc-toolbar .pvc-tb-bar .pvc-tb-mode { background: var(--pvc-accent-fill) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
 #pvc-toolbar .pvc-tb-seek { display: inline-flex !important; align-items: center !important; padding: 2px !important; border: 1px solid var(--pvc-border) !important; border-radius: 16px !important; }
 #pvc-toolbar .pvc-tb-seek .pvc-tb-icon { padding: 5px 7px !important; border-radius: 13px !important; }
 #pvc-toolbar .pvc-tb-step { padding: 5px 8px !important; border-radius: 13px !important; gap: 4px !important; font-weight: 650 !important; background: color-mix(in srgb, var(--pvc-text) 12%, transparent) !important; }
 #pvc-toolbar .pvc-tb-step .pvc-ui-icon { width: 11px !important; height: 11px !important; flex-basis: 11px !important; color: var(--pvc-muted) !important; }
 #pvc-toolbar .pvc-tb-pending { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
-#pvc-toolbar .pvc-tb-mode { padding: 6px 10px !important; gap: 8px !important; font-weight: 650 !important; color: var(--pvc-accent-ink) !important; background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 70%, transparent) !important; border-radius: 18px !important; }
-#pvc-toolbar .pvc-tb-mode:hover { background: color-mix(in srgb, var(--pvc-accent) 28%, transparent) !important; }
+#pvc-toolbar .pvc-tb-mode { padding: 6px 10px !important; gap: 8px !important; font-weight: 650 !important; border-radius: 18px !important; }
+#pvc-toolbar .pvc-tb-bar .pvc-tb-mode:hover { background: color-mix(in srgb, var(--pvc-accent) 28%, transparent) !important; }
 #pvc-toolbar .pvc-tb-mode-icon { display: inline-flex !important; }
 #pvc-toolbar .pvc-tb-dots { display: inline-flex !important; align-items: center !important; gap: 3px !important; padding-left: 2px !important; }
 #pvc-toolbar .pvc-tb-dots > span { width: 5px !important; height: 5px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 35%, transparent) !important; }
@@ -1335,7 +1338,6 @@
 #pvc-toolbar .pvc-tb-bar .pvc-tb-note { white-space: nowrap !important; padding: 0 4px !important; }
 /* Accessibility switches: a chip with a small track; on uses the accent like the classic switches. */
 #pvc-toolbar .pvc-tb-toggle { padding: 5px 7px 5px 10px !important; gap: 7px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
-#pvc-toolbar .pvc-tb-toggle.pvc-tb-on { color: var(--pvc-accent-ink) !important; background: color-mix(in srgb, var(--pvc-accent) 14%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
 #pvc-toolbar .pvc-tb-switch { position: relative !important; flex: 0 0 26px !important; width: 26px !important; height: 15px !important; border-radius: 8px !important; background: color-mix(in srgb, var(--pvc-text) 22%, transparent) !important; transition: background-color 150ms ease-out !important; }
 #pvc-toolbar .pvc-tb-switch::after { content: "" !important; position: absolute !important; top: 2px !important; left: 2px !important; width: 11px !important; height: 11px !important; border-radius: 50% !important; background: var(--pvc-text) !important; transition: transform 150ms ease-out !important; }
 #pvc-toolbar .pvc-tb-on > .pvc-tb-switch { background: var(--pvc-accent) !important; }
@@ -1371,7 +1373,10 @@
 #pvc-toolbar #pvc-tb-pop-quality { width: 300px !important; }
 #pvc-toolbar .pvc-tb-grouplist { padding: 4px !important; gap: 2px !important; width: max-content !important; }
 #pvc-toolbar .pvc-tb-group-item { width: 100% !important; gap: 8px !important; padding: 7px 10px 7px 8px !important; border-radius: 9px !important; font-weight: 650 !important; font-size: 12px !important; }
-#pvc-toolbar .pvc-tb-group-item.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 20%, transparent) !important; color: var(--pvc-accent-ink) !important; }
+/* "Chosen", one row of several: the same fill without a ring, in every list. */
+:is(#pvc-toolbar, .pvc-er-host) :is(.pvc-tb-group-item, .pvc-tb-option, .pvc-tb-radio, .pvc-tb-src-row).pvc-tb-on { background: var(--pvc-accent-fill) !important; }
+:is(#pvc-toolbar, .pvc-er-host) :is(.pvc-tb-group-item, .pvc-tb-option, .pvc-tb-radio).pvc-tb-on, :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row.pvc-tb-on .pvc-tb-src-name { color: var(--pvc-accent-ink) !important; font-weight: 650 !important; }
+:is(#pvc-toolbar, .pvc-er-host) :is(.pvc-tb-radio, .pvc-tb-src-row).pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-accent-fill) !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card + .pvc-tb-card { padding-top: 10px !important; border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card-head > span:first-child, #pvc-toolbar .pvc-tb-help-title { color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; }
@@ -1440,8 +1445,6 @@
 #pvc-toolbar .pvc-tb-list { display: flex !important; flex-direction: column !important; gap: 2px !important; }
 #pvc-toolbar .pvc-tb-radio { gap: 9px !important; padding: 6px 8px !important; border-radius: 7px !important; font-size: 12px !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-radio-mark { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid var(--pvc-muted) !important; }
-#pvc-toolbar .pvc-tb-radio.pvc-tb-on { color: var(--pvc-accent-ink) !important; font-weight: 650 !important; }
-#pvc-toolbar .pvc-tb-radio.pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-elevated) !important; }
 #pvc-toolbar .pvc-tb-filter { display: grid !important; grid-template-columns: 96px 1fr 38px !important; align-items: center !important; gap: 8px !important; font-size: 11px !important; }
 #pvc-toolbar .pvc-tb-filter-name { display: inline-flex !important; align-items: center !important; gap: 6px !important; color: var(--pvc-muted) !important; }
 #pvc-toolbar .pvc-tb-filter-name .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
@@ -1479,17 +1482,34 @@
 #pvc-toolbar .pvc-tb-list-head { padding: 6px 8px 3px !important; color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; }
 #pvc-toolbar .pvc-tb-option { width: 100% !important; gap: 8px !important; padding: 5px 8px !important; border-radius: 9px !important; font-size: 11.5px !important; }
 #pvc-toolbar .pvc-tb-option > span:last-child { overflow: hidden !important; text-overflow: ellipsis !important; }
-#pvc-toolbar .pvc-tb-option.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important; color: var(--pvc-accent-ink) !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-option.pvc-tb-on::after { content: "✓" !important; margin-left: auto !important; }
 #pvc-toolbar .pvc-tb-option-dot { flex: 0 0 10px !important; width: 10px !important; height: 10px !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--pvc-border) !important; }
 #pvc-toolbar .pvc-tb-stepper { display: inline-flex !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
 #pvc-toolbar .pvc-tb-round { width: 24px !important; height: 24px !important; justify-content: center !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; }
 #pvc-toolbar .pvc-tb-round .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
-/* The link: the open button takes the popover's colour with a short accent line under its label, and the
-   popover carries the same line on its edge right under that button. No arrows, no tip. */
-#pvc-toolbar .pvc-tb-chip, #pvc-toolbar .pvc-tb-step { position: relative !important; }
-#pvc-toolbar .pvc-tb-bar [data-pvc-popover][aria-expanded="true"] { background: var(--pvc-bg) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important; }
-#pvc-toolbar .pvc-tb-bar [data-pvc-popover][aria-expanded="true"]::after { content: "" !important; position: absolute !important; left: 50% !important; bottom: 3px !important; width: 18px !important; height: 2px !important; margin-left: -9px !important; border-radius: 1px !important; background: var(--pvc-accent-ink) !important; }
+/* The link (user design, 23 Dec 2026). Whatever is open looks the same, a single button, a control of several buttons (seeking,
+   subtitle timing, loop) or a list button: a ring whose lower edge thickens in the left curve and thins back into it near the right end, with the colour rising
+   from there. The popover carries a line on its edge from the same left end. No arrows, no tip. */
+#pvc-toolbar :is(.pvc-tb-chip, .pvc-tb-step, .pvc-tb-mode, .pvc-tb-select) { position: relative !important; }
+#pvc-toolbar :is(.pvc-tb-open, .pvc-tb-select[aria-expanded="true"]):not(#pvc) {
+  color: var(--pvc-accent-ink) !important; border-color: color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important;
+  background: linear-gradient(19deg, color-mix(in srgb, var(--pvc-accent) 34%, var(--pvc-bg)) 10%, color-mix(in srgb, var(--pvc-accent-fill) 78%, var(--pvc-bg)) calc(10% + 9px), color-mix(in srgb, var(--pvc-accent-fill) 28%, var(--pvc-bg)) calc(10% + 31px)) !important;
+}
+/* The crescent is the button's own shape moved up. The mask keeps its left part, cuts the rest into a wedge, and shades both
+   ends: the full colour stands only in the middle. */
+#pvc-toolbar :is(.pvc-tb-open, .pvc-tb-select[aria-expanded="true"])::after {
+  content: "" !important; position: absolute !important; inset: 0 !important; margin: 0 !important; border-radius: inherit !important; pointer-events: none !important;
+  box-shadow: inset 0 -2.6px 0 var(--pvc-accent-ink) !important;
+  --pvc-tb-wedge: linear-gradient(90deg, rgb(0 0 0 / 0.3), #000 42%, #000 58%, rgb(0 0 0 / 0.3)), linear-gradient(#000, #000) 0 0 / min(24px, 35%) 100% no-repeat, linear-gradient(to top right, #000 calc(50% - 0.4px), transparent calc(50% + 0.4px)) right 5px bottom 0 / calc(100% - 5px - min(24px, 35%)) 2.6px no-repeat;
+  -webkit-mask: var(--pvc-tb-wedge) !important; -webkit-mask-composite: source-in, source-over, source-over !important;
+  mask: var(--pvc-tb-wedge) !important; mask-composite: intersect, add, add !important;
+}
+#pvc-toolbar :is(.pvc-tb-open, .pvc-tb-select[aria-expanded="true"]):not(#pvc) :is(button, .pvc-ui-icon, .pvc-tb-loop-label, .pvc-tb-loop-dash) { color: var(--pvc-accent-ink) !important; }
+/* Controls of several buttons draw the ring with their border. The step between the arrows keeps its own outline inside
+   it, like the loop control's symbol. */
+#pvc-toolbar :is(.pvc-tb-seek, .pvc-tb-loop).pvc-tb-open:not(#pvc) { box-shadow: none !important; }
+#pvc-toolbar :is(.pvc-tb-seek, .pvc-tb-loop).pvc-tb-open::after { inset: -1px !important; }
+#pvc-toolbar .pvc-tb-open > .pvc-tb-step:not(#pvc) { background: var(--pvc-accent-fill) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
 #pvc-toolbar .pvc-tb-popover[data-pvc-linked]::before { content: "" !important; position: absolute !important; top: -1px !important; left: var(--pvc-tb-link-left, 16px) !important; width: var(--pvc-tb-link-width, 40px) !important; height: 2.5px !important; border-radius: 2px !important; background: var(--pvc-accent-ink) !important; }
 #pvc-toolbar.pvc-tb-above .pvc-tb-popover[data-pvc-linked]::before { top: auto !important; bottom: -1px !important; }
 /* A short rise as a popover opens; none with Reduce motion. */
@@ -1565,11 +1585,9 @@
 #pvc-toolbar .pvc-tb-loop-dash { color: var(--pvc-muted) !important; padding: 0 1px !important; }
 #pvc-toolbar .pvc-tb-loop-arrow { padding: 4px 3px !important; border-radius: 10px !important; }
 #pvc-toolbar .pvc-tb-loop-arrow .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; color: var(--pvc-muted) !important; }
-#pvc-toolbar .pvc-tb-loop-icon.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
 #pvc-toolbar .pvc-tb-loop-icon[aria-disabled="true"] { opacity: 0.4 !important; cursor: default !important; }
 #pvc-toolbar .pvc-tb-loop-icon[aria-disabled="true"]:hover { background: none !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-bar.pvc-tb-loop-paused { opacity: 0.45 !important; }
-#pvc-toolbar .pvc-tb-loop[aria-expanded="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important; }
 #pvc-toolbar #pvc-tb-pop-loop { width: 264px !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-bar { position: relative !important; height: 18px !important; margin: 0 7px !important; touch-action: none !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-track { position: absolute !important; left: 0 !important; right: 0 !important; top: 8px !important; height: 2px !important; border-radius: 1px !important; background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; }
@@ -1588,7 +1606,9 @@
 #pvc-toolbar #pvc-tb-pop-sources { width: 300px !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-rows { display: flex !important; flex-direction: column !important; gap: 2px !important; max-height: 260px !important; overflow-y: auto !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row { display: flex !important; align-items: center !important; gap: 8px !important; width: 100% !important; box-sizing: border-box !important; min-height: 28px !important; padding: 4px !important; border-radius: 8px !important; font-size: 12px !important; }
-:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row.pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-elevated) !important; }
+/* On the filled row the quiet texts step up and the tag stands on the plain background, so both stay readable. */
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row.pvc-tb-on :is(.pvc-tb-src-sub, .pvc-tb-src-value > small) { color: color-mix(in srgb, var(--pvc-text) 80%, var(--pvc-accent-fill)) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row.pvc-tb-on .pvc-tb-src-tag { background: var(--pvc-bg) !important; }
 :is(#pvc-toolbar, .pvc-er-host) button.pvc-tb-src-row[aria-checked="true"] { cursor: default !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-text { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; gap: 2px !important; min-width: 0 !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-line { display: flex !important; align-items: center !important; gap: 5px !important; min-width: 0 !important; }
