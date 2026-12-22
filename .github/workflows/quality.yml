@@ -64,8 +64,6 @@ jobs:
         run: node tests/dialog-keyboard-browser.cjs --engine=${{ matrix.engine }}
       - name: Test panel volume against the real media level
         run: node tests/volume-mirror-browser.cjs --engine=${{ matrix.engine }}
-      - name: Test CDN measurement outcomes and their explanations
-        run: node tests/cdn-measure-browser.cjs --engine=${{ matrix.engine }}
       - name: Test native PiP and iframe user activation
         run: node tests/pip-browser.cjs --engine=${{ matrix.engine }}
       - name: Test real toolbar startup with strict Trusted Types
@@ -109,6 +107,10 @@ jobs:
         run: node tests/hls-early-attach-browser.cjs --engine=${{ matrix.engine }}
       - name: Test the ad marker cycle against real Video.js playback
         run: node tests/ad-lifecycle-browser.cjs --engine=${{ matrix.engine }}
+      - name: Test loop and A–B range in both layouts
+        run: node tests/loop-browser.cjs --engine=${{ matrix.engine }}
+      - name: Test source response times and their explanations
+        run: node tests/source-latency-browser.cjs --engine=${{ matrix.engine }}
 
   security:
     name: Dependency security

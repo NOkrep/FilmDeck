@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.8.8
+ * injected.css - FilmDeck by NOk v0.8.11.2
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -625,11 +625,11 @@
 #pvc-controller-popup .pvc-video-target-row[hidden] { display: none !important; }
 #pvc-controller-popup :is(#pvc-video-target, #pvc-audio-tracks-select, #pvc-sub-tracks-select) { min-width: 0 !important; width: 100% !important; min-height: 30px !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; border: 1px solid var(--pvc-border) !important; border-radius: 6px !important; }
 
-/* 6. Footer & Ping / İzinler / Hata Butonları */
+/* 6. Footer: İzinler / Hata Butonları */
 .pvc-menu-footer {
   display: grid !important;
-  grid-template-columns: 1fr 1fr 1.1fr !important;
-  gap: 4px !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
   padding-top: 10px !important;
   border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important;
 }
@@ -648,17 +648,6 @@
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-}
-
-.pvc-btn-emerald {
-  background: color-mix(in srgb, var(--pvc-success) 15%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--pvc-success) 30%, transparent) !important;
-  color: #34d399 !important;
-}
-
-.pvc-btn-emerald:hover {
-  background: color-mix(in srgb, var(--pvc-success) 30%, transparent) !important;
-  color: #ffffff !important;
 }
 
 .pvc-btn-sky {
@@ -782,12 +771,21 @@
 }
 
 .pvc-modal-header button {
-  background: transparent !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important;
   border: none !important;
-  color: var(--pvc-muted, #a2b6c0) !important;
+  border-radius: 50% !important;
+  color: var(--pvc-text, #edf2f3) !important;
   font-size: 16px !important;
   cursor: pointer !important;
+  transition: background-color 150ms ease-out !important;
 }
+.pvc-modal-header button:hover { background: color-mix(in srgb, var(--pvc-text) 14%, transparent) !important; }
 
 /* These dialogs live outside the HUD; their title icons keep the same compact alignment. */
 #pvc-permissions-modal .pvc-modal-header > span,
@@ -846,20 +844,41 @@
 }
 
 #pvc-error-modal .pvc-report-field {
-  position: relative !important; /* The invisible native checkbox must scroll with its row. */
-  display: block !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
   margin: 8px 0 !important;
   font-size: 12px !important;
+  line-height: 1.45 !important;
   color: var(--pvc-muted, #a2b6c0) !important;
 }
+#pvc-error-modal .pvc-report-check { color: var(--pvc-text) !important; cursor: pointer !important; }
+/* The comment field: one thin frame on the page colour, and a small counter under its right edge. */
+#pvc-error-modal #pvc-user-feedback-input {
+  display: block !important;
+  width: 100% !important;
+  min-height: 96px !important;
+  padding: 8px 10px !important;
+  border: 1px solid var(--pvc-border) !important;
+  border-radius: 8px !important;
+  background: var(--pvc-bg) !important;
+  color: var(--pvc-text) !important;
+  font: 400 12px/1.5 system-ui, sans-serif !important;
+  resize: vertical !important;
+}
+#pvc-error-modal #pvc-user-feedback-input:disabled { opacity: 0.6 !important; cursor: not-allowed !important; }
+#pvc-error-modal #pvc-comment-count { display: block !important; margin: 4px 0 8px !important; color: var(--pvc-muted) !important; font: 400 11px/1.4 system-ui, sans-serif !important; font-variant-numeric: tabular-nums !important; text-align: right !important; }
 
 #pvc-error-modal select {
-  margin-left: 8px !important;
+  min-width: 0 !important;
+  min-height: 30px !important;
+  padding: 0 6px 0 9px !important;
   background: var(--pvc-surface, #142127) !important;
   color: var(--pvc-text, #edf2f3) !important;
   border: 1px solid var(--pvc-border, #3d5661) !important;
-  border-radius: 6px !important;
-  padding: 4px !important;
+  border-radius: 8px !important;
+  font: 500 12px/1.4 system-ui, sans-serif !important;
 }
 
 #pvc-error-modal textarea {
@@ -889,28 +908,30 @@
   justify-content: flex-end !important;
 }
 
-.pvc-modal-btn-secondary {
-  background: var(--pvc-elevated) !important;
-  color: var(--pvc-text) !important;
-  border: none !important;
-  padding: 6px 12px !important;
-  border-radius: 6px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-}
-
+/* Dialog buttons: pills like the panel's; the main action carries the theme colour (user choice, 22 Dec 2026). Their raised edge: .pvc-raise. */
+.pvc-modal-btn-secondary,
 .pvc-modal-btn-primary {
-  color: var(--pvc-text) !important;
-  text-decoration: none !important;
-  padding: 6px 12px !important;
-  border-radius: 6px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 4px !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+  min-height: 30px !important;
+  padding: 5px 12px !important;
+  border: none !important;
+  border-radius: 15px !important;
+  background: color-mix(in srgb, var(--pvc-text) 8%, transparent) !important;
+  color: var(--pvc-text) !important;
+  font: 500 12px/18px system-ui, sans-serif !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: background-color 150ms ease-out !important;
 }
+.pvc-modal-btn-secondary:hover { background: color-mix(in srgb, var(--pvc-text) 14%, transparent) !important; }
+.pvc-modal-btn-primary { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; font-weight: 600 !important; }
+.pvc-modal-btn-primary:hover { background: color-mix(in srgb, var(--pvc-accent) 86%, var(--pvc-text)) !important; }
+#pvc-error-modal.pvc-a11y-contrast .pvc-modal-btn-primary,
+#pvc-error-modal.pvc-a11y-contrast .pvc-modal-btn-primary span { color: var(--pvc-accent-on) !important; }
 
 #pvc-controller-popup :focus-visible,
 #pvc-error-modal :focus-visible,
@@ -1018,7 +1039,6 @@
   bottom: -11px !important; border-radius: 0 10px 0 0 !important; box-shadow: 0 -5px 0 0 var(--pvc-surface) !important;
 }
 #pvc-controller-popup #pvc-menu-footer { flex-wrap: wrap !important; }
-#pvc-controller-popup #pvc-ping-btn { white-space: normal !important; overflow-wrap: anywhere !important; min-width: 0 !important; }
 #pvc-controller-popup .pvc-section-header { flex-wrap: wrap !important; gap: 4px !important; }
 #pvc-controller-popup .pvc-section-title-wrap { min-width: 0 !important; }
 #pvc-controller-popup .pvc-label { font-size: 12px !important; }
@@ -1114,17 +1134,6 @@
 #pvc-controller-popup .pvc-theme-swatches span { width: 22px !important; height: 14px !important; border: 1px solid var(--pvc-border) !important; border-radius: 4px !important; }
 #pvc-controller-popup #pvc-theme-contrast-note[hidden] { display: none !important; }
 
-/* Voxybuns/lucky-fireant-71: raised outline and pressed travel, without replacing button text nodes. */
-:is(#pvc-controller-popup, #pvc-error-modal) .pvc-raised-button {
-  border: 1px solid var(--pvc-border) !important; border-radius: 8px !important;
-  color: var(--pvc-text) !important; background: var(--pvc-elevated) !important;
-  box-shadow: 0 3px 0 var(--pvc-border) !important; transform: translateY(-2px) !important;
-  transition: transform 0.1s ease, box-shadow 0.1s ease !important;
-}
-:is(#pvc-controller-popup, #pvc-error-modal) .pvc-raised-button:hover { transform: translateY(-3px) !important; border-color: var(--pvc-accent-ink) !important; }
-:is(#pvc-controller-popup, #pvc-error-modal) .pvc-raised-button:active { transform: translateY(1px) !important; box-shadow: 0 0 0 var(--pvc-border) !important; }
-#pvc-controller-popup .pvc-raised-button:is(.pvc-active, .pvc-chip-active) { border-color: var(--pvc-accent-ink) !important; color: var(--pvc-accent-ink) !important; }
-
 /* gharsh11032000/brave-pug-20: outlined pill switch. Native input remains focusable and clickable. */
 #pvc-controller-popup .pvc-switch { position: relative !important; flex: 0 0 44px !important; width: 44px !important; height: 26px !important; }
 #pvc-controller-popup .pvc-switch input[type="checkbox"] { position: absolute !important; inset: 0 !important; margin: 0 !important; width: 44px !important; height: 26px !important; opacity: 0 !important; z-index: 1 !important; cursor: pointer !important; }
@@ -1135,10 +1144,12 @@
 #pvc-controller-popup .pvc-switch input:focus-visible + .pvc-switch-track { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 3px !important; }
 
 /* WhiteNervosa/green-donkey-82, variation of mrhyddenn: circular stroke/check animation. */
-#pvc-error-modal .pvc-check-input { position: absolute !important; width: 20px !important; height: 20px !important; opacity: 0 !important; cursor: pointer !important; }
-#pvc-error-modal .pvc-check-visual { position: relative !important; display: inline-block !important; width: 20px !important; height: 20px !important; vertical-align: middle !important; margin-right: 6px !important; pointer-events: none !important; }
-#pvc-error-modal .pvc-check-visual::before { content: "" !important; position: absolute !important; top: -14px !important; left: -14px !important; width: 48px !important; height: 48px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-accent) 14%, transparent) !important; opacity: 0 !important; transition: opacity 0.2s ease !important; }
-#pvc-error-modal .pvc-check-visual svg { width: 20px !important; height: 20px !important; fill: none !important; stroke: var(--pvc-muted) !important; stroke-width: 1.5 !important; stroke-linecap: round !important; stroke-linejoin: round !important; transition: stroke 0.2s ease !important; }
+/* The circle sits at the end of its row; the invisible native box lies exactly over it. */
+#pvc-error-modal .pvc-check { position: relative !important; flex: 0 0 20px !important; width: 20px !important; height: 20px !important; }
+#pvc-error-modal .pvc-check-input { position: absolute !important; inset: 0 !important; z-index: 1 !important; margin: 0 !important; width: 20px !important; height: 20px !important; opacity: 0 !important; cursor: pointer !important; }
+#pvc-error-modal .pvc-check-visual { position: relative !important; display: block !important; width: 20px !important; height: 20px !important; pointer-events: none !important; }
+#pvc-error-modal .pvc-check-visual::before { content: "" !important; position: absolute !important; top: -7px !important; left: -7px !important; width: 34px !important; height: 34px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-accent) 14%, transparent) !important; opacity: 0 !important; transition: opacity 0.2s ease !important; }
+#pvc-error-modal .pvc-check-visual svg { display: block !important; width: 20px !important; height: 20px !important; fill: none !important; stroke: var(--pvc-muted) !important; stroke-width: 1.5 !important; stroke-linecap: round !important; stroke-linejoin: round !important; transition: stroke 0.2s ease !important; }
 @media (hover: hover) {
   #pvc-error-modal .pvc-report-field:hover .pvc-check-visual::before { opacity: 1 !important; }
   #pvc-error-modal .pvc-report-field:hover .pvc-check-visual svg { stroke: var(--pvc-accent-ink) !important; }
@@ -1150,293 +1161,17 @@
 #pvc-error-modal .pvc-check-input:checked + .pvc-check-visual polyline { stroke-dashoffset: 42 !important; transition: stroke-dashoffset 0.2s linear 0.15s !important; }
 #pvc-error-modal .pvc-check-input:focus-visible + .pvc-check-visual { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 3px !important; }
 
-/* eslam-hany/strange-goose-48: offset outline and focus underline; visible labels retained. */
-#pvc-error-modal .pvc-feedback-frame { position: relative !important; display: block !important; margin-bottom: 4px !important; }
-#pvc-error-modal .pvc-feedback-frame::before,
-#pvc-error-modal .pvc-feedback-frame::after {
-  content: "" !important;
-  position: absolute !important;
-  right: 6px !important;
-  height: 2px !important;
-  background: var(--pvc-accent-ink) !important;
-  transform: scaleX(0) !important;
-  transform-origin: right center !important;
-  transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1) !important;
-  pointer-events: none !important;
-}
-#pvc-error-modal .pvc-feedback-frame::before { top: 0 !important; width: 35% !important; }
-#pvc-error-modal .pvc-feedback-frame::after { bottom: 0 !important; left: 6px !important; }
-#pvc-error-modal .pvc-feedback-frame:focus-within::before,
-#pvc-error-modal .pvc-feedback-frame:focus-within::after { transform: scaleX(1) !important; }
-#pvc-error-modal .pvc-feedback-field { display: block !important; border: 2px solid var(--pvc-border) !important; border-radius: 7px !important; box-shadow: 3px 3px 0 var(--pvc-border) !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; transition: box-shadow 0.2s ease !important; }
-#pvc-error-modal .pvc-feedback-field:focus { box-shadow: none !important; }
-/* A full-strength ring would hide the focus lines; the lines carry the indicator, high contrast keeps its own ring. */
-#pvc-error-modal:not(.pvc-a11y-contrast) .pvc-feedback-field:focus-visible { outline: 1px solid color-mix(in srgb, var(--pvc-accent-ink) 45%, transparent) !important; }
-#pvc-error-modal .pvc-feedback-field:disabled { box-shadow: none !important; cursor: not-allowed !important; }
-/* From Uiverse.io by Nawsome - Tags: loader */
-.pvc-loading-grid {
-  --square: 4px;
-  --offset: 5px;
-  --duration: 2.4s;
-  --delay: 0.2s;
-  --timing-function: ease-in-out;
-  --in-duration: 0.4s;
-  --in-delay: 0.1s;
-  --in-timing-function: ease-out;
-  width: calc( 3 * var(--offset) + var(--square));
-  height: calc( 2 * var(--offset) + var(--square));
-  padding: 0px;
-  margin-left: 3px;
-  margin-right: 3px;
-  margin-top: 2px;
-  margin-bottom: 2px;
-  position: relative;
-}
-
-.pvc-loading-grid i {
-  display: inline-block;
-  background: var(--pvc-accent-ink);
-    /*background: var(--text-color);*/
-    /*box-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);*/
-  border: none;
-  border-radius: 2px;
-  width: var(--square);
-  height: var(--square);
-  position: absolute;
-  padding: 0px;
-  margin: 0px;
-  font-size: 6pt;
-  color: var(--pvc-text);
-}
-
-.pvc-loading-grid i:nth-child(1) {
-  left: calc( 0 * var(--offset) );
-  top: calc( 0 * var(--offset) );
-  animation: pvc-square1 var(--duration) var(--delay) var(--timing-function) infinite,
-               pvc-squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
-}
-
-.pvc-loading-grid i:nth-child(2) {
-  left: calc( 0 * var(--offset) );
-  top: calc( 1 * var(--offset) );
-  animation: pvc-square2 var(--duration) var(--delay) var(--timing-function) infinite,
-              pvc-squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
-}
-
-.pvc-loading-grid i:nth-child(3) {
-  left: calc( 1 * var(--offset) );
-  top: calc( 1 * var(--offset) );
-  animation: pvc-square3 var(--duration) var(--delay) var(--timing-function) infinite,
-               pvc-squarefadein var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both;
-}
-
-.pvc-loading-grid i:nth-child(4) {
-  left: calc( 2 * var(--offset) );
-  top: calc( 1 * var(--offset) );
-  animation: pvc-square4 var(--duration) var(--delay) var(--timing-function) infinite,
-               pvc-squarefadein var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both;
-}
-
-.pvc-loading-grid i:nth-child(5) {
-  left: calc( 3 * var(--offset) );
-  top: calc( 1 * var(--offset) );
-  animation: pvc-square5 var(--duration) var(--delay) var(--timing-function) infinite,
-               pvc-squarefadein var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both;
-}
-
-@keyframes pvc-square1 {
-  0% {
-    left: calc( 0 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-
-  8.333% {
-    left: calc( 0 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  100% {
-    left: calc( 0 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-}
-
-@keyframes pvc-square2 {
-  0% {
-    left: calc( 0 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  8.333% {
-    left: calc( 0 * var(--offset) );
-    top: calc( 2 * var(--offset) );
-  }
-
-  16.67% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 2 * var(--offset) );
-  }
-
-  25.00% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  83.33% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  91.67% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-
-  100% {
-    left: calc( 0 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-}
-
-@keyframes pvc-square3 {
-  0%,100% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  16.67% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  25.00% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-
-  33.33% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-
-  41.67% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  66.67% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  75.00% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 2 * var(--offset) );
-  }
-
-  83.33% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 2 * var(--offset) );
-  }
-
-  91.67% {
-    left: calc( 1 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-}
-
-@keyframes pvc-square4 {
-  0% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  33.33% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  41.67% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 2 * var(--offset) );
-  }
-
-  50.00% {
-    left: calc( 3 * var(--offset) );
-    top: calc( 2 * var(--offset) );
-  }
-
-  58.33% {
-    left: calc( 3 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  100% {
-    left: calc( 3 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-}
-
-@keyframes pvc-square5 {
-  0% {
-    left: calc( 3 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  50.00% {
-    left: calc( 3 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  58.33% {
-    left: calc( 3 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-
-  66.67% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 0 * var(--offset) );
-  }
-
-  75.00% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-
-  100% {
-    left: calc( 2 * var(--offset) );
-    top: calc( 1 * var(--offset) );
-  }
-}
-
-@keyframes pvc-squarefadein {
-  0% {
-    transform: scale(0.75);
-    opacity: 0.0;
-  }
-
-  100% {
-    transform: scale(1.0);
-    opacity: 1.0;
-  }
-}
-
-.pvc-loading-grid { display: inline-block; vertical-align: middle; }
-#pvc-controller-popup .pvc-btn-emerald { color: var(--pvc-success) !important; }
 #pvc-controller-popup .pvc-btn-sky { color: var(--pvc-accent-ink) !important; }
 #pvc-controller-popup .pvc-btn-amber { color: var(--pvc-warning) !important; }
-#pvc-controller-popup :is(.pvc-btn-emerald, .pvc-btn-sky, .pvc-btn-amber):hover { color: var(--pvc-text) !important; background: var(--pvc-elevated) !important; }
+#pvc-controller-popup :is(.pvc-btn-sky, .pvc-btn-amber):hover { color: var(--pvc-text) !important; background: var(--pvc-elevated) !important; }
 #pvc-controller-popup .pvc-icon-btn.pvc-close:hover { color: var(--pvc-danger) !important; }
-:is(#pvc-controller-popup, #pvc-error-modal).pvc-a11y-reduce-motion .pvc-raised-button { transform: none !important; transition: none !important; }
 #pvc-controller-popup.pvc-a11y-reduce-motion .pvc-switch-track::before,
 #pvc-controller-popup.pvc-a11y-reduce-motion .pvc-switch-track,
 #pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual path,
 #pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual polyline,
 #pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-input:checked + .pvc-check-visual path,
 #pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-input:checked + .pvc-check-visual polyline,
-#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual::before,
-#pvc-error-modal.pvc-a11y-reduce-motion .pvc-feedback-frame::before,
-#pvc-error-modal.pvc-a11y-reduce-motion .pvc-feedback-frame::after { transition: none !important; }
+#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual::before { transition: none !important; }
 #pvc-controller-popup #pvc-frame-loss-notice { padding: 8px 10px !important; margin-bottom: 8px !important; border: 1px solid color-mix(in srgb, var(--pvc-warning) 40%, transparent) !important; border-radius: 6px !important; background: color-mix(in srgb, var(--pvc-warning) 12%, transparent) !important; }
 #pvc-controller-popup #pvc-frame-loss-text { margin: 0 0 8px !important; color: var(--pvc-text) !important; font-size: 11px !important; line-height: 1.4 !important; }
 #pvc-controller-popup .pvc-frame-loss-actions { display: flex !important; gap: 6px !important; }
@@ -1471,7 +1206,6 @@
 #pvc-controller-popup #pvc-sub-why[hidden] { display: none !important; }
 #pvc-controller-popup.pvc-a11y-reduce-motion .pvc-tooltip { transition: none !important; transform: none !important; }
 #pvc-controller-popup:is(.pvc-a11y-scale-125, .pvc-a11y-scale-150):not(.pvc-layout-toolbar) .pvc-tooltip { font-size: 14px !important; max-width: min(320px, calc(100vw - 16px)) !important; }
-#pvc-controller-popup.pvc-a11y-reduce-motion .pvc-loading-grid { display: none !important; }
 #pvc-controller-popup .pvc-val-badge { background: var(--pvc-surface) !important; }
 #pvc-controller-popup .pvc-audio-mode-btn.pvc-audio-active,
 #pvc-controller-popup .pvc-icon-btn.pvc-btn-active { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
@@ -1493,7 +1227,6 @@
 #pvc-controller-popup .pvc-quality-chip-btn { flex: 0 1 auto !important; }
 #pvc-controller-popup .pvc-quality-chip-btn.pvc-requested { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
 /* Footer: neutral like the other buttons; each keeps its colour only in the icon. */
-#pvc-controller-popup .pvc-btn-emerald .pvc-ui-icon { color: var(--pvc-success) !important; }
 #pvc-controller-popup .pvc-btn-sky .pvc-ui-icon { color: var(--pvc-accent-ink) !important; }
 #pvc-controller-popup .pvc-btn-amber .pvc-ui-icon { color: var(--pvc-warning) !important; }
 /* Stereo / Mono: two-choice segment (as .pvc-tb-segment). */
@@ -1586,15 +1319,15 @@
   background: var(--pvc-bg) !important;
   border: 1px solid var(--pvc-border) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
 }
-#pvc-toolbar button, #pvc-toolbar .pvc-tb-brand {
+:is(#pvc-toolbar, .pvc-er-host) button, #pvc-toolbar .pvc-tb-brand {
   all: unset !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important;
   gap: 6px !important; cursor: pointer !important; color: var(--pvc-text) !important; font: inherit !important;
   border-radius: 16px !important; white-space: nowrap !important;
   transition: background-color 150ms ease-out, color 150ms ease-out !important;
 }
-#pvc-toolbar .pvc-ui-icon { width: 16px !important; height: 16px !important; flex: 0 0 16px !important; }
-#pvc-toolbar button:hover, #pvc-toolbar .pvc-tb-brand:hover { background: color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
-#pvc-toolbar button:focus-visible, #pvc-toolbar .pvc-tb-brand:focus-visible, #pvc-toolbar select:focus-visible, #pvc-toolbar input:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-ui-icon { width: 16px !important; height: 16px !important; flex: 0 0 16px !important; }
+:is(#pvc-toolbar, .pvc-er-host) button:hover, #pvc-toolbar .pvc-tb-brand:hover { background: color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
+:is(#pvc-toolbar, .pvc-er-host) button:focus-visible, #pvc-toolbar .pvc-tb-brand:focus-visible, #pvc-toolbar select:focus-visible, #pvc-toolbar input:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
 #pvc-toolbar .pvc-tb-brand { font-weight: 650 !important; font-size: 14px !important; padding: 5px 8px !important; cursor: grab !important; border-radius: 14px !important; }
 #pvc-controller-popup.pvc-dragging #pvc-toolbar .pvc-tb-brand { cursor: grabbing !important; }
 #pvc-toolbar .pvc-tb-sep { flex: 0 0 1px !important; width: 1px !important; height: 18px !important; background: var(--pvc-border) !important; }
@@ -1614,7 +1347,7 @@
 #pvc-toolbar .pvc-tb-dots { display: inline-flex !important; align-items: center !important; gap: 3px !important; padding-left: 2px !important; }
 #pvc-toolbar .pvc-tb-dots > span { width: 5px !important; height: 5px !important; border-radius: 50% !important; background: color-mix(in srgb, var(--pvc-text) 35%, transparent) !important; }
 #pvc-toolbar .pvc-tb-dots > span.pvc-tb-on { width: 7px !important; height: 7px !important; background: var(--pvc-accent) !important; }
-#pvc-toolbar .pvc-tb-note { color: var(--pvc-muted) !important; font-size: 11px !important; font-weight: 400 !important; line-height: 1.4 !important; white-space: normal !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-note { color: var(--pvc-muted) !important; font-size: 11px !important; font-weight: 400 !important; line-height: 1.4 !important; white-space: normal !important; }
 #pvc-toolbar .pvc-tb-bar .pvc-tb-note { white-space: nowrap !important; padding: 0 4px !important; }
 /* Accessibility switches: a chip with a small track; on uses the accent like the classic switches. */
 #pvc-toolbar .pvc-tb-toggle { padding: 5px 7px 5px 10px !important; gap: 7px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
@@ -1644,8 +1377,8 @@
 /* Status strip and popovers: below the bar in the screen's upper half, above it in the lower half (offsets set by script). */
 #pvc-toolbar .pvc-tb-strip { position: absolute !important; right: 0 !important; display: flex !important; align-items: center !important; gap: 7px !important; padding: 5px 6px 5px 9px !important; border-radius: 14px !important; white-space: nowrap !important; background: var(--pvc-surface) !important; border: 1px solid var(--pvc-border) !important; color: var(--pvc-accent-ink) !important; font-size: 11px !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-strip .pvc-ui-icon { width: 14px !important; height: 14px !important; flex-basis: 14px !important; }
-#pvc-toolbar .pvc-tb-mini { padding: 3px 7px !important; gap: 4px !important; border-radius: 8px !important; font-size: 10.5px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 8%, transparent) !important; }
-#pvc-toolbar .pvc-tb-mini .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-mini { padding: 3px 7px !important; gap: 4px !important; border-radius: 8px !important; font-size: 10.5px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 8%, transparent) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-mini .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; }
 /* B3 popover style (user choice, 15 Nov): the bar's own material, one layer, a quiet accent link to its button. */
 #pvc-toolbar .pvc-tb-popover { position: absolute !important; display: flex !important; flex-direction: column !important; gap: 10px !important; padding: 14px !important; border-radius: 18px !important; background: var(--pvc-bg) !important; border: 1px solid var(--pvc-border) !important; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.30) !important; white-space: normal !important; }
 #pvc-toolbar #pvc-tb-pop-speed { width: 250px !important; }
@@ -1655,24 +1388,24 @@
 #pvc-toolbar .pvc-tb-grouplist { padding: 4px !important; gap: 2px !important; width: max-content !important; }
 #pvc-toolbar .pvc-tb-group-item { width: 100% !important; gap: 8px !important; padding: 7px 10px 7px 8px !important; border-radius: 9px !important; font-weight: 650 !important; font-size: 12px !important; }
 #pvc-toolbar .pvc-tb-group-item.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 20%, transparent) !important; color: var(--pvc-accent-ink) !important; }
-#pvc-toolbar .pvc-tb-card { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; }
-#pvc-toolbar .pvc-tb-card + .pvc-tb-card { padding-top: 10px !important; border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
-#pvc-toolbar .pvc-tb-card-head > span:first-child, #pvc-toolbar .pvc-tb-help-title { color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; }
-#pvc-toolbar .pvc-tb-card-head { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; font-size: 12px !important; font-weight: 650 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card + .pvc-tb-card { padding-top: 10px !important; border-top: 1px solid color-mix(in srgb, var(--pvc-text) 10%, transparent) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card-head > span:first-child, #pvc-toolbar .pvc-tb-help-title { color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; letter-spacing: 0.05em !important; text-transform: uppercase !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card-head { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; font-size: 12px !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-badge { padding: 2px 6px !important; border-radius: 4px !important; border: 1px solid var(--pvc-border) !important; color: var(--pvc-muted) !important; font-size: 10px !important; font-weight: 500 !important; }
-#pvc-toolbar .pvc-tb-opts { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)) !important; gap: 5px !important; }
-#pvc-toolbar .pvc-tb-opt { justify-content: center !important; padding: 5px 6px !important; border-radius: 14px !important; font-size: 11px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; box-shadow: none !important; }
-#pvc-toolbar .pvc-tb-opt.pvc-tb-on, #pvc-toolbar .pvc-tb-seg.pvc-tb-on { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; box-shadow: none !important; }
-#pvc-toolbar .pvc-tb-opt.pvc-tb-pending { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-opts { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(46px, 1fr)) !important; gap: 5px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-opt { justify-content: center !important; padding: 5px 6px !important; border-radius: 14px !important; font-size: 11px !important; font-weight: 500 !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; box-shadow: none !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-opt.pvc-tb-on, #pvc-toolbar .pvc-tb-seg.pvc-tb-on { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; box-shadow: none !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-opt.pvc-tb-pending { box-shadow: inset 0 0 0 1px var(--pvc-warning) !important; }
 #pvc-toolbar .pvc-tb-range { display: flex !important; align-items: center !important; gap: 7px !important; font-size: 10px !important; color: var(--pvc-muted) !important; }
 #pvc-toolbar .pvc-tb-range input { flex: 1 1 auto !important; min-width: 0 !important; }
 #pvc-toolbar .pvc-tb-segment { display: inline-flex !important; padding: 2px !important; border-radius: 9px !important; box-shadow: inset 0 0 0 1px var(--pvc-border) !important; }
 #pvc-toolbar .pvc-tb-seg { padding: 3px 8px !important; border-radius: 7px !important; font-size: 10.5px !important; font-weight: 650 !important; }
-#pvc-toolbar .pvc-tb-row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; font-size: 11px !important; }
-#pvc-toolbar .pvc-tb-row-end { display: inline-flex !important; align-items: center !important; gap: 6px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; font-size: 11px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-row-end { display: inline-flex !important; align-items: center !important; gap: 6px !important; }
 #pvc-toolbar .pvc-tb-muted { color: var(--pvc-muted) !important; font-weight: 400 !important; }
 #pvc-toolbar select { max-width: 60% !important; padding: 3px 6px !important; border-radius: 5px !important; border: 1px solid var(--pvc-border) !important; background: var(--pvc-surface) !important; color: var(--pvc-text) !important; font: 500 11px system-ui, sans-serif !important; }
-#pvc-controller-popup.pvc-a11y-reduce-motion #pvc-toolbar * { transition: none !important; }
+#pvc-controller-popup.pvc-a11y-reduce-motion :is(#pvc-toolbar, .pvc-er-host) * { transition: none !important; }
 /* Subtitles group: offset marker on the timing control, status strip with the offset, appearance colours. */
 #pvc-toolbar .pvc-tb-seek { position: relative !important; }
 #pvc-toolbar .pvc-tb-dot { position: absolute !important; top: -2px !important; right: -2px !important; width: 8px !important; height: 8px !important; border-radius: 50% !important; background: var(--pvc-warning) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; }
@@ -1707,10 +1440,10 @@
 #pvc-controller-popup .pvc-sub-line-text { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; }
 #pvc-controller-popup .pvc-sub-lines-empty { padding: 6px 8px !important; color: var(--pvc-muted) !important; font-size: 11px !important; }
 #pvc-toolbar #pvc-tb-pop-sublook { width: 300px !important; }
-#pvc-toolbar .pvc-tb-card > .pvc-tb-opt { width: 100% !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card > .pvc-tb-opt { width: 100% !important; }
 /* The shared slider class grows with flex: 1; inside a card's column that made it a tall bar. Keep the
    classic panel's 6 px track here too. */
-#pvc-toolbar .pvc-tb-card > input[type="range"] { flex: 0 0 auto !important; width: 100% !important; margin: 5px 0 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-card > input[type="range"] { flex: 0 0 auto !important; width: 100% !important; margin: 5px 0 !important; }
 #pvc-toolbar .pvc-tb-seg { gap: 5px !important; }
 #pvc-toolbar .pvc-tb-swatch { width: 9px !important; height: 9px !important; border-radius: 50% !important; box-shadow: 0 0 0 1px var(--pvc-border) !important; }
 #pvc-toolbar .pvc-tb-swatch-white { background: #ffffff !important; }
@@ -1722,7 +1455,7 @@
 #pvc-toolbar #pvc-tb-pop-theme { width: 280px !important; }
 #pvc-toolbar .pvc-tb-list { display: flex !important; flex-direction: column !important; gap: 2px !important; }
 #pvc-toolbar .pvc-tb-radio { gap: 9px !important; padding: 6px 8px !important; border-radius: 7px !important; font-size: 12px !important; }
-#pvc-toolbar .pvc-tb-radio-mark { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid var(--pvc-muted) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-radio-mark { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid var(--pvc-muted) !important; }
 #pvc-toolbar .pvc-tb-radio.pvc-tb-on { color: var(--pvc-accent-ink) !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-radio.pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-elevated) !important; }
 #pvc-toolbar .pvc-tb-filter { display: grid !important; grid-template-columns: 96px 1fr 38px !important; align-items: center !important; gap: 8px !important; font-size: 11px !important; }
@@ -1730,7 +1463,7 @@
 #pvc-toolbar .pvc-tb-filter-name .pvc-ui-icon { width: 13px !important; height: 13px !important; flex-basis: 13px !important; }
 #pvc-toolbar .pvc-tb-filter input { width: 100% !important; min-width: 0 !important; margin: 0 !important; }
 #pvc-toolbar .pvc-tb-filter > .pvc-tb-muted { text-align: right !important; font-variant-numeric: tabular-nums !important; }
-#pvc-toolbar .pvc-tb-opts.pvc-tb-opts-2 { grid-template-columns: 1fr 1fr !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-opts.pvc-tb-opts-2 { grid-template-columns: 1fr 1fr !important; }
 #pvc-toolbar .pvc-tb-opts-2 .pvc-tb-opt { gap: 6px !important; padding: 7px 6px !important; }
 #pvc-toolbar .pvc-tb-opts-2 .pvc-ui-icon { width: 14px !important; height: 14px !important; flex-basis: 14px !important; }
 #pvc-toolbar .pvc-tb-accent { color: var(--pvc-accent-ink) !important; }
@@ -1747,7 +1480,6 @@
 #pvc-toolbar .pvc-tb-help-text strong { font-size: 12px !important; font-weight: 650 !important; }
 #pvc-toolbar .pvc-tb-help-text > span { color: var(--pvc-muted) !important; font-size: 10.5px !important; font-weight: 400 !important; line-height: 1.35 !important; }
 #pvc-toolbar .pvc-tb-help-text a { color: var(--pvc-accent-ink) !important; text-decoration: underline !important; }
-#pvc-toolbar .pvc-tb-help-item.pvc-tb-busy { opacity: 0.75 !important; cursor: progress !important; }
 
 /* B3 popover parts. Sliders: a thin track with a plain thumb, as in the chosen model. */
 #pvc-toolbar .pvc-tb-popover input[type="range"] { height: 4px !important; border-radius: 2px !important; }
@@ -1844,28 +1576,143 @@
 #pvc-toolbar .pvc-tb-channel-mono { left: 34px !important; }
 #pvc-toolbar .pvc-tb-channel-switch:is(:hover, :focus-visible) .pvc-tb-channel-icon { opacity: 1 !important; }
 #pvc-toolbar .pvc-tb-channel-switch[aria-checked="false"] .pvc-tb-channel-stereo, #pvc-toolbar .pvc-tb-channel-switch[aria-checked="true"] .pvc-tb-channel-mono { color: var(--pvc-accent-on) !important; }
-/* Loop / A–B chip (Y4, user design 19 Dec 2026): icon, two plain-looking time buttons and an arrow in one chip;
-   a running loop gets the accent fill. The popover has a draggable range bar without times and one row per point. */
-#pvc-toolbar .pvc-tb-loop { display: inline-flex !important; align-items: center !important; gap: 1px !important; padding: 2px 3px 2px 2px !important; border-radius: 16px !important; position: relative !important; transition: background-color 150ms ease-out, box-shadow 150ms ease-out !important; }
+/* Loop / A–B control (Y4, user design 19 Dec 2026; v0.8.8.1 design 21 Dec): its own border like the seek control,
+   a repeat icon that pauses and resumes (pressed while running), two plain-looking time buttons and an arrow that opens
+   the popover. The popover has a draggable range bar without times and one row per point. */
+#pvc-toolbar .pvc-tb-loop { display: inline-flex !important; align-items: center !important; gap: 1px !important; padding: 2px !important; border: 1px solid var(--pvc-border) !important; border-radius: 16px !important; position: relative !important; }
 #pvc-toolbar .pvc-tb-loop-icon { padding: 4px 5px !important; border-radius: 13px !important; }
 #pvc-toolbar .pvc-tb-loop-times { display: inline-flex !important; align-items: center !important; }
-#pvc-toolbar .pvc-tb-loop-time, #pvc-toolbar .pvc-tb-loop-label { padding: 3px 4px !important; border-radius: 6px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
+#pvc-toolbar .pvc-tb-loop-time, #pvc-toolbar .pvc-tb-loop-label { display: inline-flex !important; padding: 3px 4px !important; border-radius: 6px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
 #pvc-toolbar .pvc-tb-loop-time.pvc-tb-loop-unset { color: var(--pvc-muted) !important; font-weight: 500 !important; }
 #pvc-toolbar .pvc-tb-loop-dash { color: var(--pvc-muted) !important; padding: 0 1px !important; }
 #pvc-toolbar .pvc-tb-loop-arrow { padding: 4px 3px !important; border-radius: 10px !important; }
 #pvc-toolbar .pvc-tb-loop-arrow .pvc-ui-icon { width: 12px !important; height: 12px !important; flex-basis: 12px !important; color: var(--pvc-muted) !important; }
-#pvc-toolbar .pvc-tb-loop.pvc-tb-loop-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-loop-icon.pvc-tb-on { background: color-mix(in srgb, var(--pvc-accent) 22%, transparent) !important; color: var(--pvc-accent-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 60%, transparent) !important; }
+#pvc-toolbar .pvc-tb-loop-icon[aria-disabled="true"] { opacity: 0.4 !important; cursor: default !important; }
+#pvc-toolbar .pvc-tb-loop-icon[aria-disabled="true"]:hover { background: none !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-bar.pvc-tb-loop-paused { opacity: 0.45 !important; }
 #pvc-toolbar .pvc-tb-loop[aria-expanded="true"] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pvc-accent) 80%, transparent) !important; }
 #pvc-toolbar #pvc-tb-pop-loop { width: 264px !important; }
-#pvc-toolbar .pvc-tb-loop-bar { position: relative !important; height: 18px !important; margin: 0 7px !important; touch-action: none !important; }
-#pvc-toolbar .pvc-tb-loop-track { position: absolute !important; left: 0 !important; right: 0 !important; top: 8px !important; height: 2px !important; border-radius: 1px !important; background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; }
-#pvc-toolbar .pvc-tb-loop-fill { position: absolute !important; top: 7px !important; height: 4px !important; border-radius: 2px !important; background: var(--pvc-accent-ink) !important; }
-#pvc-toolbar .pvc-tb-loop-head { position: absolute !important; z-index: 1 !important; pointer-events: none !important; top: 2px !important; width: 2px !important; height: 14px !important; margin-left: -1px !important; border-radius: 1px !important; background: var(--pvc-text) !important; }
-#pvc-toolbar .pvc-tb-loop-handle { position: absolute !important; top: 3px !important; width: 12px !important; height: 12px !important; margin-left: -6px !important; border-radius: 50% !important; background: var(--pvc-accent-ink) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; cursor: ew-resize !important; touch-action: none !important; }
-#pvc-toolbar .pvc-tb-loop-handle:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
-#pvc-toolbar .pvc-tb-loop-row { display: flex !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
-#pvc-toolbar .pvc-tb-loop-letter { flex: 0 0 10px !important; color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; }
-#pvc-toolbar .pvc-tb-loop-at { flex: 1 1 auto !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
-#pvc-toolbar .pvc-tb-loop-acts { display: inline-flex !important; gap: 4px !important; }
-#pvc-toolbar .pvc-tb-loop-acts .pvc-tb-opt { min-width: 28px !important; padding: 4px 7px !important; }
-#pvc-toolbar #pvc-tb-pop-loop button:disabled { opacity: 0.45 !important; cursor: default !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-bar { position: relative !important; height: 18px !important; margin: 0 7px !important; touch-action: none !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-track { position: absolute !important; left: 0 !important; right: 0 !important; top: 8px !important; height: 2px !important; border-radius: 1px !important; background: color-mix(in srgb, var(--pvc-text) 18%, transparent) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-fill { position: absolute !important; top: 7px !important; height: 4px !important; border-radius: 2px !important; background: var(--pvc-accent-ink) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-head { position: absolute !important; z-index: 1 !important; pointer-events: none !important; top: 2px !important; width: 2px !important; height: 14px !important; margin-left: -1px !important; border-radius: 1px !important; background: var(--pvc-text) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-handle { position: absolute !important; top: 3px !important; width: 12px !important; height: 12px !important; margin-left: -6px !important; border-radius: 50% !important; background: var(--pvc-accent-ink) !important; box-shadow: 0 0 0 2px var(--pvc-bg) !important; cursor: ew-resize !important; touch-action: none !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-handle:focus-visible { outline: 2px solid var(--pvc-accent-ink) !important; outline-offset: 2px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-row { display: flex !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-letter { flex: 0 0 10px !important; color: var(--pvc-muted) !important; font-size: 9.5px !important; font-weight: 650 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-at { flex: 1 1 auto !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-acts { display: inline-flex !important; gap: 4px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-loop-acts .pvc-tb-opt { min-width: 28px !important; padding: 4px 7px !important; }
+:is(#pvc-toolbar #pvc-tb-pop-loop, .pvc-er-host) button:disabled { opacity: 0.45 !important; cursor: default !important; }
+/* Source latency (Y8, user design 22 Dec 2026): one row per source; dots fill as samples arrive. */
+#pvc-toolbar #pvc-tb-sources-val { font-variant-numeric: tabular-nums !important; }
+#pvc-toolbar #pvc-tb-pop-sources { width: 300px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-rows { display: flex !important; flex-direction: column !important; gap: 2px !important; max-height: 260px !important; overflow-y: auto !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row { display: flex !important; align-items: center !important; gap: 8px !important; width: 100% !important; box-sizing: border-box !important; min-height: 28px !important; padding: 4px !important; border-radius: 8px !important; font-size: 12px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-row.pvc-tb-on .pvc-tb-radio-mark { border-color: var(--pvc-accent) !important; background: var(--pvc-accent) !important; box-shadow: inset 0 0 0 2px var(--pvc-elevated) !important; }
+:is(#pvc-toolbar, .pvc-er-host) button.pvc-tb-src-row[aria-checked="true"] { cursor: default !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-text { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; gap: 2px !important; min-width: 0 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-line { display: flex !important; align-items: center !important; gap: 5px !important; min-width: 0 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-name { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-weight: 500 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-tag { flex: 0 0 auto !important; padding: 1px 5px !important; border-radius: 6px !important; font-size: 9.5px !important; font-weight: 650 !important; color: var(--pvc-accent-ink) !important; background: color-mix(in srgb, var(--pvc-accent) 18%, transparent) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-sub { color: var(--pvc-muted) !important; font-size: 10.5px !important; line-height: 1.3 !important; white-space: normal !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-failed .pvc-tb-src-sub { color: var(--pvc-warning) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-failed .pvc-tb-src-name { color: var(--pvc-muted) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-value { flex: 0 0 auto !important; display: inline-flex !important; align-items: baseline !important; justify-content: flex-end !important; gap: 4px !important; min-width: 48px !important; font-variant-numeric: tabular-nums !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-value > strong { font-size: 12px !important; font-weight: 650 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-value > small { color: var(--pvc-muted) !important; font-size: 10px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-empty .pvc-tb-src-value > strong { color: var(--pvc-muted) !important; font-size: 11px !important; font-weight: 400 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-best .pvc-tb-src-value > strong { color: var(--pvc-success) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-best .pvc-tb-src-tag { color: var(--pvc-success) !important; background: color-mix(in srgb, var(--pvc-success) 18%, transparent) !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-foot { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-foot .pvc-tb-note { flex: 1 1 auto !important; min-width: 0 !important; }
+:is(#pvc-toolbar, .pvc-er-host) .pvc-tb-src-foot .pvc-tb-opt { flex: 0 0 auto !important; padding: 5px 12px !important; }
+:is(#pvc-toolbar, .pvc-er-host) #pvc-tb-src-player[hidden] + #pvc-tb-src-tried { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+
+/* Easy-read sections for the same loop and source controls (user design, 22 Dec 2026): the nodes move here from the
+   toolbar popovers, so only the size changes: 30px buttons, plain card titles, knobs like the panel's sliders. */
+#pvc-controller-popup .pvc-er-host { display: flex !important; flex-direction: column !important; gap: 10px !important; padding: 2px 2px 4px !important; color: var(--pvc-text) !important; font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif !important; }
+#pvc-controller-popup .pvc-er-host [hidden], #pvc-controller-popup #pvc-section-loop[hidden], #pvc-controller-popup #pvc-hdr-sources-badge[hidden] { display: none !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-card + .pvc-tb-card { padding-top: 0 !important; border-top: 0 !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-card-head > span:first-child { font-size: 11.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
+#pvc-controller-popup .pvc-er-host :is(.pvc-tb-opt, .pvc-tb-mini) { justify-content: center !important; min-height: 30px !important; padding: 5px 10px !important; border-radius: 15px !important; font-size: 12px !important; background: color-mix(in srgb, var(--pvc-text) 7%, transparent) !important; }
+#pvc-controller-popup .pvc-er-host :is(.pvc-tb-opt, .pvc-tb-mini):hover { background: color-mix(in srgb, var(--pvc-text) 13%, transparent) !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-opt.pvc-tb-on, #pvc-controller-popup .pvc-er-host .pvc-tb-opt.pvc-tb-on:hover { background: var(--pvc-accent) !important; color: var(--pvc-accent-on) !important; }
+/* Flat buttons have no border; high contrast draws their edge. */
+#pvc-controller-popup.pvc-a11y-contrast .pvc-er-host button:not(.pvc-raise) { box-shadow: inset 0 0 0 1px var(--pvc-muted) !important; }
+#pvc-controller-popup.pvc-a11y-contrast .pvc-er-host .pvc-tb-opt.pvc-tb-on span { color: var(--pvc-accent-on) !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-acts .pvc-tb-opt { min-width: 30px !important; padding: 5px 8px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-row .pvc-tb-note { flex: 1 1 auto !important; min-width: 0 !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-row { font-size: 13px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-letter { color: var(--pvc-accent-ink) !important; font-size: 12px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-bar { height: 22px !important; margin: 0 9px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-track { top: 9px !important; height: 4px !important; border-radius: 2px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-fill { top: 9px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-head { top: 3px !important; height: 16px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-loop-handle { top: 3px !important; width: 16px !important; height: 16px !important; margin-left: -8px !important; background: var(--pvc-text) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-src-row { min-height: 32px !important; font-size: 13px !important; }
+#pvc-controller-popup .pvc-er-host .pvc-tb-src-value > strong { font-size: 13px !important; }
+
+/* Voxybuns/lucky-fireant-71, as a long pill in the current colours (user design, 22 Dec 2026): buttons that do something once
+   stand on a 3px edge, rise under the pointer and sink when pressed. Used in the dialogs and the Easy-read panel; the toolbar
+   stays flat. The edge mixes the button with its own text colour, so a dark button gets a lighter edge and a light one a darker
+   edge in every theme. The line all around is part of the shadow, because a border lets the button's colour leak past its
+   curve and looks jagged. It thins as the button rises, and the depth is worked out so that the foot stays where it is: at 125 %
+   scale a line of constant width fell on two pixels up there and looked wider or narrower depending on the colours. Thinner
+   than .75px it fades into the button, because less than a screen pixel mixes with the background; a plain button's line
+   (--pvc-raise-rim) also gets stronger to make up for it. :not(#pvc) only raises specificity above the flat rules. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc) {
+  --pvc-raise-cap: color-mix(in srgb, var(--pvc-text) 10%, var(--pvc-elevated)); --pvc-raise-edge: color-mix(in srgb, var(--pvc-raise-cap) 66%, var(--pvc-text));
+  --pvc-raise-line: 1px; --pvc-raise-y: -2px; --pvc-raise-depth: calc(2px - var(--pvc-raise-y) - var(--pvc-raise-line)); --pvc-raise-rim: var(--pvc-raise-edge);
+  position: relative !important; overflow: visible !important; border: 0 !important; border-radius: 15px !important; background: var(--pvc-raise-cap) !important; outline-offset: 4px !important;
+  transform: translateY(var(--pvc-raise-y)) !important;
+  box-shadow: 0 var(--pvc-raise-depth) 0 var(--pvc-raise-line) var(--pvc-raise-edge), 0 0 0 var(--pvc-raise-line) var(--pvc-raise-rim) !important;
+  transition: transform 100ms ease-out, box-shadow 100ms ease-out, background-color 150ms ease-out !important;
+}
+/* The clickable area stays where it is while the button travels, so its edge never flickers and a press never misses. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc)::before { content: "" !important; position: absolute !important; inset: calc(-3px - var(--pvc-raise-y)) 0 calc(-3px + var(--pvc-raise-y)) !important; border-radius: 15px !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:is(.pvc-modal-btn-primary, .pvc-tb-on):not(#pvc) { --pvc-raise-cap: var(--pvc-accent); --pvc-raise-edge: color-mix(in srgb, var(--pvc-accent) 52%, var(--pvc-accent-on)); }
+@media (hover: hover) {
+  :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):hover { --pvc-raise-y: -3px; --pvc-raise-line: .75px; }
+  :is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc, .pvc-modal-btn-primary, .pvc-tb-on):hover { --pvc-raise-rim: color-mix(in srgb, var(--pvc-raise-cap) 50%, var(--pvc-text)); }
+}
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):active { --pvc-raise-y: 1px; --pvc-raise-line: 1px; --pvc-raise-rim: var(--pvc-raise-edge); }
+/* Nothing to press: it lies flat. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal) .pvc-raise:not(#pvc):disabled { --pvc-raise-y: 0px; --pvc-raise-depth: 0px; --pvc-raise-line: 1px; --pvc-raise-rim: var(--pvc-raise-edge); }
+/* Reduced motion: the raised shape stays, the travel goes. */
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):not(:disabled) { --pvc-raise-y: -2px; --pvc-raise-line: 1px; --pvc-raise-rim: var(--pvc-raise-edge); transition: none !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-reduce-motion .pvc-raise:not(#pvc):active { background: var(--pvc-raise-edge) !important; }
+:is(#pvc-controller-popup:not(.pvc-layout-toolbar), #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal).pvc-a11y-contrast .pvc-raise:not(#pvc) { --pvc-raise-line: 1px; --pvc-raise-edge: var(--pvc-muted); --pvc-raise-rim: var(--pvc-muted); }
+
+/* eslam-hany/strange-goose-48, only its focus lines (user design, 22 Dec 2026): they grow from the right in the theme colour.
+   One-line fields use the lower line alone. High contrast keeps its focus ring as well. */
+.pvc-line { position: relative !important; display: block !important; flex: 1 1 auto !important; min-width: 0 !important; }
+.pvc-line > * { display: block !important; }
+.pvc-line::before, .pvc-line::after { content: "" !important; position: absolute !important; z-index: 1 !important; right: 8px !important; height: 2px !important; border-radius: 1px !important; background: var(--pvc-accent-ink) !important; transform: scaleX(0) !important; transform-origin: right center !important; transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1) !important; pointer-events: none !important; }
+.pvc-line::before { top: 0 !important; width: 35% !important; }
+.pvc-line::after { bottom: 0 !important; left: 8px !important; }
+.pvc-line-one::before { display: none !important; }
+.pvc-line:focus-within::before, .pvc-line:focus-within::after { transform: scaleX(1) !important; }
+:is(#pvc-controller-popup, #pvc-error-modal):not(.pvc-a11y-contrast) .pvc-line > :is(input, textarea):not(#pvc):focus-visible { outline: none !important; box-shadow: none !important; }
+:is(#pvc-controller-popup, #pvc-error-modal).pvc-a11y-reduce-motion .pvc-line::before, :is(#pvc-controller-popup, #pvc-error-modal).pvc-a11y-reduce-motion .pvc-line::after { transition: none !important; }
+
+/* Nawsome/slimy-tiger-93: five 4px squares on a 5px grid. The same path, moved with transform instead of left/top. */
+.pvc-loading-grid { position: relative !important; display: inline-block !important; flex: 0 0 19px !important; width: 19px !important; height: 14px !important; vertical-align: middle !important; }
+.pvc-loading-grid[hidden] { display: none !important; }
+.pvc-loading-grid > i { position: absolute !important; top: 0 !important; left: 0 !important; width: 4px !important; height: 4px !important; border-radius: 2px !important; background: currentColor !important; animation: 2.4s ease-in-out 0.2s infinite !important; }
+.pvc-loading-grid { color: var(--pvc-accent-ink) !important; }
+button > .pvc-loading-grid { color: inherit !important; }
+.pvc-loading-grid > i:nth-child(1) { transform: translate(0, 0); animation-name: pvc-square1 !important; }
+.pvc-loading-grid > i:nth-child(2) { transform: translate(0, 5px); animation-name: pvc-square2 !important; }
+.pvc-loading-grid > i:nth-child(3) { transform: translate(5px, 5px); animation-name: pvc-square3 !important; }
+.pvc-loading-grid > i:nth-child(4) { transform: translate(10px, 5px); animation-name: pvc-square4 !important; }
+.pvc-loading-grid > i:nth-child(5) { transform: translate(15px, 5px); animation-name: pvc-square5 !important; }
+@keyframes pvc-square1 { 0% { transform: translate(0, 0); } 8.333%, 100% { transform: translate(0, 5px); } }
+@keyframes pvc-square2 { 0% { transform: translate(0, 5px); } 8.333% { transform: translate(0, 10px); } 16.67% { transform: translate(5px, 10px); } 25%, 83.33% { transform: translate(5px, 5px); } 91.67% { transform: translate(5px, 0); } 100% { transform: translate(0, 0); } }
+@keyframes pvc-square3 { 0%, 16.67%, 91.67%, 100% { transform: translate(5px, 5px); } 25% { transform: translate(5px, 0); } 33.33% { transform: translate(10px, 0); } 41.67%, 66.67% { transform: translate(10px, 5px); } 75% { transform: translate(10px, 10px); } 83.33% { transform: translate(5px, 10px); } }
+@keyframes pvc-square4 { 0%, 33.33% { transform: translate(10px, 5px); } 41.67% { transform: translate(10px, 10px); } 50% { transform: translate(15px, 10px); } 58.33%, 100% { transform: translate(15px, 5px); } }
+@keyframes pvc-square5 { 0%, 50% { transform: translate(15px, 5px); } 58.33% { transform: translate(15px, 0); } 66.67% { transform: translate(10px, 0); } 75%, 100% { transform: translate(10px, 5px); } }
+.pvc-wait-row { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; }
+.pvc-wait-row > :last-child { flex: 1 1 auto !important; min-width: 0 !important; }
+#pvc-controller-popup #pvc-realtime-res-container .pvc-loading-grid + .pvc-info-value { flex: 1 1 auto !important; }

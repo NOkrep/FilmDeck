@@ -122,9 +122,11 @@ test('the frame protocol carries loop commands and loop state with bounded value
   assert.equal(protocol.cleanCommand({ name: 'loop', owner, revision: 1, value: { op: 'delete-everything', value: 0 } }), null);
   assert.equal(protocol.cleanCommand({ name: 'loop', owner, revision: 1, value: { op: 'set-a', value: 1e9 } }), null);
   const { state } = require('./frame-fixtures.cjs');
-  const loop = { mode: 'ab', a: 12, b: 20.5, repeats: 3, duration: 100, clock: 14, notice: 'gap', noticeId: 2 };
+  assert.deepEqual(plain(protocol.cleanCommand({ name: 'loop', owner, revision: 1, value: { op: 'toggle', value: 0 } })).value, { op: 'toggle', value: 0 });
+  const loop = { mode: 'ab', paused: true, a: 12, b: 20.5, repeats: 3, duration: 100, clock: 14, notice: 'gap', noticeId: 2 };
   assert.deepEqual(plain(protocol.cleanState(state({ loop })).loop), loop);
   assert.equal(protocol.cleanState(state({ loop: { ...loop, mode: 'forever' } })), null);
+  assert.equal(protocol.cleanState(state({ loop: { ...loop, paused: 'yes' } })), null);
   assert.equal(protocol.cleanState(state({ loop: { ...loop, notice: 'Döngü kapandı' } })), null, 'only a code, never text');
 });
 
@@ -134,4 +136,50 @@ test('every engine refusal and stop carries a notice code and counts up', () => 
   assert.deepEqual([h.engine.view(v).notice, h.engine.view(v).noticeId], ['gap', 1]);
   assert.equal(h.engine.apply('mark-a', 0, fakeVideo(Infinity), null), false);
   assert.equal(h.engine.view(v).notice, 'unavailable');
+});
+
+// v0.8.8.1 (user request, design approved 21 Dec): the repeat icon pauses and resumes; only the arrow opens the popover.
+test('the icon pauses a running A–B loop without forgetting A and B, and resumes the same range', () => {
+  const h = harness(), v = fakeVideo();
+  v.currentTime = 10; h.engine.apply('mark-a', 0, v, null); v.currentTime = 20; h.engine.apply('mark-b', 0, v, null);
+  assert.equal(h.engine.apply('toggle', 0, v, null), true);
+  assert.deepEqual([h.engine.view(v).mode, h.engine.view(v).paused, h.engine.view(v).a, h.engine.view(v).b], ['ab', true, 10, 20]);
+  v.currentTime = 20.5; v.fire('timeupdate');
+  assert.deepEqual([v.currentTime, h.engine.view(v).repeats], [20.5, 0], 'a paused loop does not wrap');
+  assert.equal(h.engine.isActive(), true, 'the points are kept');
+  h.engine.apply('toggle', 0, v, null);
+  assert.deepEqual([h.engine.view(v).paused, v.currentTime], [false, 10], 'resuming outside the range jumps to A');
+  v.currentTime = 15; h.engine.apply('toggle', 0, v, null); h.engine.apply('toggle', 0, v, null);
+  assert.equal(v.currentTime, 15, 'resuming inside the range keeps the position');
+  v.currentTime = 20.1; v.fire('timeupdate'); assert.equal(v.currentTime, 10, 'it loops again');
+});
+
+test('with one point or none the icon does nothing; the whole video loop pauses the same way', () => {
+  const h = harness(), v = fakeVideo();
+  assert.equal(h.engine.apply('toggle', 0, v, null), false);
+  assert.deepEqual([h.engine.isActive(), h.toasts.length, v.listeners.timeupdate?.size || 0], [false, 0, 0], 'nothing happens and nothing is attached');
+  v.currentTime = 10; h.engine.apply('mark-a', 0, v, null);
+  assert.equal(h.engine.apply('toggle', 0, v, null), false);
+  assert.deepEqual([h.engine.view(v).mode, h.engine.view(v).paused, h.engine.view(v).a], ['off', false, 10]);
+  h.engine.apply('whole', 0, v, null); h.engine.apply('toggle', 0, v, null);
+  assert.deepEqual([h.engine.view(v).mode, h.engine.view(v).paused], ['whole', true]);
+  v.currentTime = 100; v.ended = true; v.paused = true; v.fire('ended');
+  assert.deepEqual([v.currentTime, v.plays], [100, 0], 'a paused whole-video loop lets the video end');
+  h.engine.apply('toggle', 0, v, null); v.fire('ended');
+  assert.deepEqual([h.engine.view(v).paused, v.currentTime, v.plays], [false, 0, 1], 'resumed, the end starts it again');
+});
+
+test('moving a point while paused keeps the loop paused; repeat-the-last and Whole start it again', () => {
+  const h = harness(), v = fakeVideo();
+  v.currentTime = 10; h.engine.apply('mark-a', 0, v, null); v.currentTime = 20; h.engine.apply('mark-b', 0, v, null);
+  h.engine.apply('toggle', 0, v, null); v.currentTime = 50;
+  h.engine.apply('nudge-b', 1, v, null);
+  assert.deepEqual([h.engine.view(v).paused, h.engine.view(v).b, v.currentTime], [true, 21, 50], 'no jump while paused');
+  h.engine.apply('clear-a', 0, v, null);
+  assert.deepEqual([h.engine.view(v).mode, h.engine.view(v).paused], ['off', false], 'one point left: nothing to pause');
+  h.engine.apply('mark-a', 0, v, null); h.engine.apply('toggle', 0, v, null);
+  h.engine.apply('quick', 5, v, null);
+  assert.equal(h.engine.view(v).paused, false, 'repeat the last starts the loop');
+  h.engine.apply('toggle', 0, v, null); h.engine.apply('whole', 0, v, null);
+  assert.deepEqual([h.engine.view(v).mode, h.engine.view(v).paused], ['whole', false], 'Whole starts the whole-video loop');
 });

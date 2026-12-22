@@ -98,7 +98,7 @@ async function measureFixture(driver,engine,fixture){
     #pvc-controller-popup .pvc-switch input:checked+.pvc-switch-track{box-shadow:0 0 20px var(--pvc-accent)!important}`);
   await measure('switch-source-glow');
   await testCss(`@keyframes nok-test-glow{from{box-shadow:0 0 2px var(--pvc-accent)}to{box-shadow:0 0 20px var(--pvc-accent)}}
-    #pvc-controller-popup :is(.pvc-raised-button,.pvc-switch-track){animation:nok-test-glow 1s ease-in-out infinite alternate!important}`);
+    #pvc-controller-popup .pvc-switch-track{animation:nok-test-glow 1s ease-in-out infinite alternate!important}`);
   await measure('continuous-glow');
   await testCss('');await endRepeat();
   await driver.evaluate(page,()=>{const keep=document.querySelector('#pvc-a11y-keepVisible');if(!keep.checked)keep.click();document.querySelector('#pvc-a11y-reduceMotion').click();});

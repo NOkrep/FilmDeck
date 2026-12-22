@@ -82,7 +82,7 @@ test('new tips exist in both languages and the three surfaces use them, not nati
   const messages = section('const UI_MESSAGES = {', '\n  };\n');
   const h = harness();
   for (const tip of [...Object.values(h.run('ADAPTER_TIER_TIPS')), ...Object.values(h.run('QUALITY_STATUS_TIPS'))]) assert.ok(messages.includes(`'${tip}':`), `no English for: ${tip}`);
-  for (const pattern of [/id="pvc-ping-btn"[^>]*\btitle=/, /setUiAttribute\(button, 'title'/, /setUiAttribute\(badge, 'title'/, /setUiAttribute\(btn, 'title'/]) assert.doesNotMatch(source, pattern);
+  for (const pattern of [/setUiAttribute\(button, 'title'/, /setUiAttribute\(badge, 'title'/, /setUiAttribute\(btn, 'title'/]) assert.doesNotMatch(source, pattern);
   assert.match(source, /for \(const name of \['title', 'aria-label', 'placeholder', 'label', 'data-pvc-tip'\]\)/, 'the panel language updates tips');
 });
 

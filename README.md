@@ -1,4 +1,4 @@
-# FilmDeck by NOk (v0.8.8 — kaynak geliştirmesi)
+# FilmDeck by NOk (v0.8.11.2 — kaynak geliştirmesi)
 
 **Türkçe** · [English](#english)
 
@@ -6,7 +6,7 @@ Sitelerin farklı ve eksik video denetimleri yerine her sitede aynı, tek bir de
 
 ## Neler var
 
-- **Araç çubuğu, dört grup:** Player (hız, `« 10s »` sarma, döngü / A–B aralığı, ses %0–300, Stereo/Mono, kalite), Subtitles (SRT/VTT yükleme, zamanlama, görünüm), Settings (dil, görüntü ve gece modu, 20 tema, yardım), Accessibility.
+- **Araç çubuğu, dört grup:** Player (hız, `« 10s »` sarma, döngü / A–B aralığı, ses %0–300, Stereo/Mono, kalite), Subtitles (SRT/VTT yükleme, zamanlama, görünüm), Settings (dil, görüntü ve gece modu, 20 tema, kaynakların yanıt süresi, yardım), Accessibility.
 - **Kolay okunur düzen:** klasik panel, 100/125/150% boyut kademeleriyle.
 - **Gömülü oynatıcılar:** iframe içindeki videolar üst sayfadaki tek panelden yönetilir; tam ekranda panel videoyla gelir.
 - **Resim içinde resim, klavye kısayolları ve gizliliği koruyan teşhis raporu.**
@@ -46,12 +46,12 @@ FilmDeck, emeğini açıkça paylaşan insanların sayesinde bu hâlde. Hepsine 
 
 **Kodunu uyarladığımız bileşenler** ([Uiverse](https://uiverse.io/) üzerinden, MIT lisansıyla; lisans metni [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) içinde):
 
-- [Voxybuns — düğmeler](https://uiverse.io/Voxybuns/lucky-fireant-71): pencere düğmelerindeki basılma hissi.
 - [WhiteNervosa — işaret kutuları](https://uiverse.io/WhiteNervosa/green-donkey-82) (@mrhyddenn'in çalışmasından bir varyasyon): teşhis raporundaki seçim kutuları.
 - [gharsh11032000 (Harsh Gupta) — anahtarlar](https://uiverse.io/gharsh11032000/brave-pug-20): erişilebilirlik tercihleri.
-- [Nawsome — yükleniyor animasyonu](https://uiverse.io/Nawsome/slimy-tiger-93): CDN ölçümü sürerken.
-- [eslam-hany (Eslam Hany) — metin alanı](https://uiverse.io/eslam-hany/strange-goose-48): rapor açıklaması.
 - [german_7619 (German Rozó) — sekmeler](https://uiverse.io/german_7619/brown-sloth-50), Spacious74'ün (VishalS) varyasyonu: paneldeki dikey sekmeler.
+- [Voxybuns — düğmeler](https://uiverse.io/Voxybuns/lucky-fireant-71): Kolay okunur panelde ve pencerelerde iş yapan düğmelerin yükselmesi ve basılması.
+- [Nawsome — yükleniyor animasyonu](https://uiverse.io/Nawsome/slimy-tiger-93): kaynak ölçümü, kalite değişimi ve benzeri beklemelerde dönen kareler.
+- [eslam-hany (Eslam Hany) — metin alanı](https://uiverse.io/eslam-hany/strange-goose-48): rapor açıklaması ve altyazı alanlarında sağdan uzayan çizgiler.
 
 Uiverse, ücretsiz ve açık arayüz bileşenleri arayan herkes için harika bir kaynak; bileşenlerin kodu [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) arşivinde de duruyor.
 
@@ -98,7 +98,7 @@ One control bar that works the same on every video site, instead of each site's 
 
 ### Features
 
-- **Toolbar with four groups:** Player (speed, `« 10s »` seek, loop / A–B range, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, help), Accessibility.
+- **Toolbar with four groups:** Player (speed, `« 10s »` seek, loop / A–B range, volume 0–300%, Stereo/Mono, quality), Subtitles (SRT/VTT loading, timing, appearance), Settings (language, picture and night mode, 20 themes, source response times, help), Accessibility.
 - **Easy-read layout:** the classic panel, with 100/125/150% size steps.
 - **Embedded players:** videos inside iframes are controlled from a single panel on the top page; in fullscreen the panel comes along with the video.
 - **Picture-in-picture, keyboard shortcuts and a privacy-preserving diagnostic report.**
@@ -138,12 +138,12 @@ FilmDeck is what it is thanks to people who share their work openly. Thank you t
 
 **Components whose code we adapted** (via [Uiverse](https://uiverse.io/), under the MIT license; the license text is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
 
-- [Voxybuns — buttons](https://uiverse.io/Voxybuns/lucky-fireant-71): the pressed feel of the dialog buttons.
 - [WhiteNervosa — checkboxes](https://uiverse.io/WhiteNervosa/green-donkey-82) (a variation of work by @mrhyddenn): the checkboxes in the diagnostic report.
 - [gharsh11032000 (Harsh Gupta) — switches](https://uiverse.io/gharsh11032000/brave-pug-20): the accessibility preferences.
-- [Nawsome — loader](https://uiverse.io/Nawsome/slimy-tiger-93): shown while a CDN measurement runs.
-- [eslam-hany (Eslam Hany) — text field](https://uiverse.io/eslam-hany/strange-goose-48): the report comment.
 - [german_7619 (German Rozó) — tabs](https://uiverse.io/german_7619/brown-sloth-50), a variation by Spacious74 (VishalS): the vertical tabs in the panel.
+- [Voxybuns — buttons](https://uiverse.io/Voxybuns/lucky-fireant-71): how the action buttons of the Easy-read panel and the dialogs rise and sink.
+- [Nawsome — loader](https://uiverse.io/Nawsome/slimy-tiger-93): the moving squares while sources are measured, a quality change is pending and similar waits.
+- [eslam-hany (Eslam Hany) — text field](https://uiverse.io/eslam-hany/strange-goose-48): the lines that grow from the right in the report comment and the subtitle fields.
 
 Uiverse is a great place for anyone looking for free and open UI components; the components' code is also kept in the [uiverse-io/galaxy](https://github.com/uiverse-io/galaxy) archive.
 

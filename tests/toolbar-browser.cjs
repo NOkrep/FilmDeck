@@ -306,7 +306,7 @@ try{
   await until(driver,page,visible,'help is open in Settings','pvc-tb-pop-help');
   const barEnd=await driver.evaluate(page,()=>document.querySelector('#pvc-toolbar .pvc-tb-bar').getBoundingClientRect().right);
   assert.ok(Math.abs((await driver.evaluate(page,rect,'pvc-tb-pop-help')).right-barEnd)<=1,'help lines up with the end of the bar');
-  assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-help-cdn-sub').textContent),'Media server response time');
+  assert.deepEqual(await driver.evaluate(page,()=>({help:!!document.getElementById('pvc-tb-help-cdn'),chip:document.getElementById('pvc-tb-theme').nextElementSibling?.id})),{help:false,chip:'pvc-tb-sources'},'sources have their own chip after Theme, not a line in Help');
   await driver.pointerClick(page,'#pvc-tb-picture');
   await until(driver,page,visible,'picture popover','pvc-tb-pop-picture');
   assert.ok(await driver.evaluate(page,visible,'pvc-tb-pop-help'),'help stays open beside another popover');
@@ -329,6 +329,24 @@ try{
   await driver.press(page,'Escape');
   await until(driver,page,()=>!document.getElementById('pvc-tb-pop-language').getClientRects().length,'Escape closes the popover');
   assert.ok(await driver.evaluate(page,visible,'pvc-tb-pop-help'),'Escape leaves help open');
+  // The wheel over the language chip steps through the list without opening it and stops at the ends (v0.8.10).
+  const language=()=>[document.getElementById('pvc-tb-lang-val').textContent,document.getElementById('pvc-controller-popup').lang,document.getElementById('pvc-tb-pop-language').hidden];
+  await driver.evaluate(page,wheel,'pvc-tb-lang',100);await delay(150);
+  assert.deepEqual(await driver.evaluate(page,language),['English','en',true],'English is the last one');
+  await driver.evaluate(page,wheel,'pvc-tb-lang',-100);
+  await until(driver,page,()=>document.getElementById('pvc-tb-lang-val').textContent==='Türkçe'&&document.getElementById('pvc-tb-mode-label').textContent==='Ayarlar','wheel up chooses Turkish');
+  await driver.evaluate(page,wheel,'pvc-tb-lang',-100);await delay(150);
+  assert.deepEqual(await driver.evaluate(page,language),['Türkçe','tr',true],'Turkish is the first one');
+  await driver.evaluate(page,wheel,'pvc-tb-lang',100);
+  await until(driver,page,()=>document.getElementById('pvc-tb-lang-val').textContent==='English','wheel down returns to English');
+  assert.equal(await driver.evaluate(page,()=>document.getElementById('pvc-tb-lang').getAttribute('data-pvc-tip')),'Language (mouse wheel: previous/next)');
+  // The key icon and the Easy-read switch are one setting.
+  const keys=()=>[document.getElementById('pvc-hotkeys-toggle').checked,document.getElementById('pvc-tb-keys').getAttribute('aria-pressed')];
+  await driver.evaluate(page,()=>document.getElementById('pvc-tb-keys').click());
+  await until(driver,page,()=>document.getElementById('pvc-tb-keys').getAttribute('aria-pressed')==='false','the key icon turns shortcuts off');
+  assert.deepEqual(await driver.evaluate(page,keys),[false,'false']);
+  await driver.evaluate(page,()=>document.getElementById('pvc-hotkeys-toggle').click());
+  await until(driver,page,()=>document.getElementById('pvc-tb-keys').getAttribute('aria-pressed')==='true','the Easy-read switch turns them on again');
   const themeBefore=await driver.evaluate(page,()=>document.getElementById('pvc-theme-select').value);
   await driver.pointerClick(page,'#pvc-tb-theme');
   await until(driver,page,visible,'theme popover','pvc-tb-pop-theme');

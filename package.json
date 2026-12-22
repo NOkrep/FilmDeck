@@ -1,6 +1,6 @@
 {
   "name": "filmdeck",
-  "version": "0.8.8",
+  "version": "0.8.11.2",
   "private": true,
   "license": "GPL-3.0-or-later",
   "description": "Development checks for the FilmDeck browser extension",

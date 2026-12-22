@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.8.8 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.8.11.2 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 
@@ -17,7 +17,7 @@
  */
 
 (() => {
-  const EXTENSION_VERSION = '0.8.8';
+  const EXTENSION_VERSION = '0.8.11.2';
   const NOK_LOGO_URL = document.currentScript?.dataset?.logoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.logoUrl || '';
   const FILMDECK_LOGO_URL = document.currentScript?.dataset?.productLogoUrl || window.__NOK_VIDEO_CONTROLLER_ASSETS__?.productLogoUrl || '';
   delete window.__NOK_VIDEO_CONTROLLER_ASSETS__;
@@ -116,14 +116,12 @@
     'Yüksek kontrast': 'High contrast',
     'Panel animasyonlarını azalt': 'Reduce panel motion',
     'Bu tercihler sayfa yenilenince sıfırlanır.': 'These preferences reset when the page reloads.',
-    'Klavye Kısayolları Devre Dışı (Açmak için tıklayın)': 'Keyboard shortcuts off (click to turn on)',
     'FilmDeck Denetim Masası': 'FilmDeck panel',
     'Dil': 'Language',
     'Dil seçimi yalnızca bu sayfa açıkken tutulur.': 'The language choice lasts only for this page.',
     'Sürüklemek için basılı tutun (Kenarlara 16px yaklaşınca mıknatıslı hizalanır)': 'Drag to move (snaps near screen edges)',
     'Resim İçinde Resim (PiP) Aç/Kapat (Alt+P)': 'Toggle Picture-in-Picture (Alt+P)',
     'Resim İçinde Resim': 'Picture-in-Picture',
-    'Klavye Kısayolları Aktif (Kapatmak için tıklayın)': 'Keyboard shortcuts on (click to turn off)',
     'Klavye Kısayolları': 'Keyboard shortcuts',
     'Paneli Küçült / Büyüt': 'Collapse / expand panel',
     'Paneli Küçült veya Büyüt': 'Collapse or expand panel',
@@ -183,8 +181,6 @@
     'Senkron kaymasını sıfırla': 'Reset subtitle timing',
     '0ms Sıfırla': 'Reset 0 ms',
     'Altyazıyı 100ms ileri al': 'Show subtitles 100 ms later',
-    'Medya sunucusunun HTTP yanıt süresini gösterir; ağ pingi değildir. Her sitede ölçülemez.': 'Shows the media server HTTP response time; not a network ping. Not measurable on every site.',
-    '📡 CDN yanıtı': '📡 CDN response',
     'Klavye Kısayolları & İzin Rehberi': 'Keyboard shortcuts & permissions',
     '⌨️ Kısayollar': '⌨️ Shortcuts',
     'Zenginleştirilmiş teşhis paketini aç': 'Preview a diagnostic report',
@@ -308,17 +304,6 @@
     '🚀 1080p kaynağını yeniden dene': '🚀 Retry 1080p source',
     'Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.': 'Retry the alternate 1080p source; reloads if needed. Reloading clears in-memory settings and subtitles.',
     'Video bulunamadı': 'No video found',
-    '📡 Medya HTTP yanıtı: {0} ms (son istek)': '📡 Media HTTP response: {0} ms (last request)',
-    '📡 Medya HTTP yanıtı: {0} ms ({1} dk önceki istek)': '📡 Media HTTP response: {0} ms (request {1} min ago)',
-    '📡 Medya HTTP yanıtı: {0} ms (HEAD)': '📡 Media HTTP response: {0} ms (HEAD)',
-    'Bu sayfada ölçülebilir medya isteği görünmüyor. Oynatma bundan etkilenmez.': 'No measurable media request is visible on this page. Playback is not affected.',
-    'Medya sunucusu ölçüm isteğini kabul etmedi. Oynatma bundan etkilenmez.': 'The media server rejected the measurement request. Playback is not affected.',
-    'Medya sunucusu 4 saniyede yanıt vermedi. Ölçüm tamamlanamadı.': 'The media server did not answer within 4 seconds. Measurement incomplete.',
-    'Sunucu veya tarayıcı bu ölçüme izin vermedi. Oynatma bundan etkilenmez.': 'The server or browser does not allow this measurement. Playback is not affected.',
-    'CDN yanıtı ölçülemedi.': 'The CDN response could not be measured.',
-    '📡 Sonuç yok': '📡 No result',
-    'Son medya isteğinden okundu, ek istek gönderilmedi. Ağ pingi değildir.': 'Read from the last media request; no extra request was sent. Not a network ping.',
-    'Bu ölçüm için ayrı bir HEAD isteği gönderildi. Ağ pingi değildir.': 'A separate HEAD request was sent for this measurement. Not a network ping.',
     '⌨️ Klavye Kısayolları Aktif': '⌨️ Keyboard shortcuts on',
     '🔇 Klavye Kısayolları Devre Dışı': '🔇 Keyboard shortcuts off',
     'Klavye Kısayolları Devre Dışı': 'Keyboard shortcuts off',
@@ -427,7 +412,13 @@
     'Bu parça seçilemedi.': 'This track could not be selected.',
     // Loop / A–B range (Y4).
     'Döngü': 'Loop',
-    'Döngü menüsü': 'Loop menu',
+    'Döngü ayarları': 'Loop settings',
+    'Döngüyü duraklat (A ve B kalır)': 'Pause the loop (A and B stay)',
+    'Döngüyü sürdür': 'Resume the loop',
+    'Sürdür': 'Resume',
+    'Duraklatıldı': 'Paused',
+    '{0} sn · duraklatıldı': '{0} s · paused',
+    'Tüm video · duraklatıldı': 'Whole video · paused',
     'Döngü aralığı': 'Loop range',
     'Son kısmı tekrarla': 'Repeat the last…',
     'Tüm video': 'Whole video',
@@ -449,11 +440,38 @@
     'B: 1 sn geri': 'B: 1 s back',
     'B: 1 sn ileri': 'B: 1 s forward',
     'Döngüyü temizle': 'Clear the loop',
-    'Döngü: {0} – {1}': 'Loop: {0} – {1}',
     'Döngü kapandı: reklam başladı.': 'Loop ended: an ad started.',
     'Döngü kapandı: video değişti.': 'Loop ended: the video changed.',
     'A ile B arasında en az 1 saniye olmalı.': 'A and B must be at least 1 second apart.',
     'Bu videoda döngü kurulamıyor.': 'This video cannot loop.',
+    // Source latency (Y8).
+    'Kaynaklar': 'Sources',
+    'Kaynakların yanıt süresi; ağ pingi değildir': 'Response time of the sources; not a network ping',
+    'Bu oynatıcının kaynakları': 'Sources of this player',
+    'Bu oynatıcı tek kaynak sunuyor. Sitenin menüsünden sunucu değiştirirseniz buraya eklenir.': 'This player offers one source. If you switch servers in the site’s menu, they are added here.',
+    'Bu sayfada denenenler': 'Tried on this page',
+    'İzlerken ölçüldü. Birine dönmek için sitenin kendi menüsünü kullanın.': 'Measured while you watched. To go back to one, use the site’s own menu.',
+    'Sunucu {0}': 'Server {0}',
+    'Kaynak {0}': 'Source {0}',
+    'Oynuyor': 'Playing',
+    'En hızlı': 'Quickest',
+    'bekliyor': 'waiting',
+    'ölçülmedi': 'not measured',
+    'Yaklaşık 10 sn': 'About 10 s',
+    'Ölçülüyor… {0} sn kaldı': 'Measuring… {0} s left',
+    'Kaynak başına 5 örnek, 10 sn': '5 samples each, 10 s',
+    'Ölç': 'Measure',
+    'Yeniden ölç': 'Measure again',
+    'Durdur': 'Stop',
+    '{0} takılma': '{0} stalls',
+    'takılma yok': 'no stalls',
+    'Bu site zamanlamayı gizliyor': 'This site hides its timing',
+    'Ölçülebilir medya isteği görünmüyor': 'No measurable media request is visible',
+    'Sunucu ölçümü reddetti': 'Server refused the measurement',
+    '4 saniyede yanıt gelmedi': 'No answer within 4 seconds',
+    'Sunucu veya tarayıcı ölçüme izin vermedi': 'The server or browser did not allow the measurement',
+    'Kaynak değiştirildi.': 'Source changed.',
+    'Oynatıcı bu kaynağa geçmedi.': 'The player did not switch to this source.',
     'Uygula': 'Apply',
     'Kaymayı yaz (− erken, + geç)': 'Type the offset (− earlier, + later)',
     'örn. -41:35 veya +2.5': 'e.g. -41:35 or +2.5',
@@ -490,9 +508,9 @@
     'Ters renk': 'Invert',
     'Tema': 'Theme',
     'Tüm temalar': 'All themes',
+    'Dil (fare tekerleği: önceki/sonraki)': 'Language (mouse wheel: previous/next)',
     'Tema (fare tekerleği: önceki/sonraki)': 'Theme (mouse wheel: previous/next)',
     'Yardım': 'Help',
-    'Medya sunucusunun yanıt süresi': 'Media server response time',
     'Kısayollar ve izinler': 'Shortcuts & permissions',
     'Tuşlar ve site erişimi rehberi': 'Guide to keys and site access',
     'Gizliliği koruyan teşhis raporu': 'Privacy-focused diagnostic report',
@@ -573,6 +591,14 @@
   // Called only with fixed product labels, never page, report or subtitle content.
   function uiLabel(icon, text) {
     return `${uiIcon(icon)}<span data-pvc-ui-label>${text}</span>`;
+  }
+  // Five moving squares beside a text that says what is awaited; shown only while something is really pending.
+  function uiWaiting(id) {
+    return `<span id="${id}" class="pvc-loading-grid" aria-hidden="true" hidden>${'<i></i>'.repeat(5)}</span>`;
+  }
+  function setUiWaiting(id, on) {
+    const loader = document.getElementById(id);
+    if (loader && loader.hidden === !!on) loader.hidden = !on;
   }
   let uiLanguage = 'en';
   const uiOriginalText = new WeakMap();
@@ -790,14 +816,8 @@
   }
   // END UI THEMES
 
-  // Adapted from the user-selected MIT components; see THIRD_PARTY_NOTICES.md.
+  // Adapted from a user-selected MIT component; see THIRD_PARTY_NOTICES.md.
   function decorateUiComponents(root) {
-    // Panel buttons use the toolbar's flat look (design unification, 12 Dec 2026); only dialog buttons keep the raised style.
-    for (const button of root.querySelectorAll?.('.pvc-modal-btn-secondary, .pvc-modal-btn-primary') || []) {
-      button.classList.add('pvc-raised-button');
-    }
-    const feedback = root.querySelector?.('#pvc-user-feedback-input');
-    if (feedback) feedback.classList.add('pvc-feedback-field');
     for (const checkbox of root.querySelectorAll?.('.pvc-report-field input[type="checkbox"]') || []) {
       if (checkbox.classList.contains('pvc-check-input')) continue;
       checkbox.classList.add('pvc-check-input');
@@ -805,11 +825,6 @@
       setUiMarkup(visual, '<svg viewBox="0 0 18 18"><path d="M1 9c0-5 3-8 8-8 5 0 8 4 8 8 0 4-4 8-8 8-4 0-8-4-8-8Z"/><polyline points="1 9 7 14 15 4"/></svg>');
       checkbox.after(visual);
     }
-  }
-  function appendUiLoader(button) {
-    const loader = document.createElement('span'); loader.className = 'pvc-loading-grid'; loader.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 5; i++) loader.appendChild(document.createElement('i'));
-    button.appendChild(loader);
   }
   // END UI COMPONENTS
 
@@ -968,7 +983,7 @@
       const { node } = press, fired = pressFired;
       endPress();
       // A control's tap belongs to the control; a status has no other use for a tap.
-      if (!fired && !node.matches('button, a, input, select, label')) { if (isOpen() && opener === node) close(); else open(node, false); }
+      if (!fired && !node.matches('button, [role="button"], a, input, select, label')) { if (isOpen() && opener === node) close(); else open(node, false); }
     });
     popup.addEventListener('pointercancel', endPress);
     // The release of a long press must not run the button it explained.
@@ -1067,6 +1082,25 @@
   }
   // END HUD ACCESSIBILITY
 
+  // One settings row with a switch: Accessibility options, keyboard shortcuts and the layout choice.
+  function buildSwitchRow(id, label, checked, onChange) {
+    const row = document.createElement('label'); row.className = 'pvc-setting-row';
+    const caption = document.createElement('span'); setUiText(caption, label);
+    const control = document.createElement('span'); control.className = 'pvc-switch';
+    const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.id = id; checkbox.checked = checked;
+    checkbox.setAttribute('role', 'switch');
+    const track = document.createElement('span'); track.className = 'pvc-switch-track'; track.setAttribute('aria-hidden', 'true');
+    control.appendChild(checkbox); control.appendChild(track); row.appendChild(caption); row.appendChild(control);
+    checkbox.addEventListener('change', event => { event.stopPropagation(); onChange(checkbox.checked); });
+    return row;
+  }
+  function setHotkeysEnabled(on) {
+    hotkeysEnabled = on;
+    if (remotePresentation) remoteControl('hotkeys', on);
+    const toggle = document.getElementById('pvc-hotkeys-toggle'); if (toggle) toggle.checked = on;
+    showToast(on ? 'Klavye Kısayolları Aktif' : 'Klavye Kısayolları Devre Dışı');
+    scheduleToolbarSync();
+  }
   function setupHudNavigation(popup) {
     const navigation = document.createElement('div');
     navigation.className = 'pvc-hud-tabs pvc-hide-on-collapse';
@@ -1074,9 +1108,9 @@
     navigation.setAttribute('aria-orientation', 'vertical');
     setUiAttribute(navigation, 'aria-label', 'Kontrol grupları');
     const groups = [
-      { id: 'player', label: 'Oynatıcı', icon: '<path d="m9 5 10 7-10 7Z"/>', nodes: ['#pvc-section-speed', '#pvc-section-audio', '#pvc-section-quality', '#pvc-adapter-bar', '.pvc-video-target-row'] },
+      { id: 'player', label: 'Oynatıcı', icon: '<path d="m9 5 10 7-10 7Z"/>', nodes: ['#pvc-section-speed', '#pvc-section-loop', '#pvc-section-audio', '#pvc-section-quality', '#pvc-adapter-bar', '.pvc-video-target-row'] },
       { id: 'subtitles', label: 'Altyazı', icon: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h4m2 0h4M7 14h7m2 0h1"/>', nodes: ['#pvc-section-subtitles'] },
-      { id: 'settings', label: 'Ayarlar', icon: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>', nodes: ['.pvc-language-row', '#pvc-section-filters', '#pvc-menu-footer'] }
+      { id: 'settings', label: 'Ayarlar', icon: '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>', nodes: ['.pvc-language-row', '#pvc-section-filters', '#pvc-section-sources', '#pvc-menu-footer'] }
     ];
     const panels = [], tabs = [];
     const body = document.createElement('div');
@@ -1160,27 +1194,13 @@
         updateTextScaleControls();
         continue;
       }
-      const row = document.createElement('label'); row.className = 'pvc-setting-row';
-      const checkbox = document.createElement('input'); checkbox.type = 'checkbox';
-      checkbox.id = `pvc-a11y-${key}`; checkbox.checked = hudAccessibility[key];
-      const caption = document.createElement('span'); setUiText(caption, label);
-      const control = document.createElement('span'); control.className = 'pvc-switch';
-      const track = document.createElement('span'); track.className = 'pvc-switch-track'; track.setAttribute('aria-hidden', 'true');
-      checkbox.setAttribute('role', 'switch');
-      control.appendChild(checkbox); control.appendChild(track);
-      row.appendChild(caption); row.appendChild(control); accessibility.appendChild(row);
-      checkbox.addEventListener('change', e => {
-        e.stopPropagation(); hudAccessibility[key] = checkbox.checked;
+      accessibility.appendChild(buildSwitchRow(`pvc-a11y-${key}`, label, hudAccessibility[key], on => {
+        hudAccessibility[key] = on;
         refreshUiAccessibility(popup);
         syncHudPreferences();
-      });
+      }));
     }
-    const shortcutRow = document.createElement('div'); shortcutRow.className = 'pvc-setting-row';
-    const shortcutLabel = document.createElement('span'); setUiText(shortcutLabel, 'Klavye Kısayolları');
-    shortcutRow.appendChild(shortcutLabel);
-    const shortcutButton = popup.querySelector('#pvc-hotkeys-toggle-btn');
-    shortcutButton.setAttribute('aria-pressed', String(hotkeysEnabled));
-    shortcutRow.appendChild(shortcutButton); accessibility.appendChild(shortcutRow);
+    accessibility.appendChild(buildSwitchRow('pvc-hotkeys-toggle', 'Klavye Kısayolları', hotkeysEnabled, on => { resetIdleTimer(popup); setHotkeysEnabled(on); }));
     const note = document.createElement('p'); note.className = 'pvc-settings-note';
     setUiText(note, 'Bu tercihler sayfa yenilenince sıfırlanır.');
     accessibility.appendChild(note);
@@ -1436,7 +1456,7 @@
       subtitleDriftRate: subtitleDrift ? subtitleDrift.rate : 0, subtitleSyncPoint: subtitleSyncPoint ? bounded(subtitleSyncPoint.time, 0, 864000) : -1,
       // The file's clock now, for the top panel's "now this line" list; frame bridge only, never a report.
       subtitleClock: video && customSubtitleCues.length ? bounded(subtitleClockAt(subtitleOffsetMs, subtitleDrift, video.currentTime), -1, 864000, -1) : -1,
-      mediaTracks: readMediaTracks(video, player), loop: loopFrameState(video),
+      mediaTracks: readMediaTracks(video, player), loop: loopFrameState(video), sources: sourceMeter.view(video, player),
       appearance: { ...subtitleAppearance }, filters: { ...videoFilterState },
       candidates: candidates.map(item => ({ height: Math.round(bounded(item.videoHeight, 0, 8640)) })), target: candidates.indexOf(controlledVideo),
       frameLoss: frameLossState()
@@ -1494,7 +1514,7 @@
     return new Promise(resolve => {
       const timer = setTimeout(() => {
         remoteRequests.delete(id); showToast('Gömülü oynatıcı yanıt vermedi.'); resolve({ ok: false, code: 'timeout' });
-      }, name === 'report' || name === 'ping' ? 10000 : 5000);
+      }, name === 'report' ? 10000 : 5000);
       remoteRequests.set(id, { owner: command.owner, session, name, resolve, timer });
       window.postMessage({ type: 'PVC_REMOTE_COMMAND', payload: { session, id, command } }, '*');
     });
@@ -1576,18 +1596,12 @@
           case 'subtitle-align': alignSubtitleCueNow(value); break;
           case 'media-track': if (!selectMediaTrack(video, player, value)) throw new Error('media-track'); break;
           case 'loop': loopEngine.apply(value.op, value.value, video, player); break;
+          case 'sources': if (!sourceMeter.apply(value.op, value.id, video, player) && value.op === 'select') throw new Error('sources'); break;
           case 'hotkeys': hotkeysEnabled = value; break;
           case 'presentation-active': remoteSourceActive = value; break;
           case 'frame-loss-answered': frameLossAnswered = value; clearFrameLossOffer(); break;
           case 'play': if (video.paused) await video.play(); else video.pause(); break;
           case 'pip': reply = { ...reply, ...await toggleLocalPictureInPicture() }; break;
-          case 'ping': {
-            const result = await testCdnPing(false);
-            if (lastPingStatus !== 'not-tested') reply.pingStatus = lastPingStatus;
-            if (result?.ms !== undefined) { reply.ms = result.ms; if (result.ageMinutes > 0) reply.ageMinutes = Math.min(result.ageMinutes, 1440); }
-            else reply = { ...reply, ok: false, code: 'failed' };
-            break;
-          }
           case 'report': reply.report = buildDiagnosticPayload(video ? 'USER_MANUAL_DIAGNOSTIC' : 'NO_VIDEO_FOUND'); break;
           case 'drm-info': break;
           case 'refresh': invalidateMediaDiscovery(); break;
@@ -1661,7 +1675,7 @@
     }
     userForcedAdapterName = state.forcedAdapter === 'none' ? '' : state.forcedAdapter;
     lastObservedResolution = state.hasVideo ? `${state.width}x${state.height} (${state.height}p)` : '—';
-    text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); text('pvc-mini-res-val', `${state.height || '—'}p`);
+    text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); setUiWaiting('pvc-res-wait', false); text('pvc-mini-res-val', `${state.height || '—'}p`);
     text('pvc-hdr-speed-badge', `${state.requestedRate}x`); text('pvc-mini-speed-val', `${state.rate}x`);
     text('pvc-hdr-volume-badge', `%${state.requestedVolume}`); text('pvc-mini-vol-val', `%${state.volume} (${state.audioMode === 'mono' ? 'M' : 'S'})`);
     text('pvc-hdr-audio-badge', state.audioMode.toUpperCase()); text('pvc-active-adapter-badge', state.adapter);
@@ -1716,6 +1730,7 @@
     }
     setUiText(document.getElementById('pvc-quality-count-badge'), `${state.qualities.length} seviye`);
     const labels = { pending: 'Bekleniyor', confirmed: 'Doğrulandı', 'decoded-match': 'Görüntü eşleşti', 'rendition-confirmed': 'Oynatıcı seçti; görüntü bekleniyor', 'timed-out': 'Doğrulanamadı', rejected: 'Reddedildi' };
+    setQualityWaiting(state.verification);
     setUiText(document.getElementById('pvc-quality-status'), state.verification === 'not-verified' ? 'Kalite isteği yok.'
       : `İstenen ${state.requestedHeight ? state.requestedHeight + 'p' : '—'} · oynatılan ${state.height ? state.height + 'p' : '—'} · ${labels[state.verification]}`);
     setUiTipStop(document.getElementById('pvc-quality-status'), qualityChipTip(null, state.verification));
@@ -3878,7 +3893,9 @@
         const adShowing = hasSelectedAdMarker(selection.video);
         adLifecycle.tick(selection, adShowing);
         loopEngine.check(selection.video, selection.player, adShowing);
-        if (toolbarOpenPopover?.panel.id === 'pvc-tb-pop-loop') updateLoopControls();
+        if (!toolbarShown || sharedControlsOpen('loop')) updateLoopControls();
+        sourceMeter.check(selection.video, selection.player, adShowing);
+        if (!toolbarShown || sharedControlsOpen('sources')) updateSourceControls();
         checkFrameLoss(frameLossPanelOpen() ? selection.video : null);
         // A replaced element has no listeners yet, and with no video the last line must not stay on screen.
         if (customSubtitleCues.length) {
@@ -3895,10 +3912,8 @@
     if (pageArmed) return;
     pageArmed = true;
     startAdWatch();
-    startPeriodicPingEngine();
     const { video } = findVideoAndPlayer();
     if (video) monitorVideoResolution(video);
-    testCdnPing(true);
   }
   // A restored page keeps its timer, so only the temporary ad state is undone here.
   window.addEventListener('pagehide', () => adLifecycle.stop());
@@ -3911,7 +3926,7 @@
   // Why the loop stopped or refused; the code also travels to the top panel in the frame state.
   const LOOP_NOTICES = Object.freeze({ ad: 'Döngü kapandı: reklam başladı.', source: 'Döngü kapandı: video değişti.',
     gap: 'A ile B arasında en az 1 saniye olmalı.', unavailable: 'Bu videoda döngü kurulamıyor.' });
-  const LOOP_OPS = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear'];
+  const LOOP_OPS = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear', 'toggle'];
   function formatLoopTime(seconds) {
     if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return '--:--';
     const total = Math.floor(seconds), h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
@@ -3920,7 +3935,8 @@
   }
   // ports: now(video, player), seek(video, player, seconds), changed(reason), toast(message).
   function createLoopEngine(ports) {
-    const blank = () => ({ mode: 'off', a: null, b: null, repeats: 0, video: null, player: null, src: '', srcObject: null });
+    // "paused" (v0.8.8.1): the repeat icon holds a set loop without forgetting it; the range stays, nothing wraps.
+    const blank = () => ({ mode: 'off', paused: false, a: null, b: null, repeats: 0, video: null, player: null, src: '', srcObject: null });
     let state = blank(), notice = 'none', noticeId = 0;
     function say(code) { notice = code; noticeId = (noticeId + 1) % 2147483647; ports.toast(LOOP_NOTICES[code]); }
     const duration = video => Number.isFinite(video?.duration) && video.duration > 0 ? video.duration : 0;
@@ -3957,10 +3973,10 @@
     function onTime() {
       if (!state.video) return;
       if (!sameSource()) { stop('source'); return; }
-      if (state.mode === 'ab' && ports.now(state.video, state.player) >= state.b) wrap(state.a);
+      if (state.mode === 'ab' && !state.paused && ports.now(state.video, state.player) >= state.b) wrap(state.a);
     }
     function onEnded() {
-      if (!state.video || !sameSource()) return;
+      if (!state.video || !sameSource() || state.paused) return;
       if (state.mode === 'whole') wrap(0);
       else if (state.mode === 'ab') wrap(state.a);
     }
@@ -3984,13 +4000,26 @@
       state.a = a; state.b = b; state.repeats = 0;
       if (a !== null && b !== null) {
         state.mode = 'ab';
+        // A paused loop only moves its points; the jump to A waits for resume.
         const now = ports.now(state.video, state.player);
-        if (!wasRunning || now < a || now >= b) ports.seek(state.video, state.player, a);
-      } else state.mode = 'off';
+        if (!state.paused && (!wasRunning || now < a || now >= b)) ports.seek(state.video, state.player, a);
+      } else { state.mode = 'off'; state.paused = false; }
+      return true;
+    }
+    // The repeat icon: pauses or resumes a set loop (A–B or whole video). With one point or none it does nothing.
+    function toggle(video, player) {
+      if (state.mode === 'off' || state.video !== video || !sameSource()) return false;
+      state.player = player || null; state.paused = !state.paused;
+      if (!state.paused && state.mode === 'ab') {
+        const now = ports.now(state.video, state.player);
+        if (now < state.a || now >= state.b) ports.seek(state.video, state.player, state.a);
+      }
+      ports.changed('user');
       return true;
     }
     function apply(op, value, video, player) {
       if (!LOOP_OPS.includes(op)) return false;
+      if (op === 'toggle') return toggle(video, player);
       if (op === 'clear') { if (!stop('user')) ports.changed('user'); return true; }
       if (!bind(video, player)) { say('unavailable'); return false; }
       const now = ports.now(state.video, state.player);
@@ -4003,16 +4032,16 @@
           const point = op.slice(-1), base = state[point];
           ok = base !== null && (value === 1 || value === -1) && setPoint(point, base + value); break;
         }
-        case 'clear-a': case 'clear-b': state[op.slice(-1)] = null; state.mode = 'off'; state.repeats = 0; break;
+        case 'clear-a': case 'clear-b': state[op.slice(-1)] = null; state.mode = 'off'; state.paused = false; state.repeats = 0; break;
         case 'quick': {
           if (!LOOP_QUICK_SECONDS.includes(value)) { ok = false; break; }
           const a = Math.max(0, now - value);
           if (now - a < LOOP_MIN_SECONDS) { say('gap'); ok = false; break; }
-          state.a = a; state.b = now; state.mode = 'ab'; state.repeats = 0; ports.seek(state.video, state.player, a); break;
+          state.a = a; state.b = now; state.mode = 'ab'; state.paused = false; state.repeats = 0; ports.seek(state.video, state.player, a); break;
         }
         case 'whole': {
           const on = state.mode !== 'whole';
-          state.a = null; state.b = null; state.repeats = 0; state.mode = on ? 'whole' : 'off'; break;
+          state.a = null; state.b = null; state.repeats = 0; state.paused = false; state.mode = on ? 'whole' : 'off'; break;
         }
       }
       if (state.mode === 'off' && state.a === null && state.b === null) { detach(); state = blank(); }
@@ -4024,7 +4053,7 @@
       const own = !!state.video && state.video === video;
       const length = duration(video);
       return {
-        available: length > 0, mode: own ? state.mode : 'off',
+        available: length > 0, mode: own ? state.mode : 'off', paused: own && state.paused,
         a: own && state.a !== null ? state.a : -1, b: own && state.b !== null ? state.b : -1,
         repeats: own ? state.repeats : 0, duration: length || -1,
         clock: video && length ? Math.max(0, Math.min(length, ports.now(video, null))) : -1, notice, noticeId
@@ -4040,6 +4069,272 @@
   });
   window.addEventListener('pagehide', () => loopEngine.stop());
   // END LOOP ENGINE
+
+  // SOURCE LATENCY (Y8, user design 22 Dec 2026): how fast each media source answers, compared over about ten seconds.
+  // RAM only. Until the user presses Measure nothing extra is requested: the playing source is read from requests the
+  // player already made, and servers tried through the site's own menu stay listed until the page changes. Addresses stay
+  // inside this section; the panel, the frame bridge and the report never receive one.
+  const SOURCE_ROUNDS = 6, SOURCE_ROUND_MS = 2000; // The first round only warms the connections up and is not counted.
+  const SOURCE_LIMIT = 8, SOURCE_TRIED_LIMIT = 12, SOURCE_HISTORY = 20;
+  // An ad's one or two files must not look like a server; a real source keeps asking for segments.
+  const SOURCE_MIN_REQUESTS = 3;
+  const SOURCE_SPEED_MIN_BYTES = 50000;
+  const SOURCE_MEDIA_PATH = /\.(?:ts|m4s|mp4|m4v|webm|cmfv)(?:$|\/)/i;
+  // On these domains the subdomain names the customer, so two subdomains are two sources.
+  const SOURCE_SHARED_DOMAINS = /(?:^|\.)(?:cloudfront\.net|akamaized\.net|akamaihd\.net|fastly\.net|b-cdn\.net|azureedge\.net|cdn77\.org|mncdn\.com|workers\.dev|pages\.dev|r2\.dev|amazonaws\.com|googleapis\.com)$/;
+  // One source may answer from many numbered hosts (YouTube, CDN shards): the site part of the host is the identity.
+  function sourceHostKey(address) {
+    let url;
+    try { url = new URL(address); } catch (_) { return ''; }
+    if (!/^https?:$/.test(url.protocol)) return '';
+    const host = url.hostname.toLowerCase();
+    if (host === 'localhost' || host.startsWith('[') || /^[\d.]+$/.test(host)) return url.host;
+    if (SOURCE_SHARED_DOMAINS.test(host)) return host;
+    const parts = host.split('.');
+    const suffix = parts.length > 2 && parts.at(-1).length === 2 && parts.at(-2).length <= 3 ? 3 : 2; // example.com.tr
+    return parts.slice(-suffix).join('.');
+  }
+  function sourceMedian(values) {
+    if (!values.length) return -1;
+    const sorted = [...values].sort((a, b) => a - b), middle = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  }
+  // The middle value and the usual distance from it; one slow answer moves neither much.
+  function summarizeSourceSamples(samples) {
+    const middle = sourceMedian(samples);
+    return { n: samples.length, ms: middle < 0 ? -1 : Math.round(middle),
+      spread: samples.length > 1 ? Math.round(sourceMedian(samples.map(value => Math.abs(value - middle)))) : -1 };
+  }
+  function createSourceMeter(ports) {
+    let run = null, page = null, bound = null, current = '', triedCount = 0;
+    const results = new Map(); // Measured player sources: id -> { samples, error }
+    const tried = new Map(); // Sources that played on this page: host key -> entry
+    const push = (list, value, limit) => { list.push(value); if (list.length > limit) list.shift(); };
+    const playerSources = (video, player) => { const list = video ? ports.declared(video, player) : []; return list.length >= 2 ? list.slice(0, SOURCE_LIMIT) : []; };
+    function stop() {
+      if (!run) return false;
+      const job = run; run = null; job.abort?.(); ports.changed();
+      return true;
+    }
+    function unbind() {
+      if (!bound) return;
+      for (const [name, listener] of bound.listeners) bound.video.removeEventListener(name, listener);
+      bound = null;
+    }
+    function bind(video) {
+      if (bound?.video === video) return;
+      unbind(); stop(); results.delete('one');
+      if (!video) return;
+      const own = { video, playing: !video.paused, ad: false };
+      own.listeners = [
+        ['playing', () => { own.playing = true; }],
+        ['emptied', () => { own.playing = false; }],
+        // A stall is a stop nobody asked for: not a seek, not a pause, not the first buffering, not an ad.
+        ['waiting', () => {
+          if (own.playing && !own.ad && !video.seeking && !video.paused && tried.has(current)) { tried.get(current).stalls += 1; ports.changed(); }
+          own.playing = false;
+        }]
+      ];
+      for (const [name, listener] of own.listeners) video.addEventListener(name, listener);
+      bound = own;
+    }
+    function check(video, player, adShowing) {
+      const now = ports.page();
+      if (page !== null && page !== now) { stop(); results.clear(); tried.clear(); current = ''; triedCount = 0; }
+      page = now;
+      bind(video || null);
+      const traffic = ports.traffic(video, player); // Always read, so an ad's requests are dropped and not counted later.
+      if (bound) bound.ad = !!adShowing;
+      if (!video || adShowing) return;
+      const own = playerSources(video, player).length > 0, direct = ports.direct(video);
+      const seen = direct ? [{ key: direct, sure: true, start: true }, ...traffic.filter(item => item.key === direct)] : traffic;
+      let dirty = false;
+      for (const item of seen) {
+        if (!item.key) continue;
+        let entry = tried.get(item.key);
+        if (!entry) { entry = { id: ports.id(item.key), number: 0, own, requests: 0, samples: [], speeds: [], stalls: 0 }; tried.set(item.key, entry); }
+        if (!item.start) entry.requests += 1;
+        if (item.ms >= 0) { push(entry.samples, item.ms, SOURCE_HISTORY); dirty = true; }
+        if (item.mbps > 0) { push(entry.speeds, item.mbps, SOURCE_HISTORY); dirty = true; }
+        if (!item.sure && entry.requests < SOURCE_MIN_REQUESTS) continue;
+        if (!entry.number && !entry.own) { entry.number = ++triedCount; dirty = true; }
+        if (current !== item.key) { if (current) { results.delete('one'); if (run?.targets[0].id === 'one') stop(); } current = item.key; dirty = true; }
+      }
+      for (const key of tried.keys()) { if (tried.size <= SOURCE_TRIED_LIMIT) break; if (key !== current) tried.delete(key); }
+      if (dirty) ports.changed();
+    }
+    async function sample(job) {
+      for (let round = 0; round < SOURCE_ROUNDS; round++) {
+        const due = job.start + round * SOURCE_ROUND_MS - ports.clock();
+        if (due > 0) await ports.wait(due);
+        for (const target of job.targets) {
+          if (run !== job) return;
+          if (target.failed) continue;
+          const answer = await ports.head(target.url, job);
+          if (run !== job) return;
+          const result = results.get(target.id);
+          if (!answer.error) { if (round > 0) result.samples.push(answer.ms); }
+          // One lost answer among good ones is not a refusal; a source that never answered is not asked again.
+          else if (!result.samples.length) { result.error = answer.error; target.failed = true; }
+          ports.changed();
+        }
+        if (job.targets.every(target => target.failed)) break;
+      }
+      if (run !== job) return;
+      run = null;
+      const played = results.get((job.targets.find(target => target.on) || job.targets[0]).id);
+      ports.finished(played.error || 'head'); ports.changed();
+    }
+    function measure(video, player) {
+      if (run || !video) return false;
+      const own = playerSources(video, player);
+      const targets = (own.length ? own : [{ id: 'one', url: ports.address(video, player), on: true }]).map(item => ({ id: item.id, url: item.url, on: item.on, failed: !item.url }));
+      for (const target of targets) results.set(target.id, { samples: [], error: target.failed ? 'no-source' : '' });
+      if (targets.every(target => target.failed)) { ports.finished('no-source'); ports.changed(); return true; }
+      run = { video, targets, start: ports.clock(), abort: null };
+      sample(run); ports.changed();
+      return true;
+    }
+    function apply(op, id, video, player) {
+      if (op === 'measure') return measure(video, player);
+      if (op === 'stop') return stop();
+      if (op !== 'select') return false;
+      const target = playerSources(video, player).find(item => item.id === id);
+      if (!target || target.on || bound?.ad) return false;
+      let chosen = false;
+      try { chosen = target.select() === true; } catch (_) {}
+      ports.changed();
+      return chosen;
+    }
+    function view(video, player) {
+      const none = { n: 0, ms: -1, spread: -1 }, own = playerSources(video, player);
+      const passive = tried.has(current) ? summarizeSourceSamples(tried.get(current).samples) : none;
+      const rows = !video ? [] : (own.length ? own : [{ id: 'one', label: '', on: true }]).map(item => {
+        const result = results.get(item.id), sum = result ? summarizeSourceSamples(result.samples) : none, shown = sum.n ? sum : item.on ? passive : none;
+        return { id: item.id, label: item.label, on: !!item.on, ms: shown.ms, spread: shown.spread, n: Math.min(SOURCE_ROUNDS - 1, sum.n), measured: sum.n > 0,
+          error: shown.n || !result?.error ? 'none' : result.error };
+      });
+      const others = [...tried].filter(([, entry]) => entry.number).map(([key, entry]) => {
+        const on = key === current, sum = summarizeSourceSamples(entry.samples), shown = sum.n || !on || !rows.length ? sum : rows[0];
+        return { id: entry.id, number: entry.number, on, ms: shown.ms, spread: shown.spread, n: Math.min(SOURCE_ROUNDS - 1, sum.n),
+          mbps: entry.speeds.length ? Math.round(sourceMedian(entry.speeds) * 10) / 10 : -1, stalls: entry.stalls };
+      });
+      const left = run ? Math.max(0, Math.min(10, Math.ceil((run.start + (SOURCE_ROUNDS - 1) * SOURCE_ROUND_MS - ports.clock()) / 1000))) : 0;
+      return { measuring: !!run, left, player: rows, tried: others };
+    }
+    return Object.freeze({ apply, check, stop, view });
+  }
+
+  // Requests the player has made since the last look. Hls.js keeps the timing of every segment itself; otherwise the
+  // browser's own record is used, which only names a time when the server allows it (Timing-Allow-Origin).
+  const sourceRequestLogs = new WeakMap(), sourceHlsRead = new WeakMap();
+  function sourceSpeed(bytes, ms) { return bytes >= SOURCE_SPEED_MIN_BYTES && ms > 0 ? bytes * 8 / ms / 1000 : -1; }
+  function readSourceTraffic(video, player) {
+    if (!video) return [];
+    const hls = findLibraryPlayer(video, 'hls', player);
+    if (hls) {
+      const last = sourceHlsRead.get(hls) || 0, found = [];
+      for (const level of new Set([hls.levels[hls.currentLevel], hls.levels[hls.loadLevel]])) for (const part of level?.details?.fragments || []) {
+        const time = part.stats?.loading;
+        if (time?.end > last) found.push({ at: time.end, key: sourceHostKey(part.url), sure: true, ms: time.first >= time.start ? time.first - time.start : -1, mbps: sourceSpeed(part.stats.total, time.end - time.first) });
+      }
+      found.sort((a, b) => a.at - b.at);
+      if (found.length) sourceHlsRead.set(hls, found.at(-1).at);
+      return found;
+    }
+    const view = video.ownerDocument?.defaultView || window;
+    let log = sourceRequestLogs.get(view);
+    if (!log) {
+      log = { items: [], address: '' }; sourceRequestLogs.set(view, log);
+      const record = list => {
+        for (const entry of list.getEntries()) {
+          let path = ''; try { path = new URL(entry.name).pathname; } catch (_) {}
+          if (!SOURCE_MEDIA_PATH.test(path)) continue;
+          log.address = entry.name;
+          if (entry.encodedBodySize > 0 && entry.transferSize === 0) continue; // Answered from the browser's own cache.
+          const timed = entry.requestStart > 0 && entry.responseStart >= entry.requestStart;
+          log.items.push({ key: sourceHostKey(entry.name), sure: false, ms: timed ? entry.responseStart - entry.requestStart : -1,
+            mbps: timed ? sourceSpeed(entry.encodedBodySize, entry.responseEnd - entry.responseStart) : -1 });
+          if (log.items.length > 200) log.items.shift();
+        }
+      };
+      // An observer, not the page's list: that list stops growing after a few hundred entries.
+      try { new view.PerformanceObserver(record).observe({ type: 'resource', buffered: true }); } catch (_) {}
+    }
+    return log.items.splice(0);
+  }
+  function hlsLevelAddress(level) { return level ? level.uri || (Array.isArray(level.url) ? level.url[0] : level.url) || '' : ''; }
+  // The address the single measurement asks: the player's own playlist, the element's file, or the last media request.
+  function currentSourceAddress(video, player) {
+    const hls = findLibraryPlayer(video, 'hls', player);
+    const level = hls && hlsLevelAddress(hls.levels[hls.loadLevel] || hls.levels[0]);
+    if (level) return level;
+    const own = video.currentSrc || video.src || '';
+    return /^https?:/.test(own) ? own : sourceRequestLogs.get(video.ownerDocument?.defaultView || window)?.address || '';
+  }
+  // Hls.js 1.5+ groups backup servers into pathways; hls.levels holds only the active one, its steering part holds all.
+  function hlsPathwaySources(hls) {
+    const names = Array.isArray(hls.pathways) ? hls.pathways : [], levels = hls.levelController?.steering?.levels;
+    if (names.length < 2 || !Array.isArray(levels)) return [];
+    const active = hls.levels[0]?.pathwayId, shown = hls.levels[hls.loadLevel] || hls.levels[0];
+    return names.map(name => {
+      // The same quality on every server, so the answers can be compared.
+      const same = levels.filter(level => level.pathwayId === name).sort((a, b) => Math.abs(a.bitrate - shown?.bitrate) - Math.abs(b.bitrate - shown?.bitrate))[0];
+      return { id: mediaTrackFingerprint('hls', name), label: /^\.+$/.test(name) ? '' : sourceLabel(name), url: hlsLevelAddress(same), on: name === active,
+        select: () => { hls.pathwayPriority = [name, ...names.filter(other => other !== name)]; return hls.levels[0]?.pathwayId === name; } };
+    });
+  }
+  function sourceLabel(value) { return String(value ?? '').replace(/[\s\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 40); }
+  const videoJsSourceOrders = new WeakMap(), videoJsSourceSwitches = new WeakMap();
+  // Video.js keeps a list and plays the first that works. Entries of the same type and quality are backups of each other.
+  function videoJsBackupSources(vjs, video) {
+    const now = vjs.currentSource?.(), all = vjs.currentSources?.();
+    if (!now?.src || !Array.isArray(all)) return [];
+    const quality = item => [item.type, item.res, item.label, item.size].join('|');
+    const same = [...new Map(all.filter(item => /^https?:/.test(item?.src) && quality(item) === quality(now)).map(item => [item.src, item])).values()];
+    if (same.length < 2) return [];
+    // A chosen source moves to the front of the player's list; the panel keeps the order it first saw.
+    const names = same.map(item => item.src), kept = videoJsSourceOrders.get(vjs);
+    const order = kept?.length === names.length && names.every(name => kept.includes(name)) ? kept : names;
+    videoJsSourceOrders.set(vjs, order);
+    return order.map(name => same.find(item => item.src === name)).map(item => ({ id: mediaTrackFingerprint('vjs', item.src), label: '', url: item.src, on: item.src === now.src,
+      select: () => switchVideoJsSource(vjs, video, [item, ...all.filter(other => other !== item)]) }));
+  }
+  function switchVideoJsSource(vjs, video, list) {
+    // A second choice before the first has loaded still returns to the place the user was watching.
+    const pending = videoJsSourceSwitches.get(vjs), keep = pending || { time: vjs.currentTime(), paused: video.paused };
+    videoJsSourceSwitches.set(vjs, keep);
+    vjs.src(list);
+    if (!pending) vjs.one('loadedmetadata', () => {
+      videoJsSourceSwitches.delete(vjs);
+      if (keep.time > 0 && Number.isFinite(vjs.duration())) vjs.currentTime(keep.time);
+      if (!keep.paused) vjs.play()?.catch?.(() => {});
+    });
+    return true;
+  }
+  function readPlayerSources(video, player) {
+    try {
+      if (detectDrmStatus(video).isDrm) return [];
+      const hls = findLibraryPlayer(video, 'hls', player);
+      if (hls) return hlsPathwaySources(hls);
+      const vjs = findVideoJsPlayer(video, player);
+      return vjs ? videoJsBackupSources(vjs, video) : [];
+    } catch (_) { return []; }
+  }
+  const sourceMeter = createSourceMeter({
+    clock: () => performance.now(),
+    wait: ms => new Promise(resolve => setTimeout(resolve, ms)),
+    head: (url, job) => requestMediaHead(url, abort => { job.abort = abort; }),
+    id: key => mediaTrackFingerprint('host', key),
+    // Another film on the same page starts over. A frame may rename itself when its server changes, so only the top page counts.
+    page: () => window === window.top ? location.pathname : '',
+    declared: readPlayerSources, traffic: readSourceTraffic, address: currentSourceAddress,
+    direct: video => sourceHostKey(video.currentSrc || ''),
+    finished: status => { lastPingStatus = status; },
+    changed: () => sourcesChanged()
+  });
+  window.addEventListener('pagehide', () => sourceMeter.stop());
+  // END SOURCE LATENCY
 
   // FRAME LOSS WATCH: reads only the selected video's frame counters, on the ad watch's existing tick.
   // It asks once and changes nothing by itself. Stays in RAM and never enters diagnostics.
@@ -4320,6 +4615,7 @@
     const { video, player } = findVideoAndPlayer();
     const badge = document.getElementById('pvc-realtime-res-badge');
     if (!badge) return;
+    setUiWaiting('pvc-res-wait', !!video && !video.videoWidth && video.networkState === 2);
 
     if (video && video.videoWidth > 0 && video.videoHeight > 0) {
       const w = video.videoWidth;
@@ -5709,10 +6005,15 @@
     }
     updateQualityStatusText(video);
   }
+  function setQualityWaiting(status) {
+    const waiting = status === 'pending' || status === 'rendition-confirmed';
+    setUiWaiting('pvc-quality-wait', waiting); setUiWaiting('pvc-tb-quality-wait', waiting);
+  }
   function updateQualityStatusText(video) {
     const status = document.getElementById('pvc-quality-status');
     if (!status) return;
     const request = qualityControlState.request;
+    setQualityWaiting(request?.status);
     const labels = { pending: 'Bekleniyor', confirmed: 'Doğrulandı', 'decoded-match': 'Görüntü eşleşti',
       'rendition-confirmed': 'Oynatıcı seçti; görüntü bekleniyor', 'timed-out': 'Doğrulanamadı', rejected: 'Reddedildi' };
     setUiTipStop(status, request ? qualityChipTip(null, request.status) : null);
@@ -5897,6 +6198,7 @@
     button.hidden = !canRetryPuhuSource(selection?.video, player);
     button.disabled = puhuSourceRetryInFlight;
     button.setAttribute('aria-busy', String(puhuSourceRetryInFlight));
+    setUiWaiting('pvc-puhu-retry-wait', puhuSourceRetryInFlight); setUiWaiting('pvc-tb-retry-wait', puhuSourceRetryInFlight);
   }
   async function retryPuhuSource(event) {
     event.stopPropagation();
@@ -5943,121 +6245,30 @@
     setTimeout(() => { if (current()) window.location.reload(); }, 400);
   }
 
-  let periodicPingTimer = null;
   let lastPingStatus = 'not-tested';
-  let cdnButtonPassive = false;
-  // The browser's timing buffer can stop filling; an old entry must not look current.
-  const CDN_TIMING_FRESH_MINUTES = 2;
-  const CDN_STATUS_MESSAGES = Object.freeze({
-    'no-video': 'Video bulunamadı',
-    'no-source': 'Bu sayfada ölçülebilir medya isteği görünmüyor. Oynatma bundan etkilenmez.',
-    'http-rejected': 'Medya sunucusu ölçüm isteğini kabul etmedi. Oynatma bundan etkilenmez.',
-    timeout: 'Medya sunucusu 4 saniyede yanıt vermedi. Ölçüm tamamlanamadı.',
-    blocked: 'Sunucu veya tarayıcı bu ölçüme izin vermedi. Oynatma bundan etkilenmez.'
-  });
-  const CDN_UNAVAILABLE_MESSAGE = 'CDN yanıtı ölçülemedi.';
-  const CDN_BUTTON_DEFAULT_TITLE = 'Medya sunucusunun HTTP yanıt süresini gösterir; ağ pingi değildir. Her sitede ölçülemez.';
-  const CDN_BUTTON_PASSIVE_TITLE = 'Son medya isteğinden okundu, ek istek gönderilmedi. Ağ pingi değildir.';
-  const CDN_BUTTON_HEAD_TITLE = 'Bu ölçüm için ayrı bir HEAD isteği gönderildi. Ağ pingi değildir.';
-
-  function cdnResultMessage({ ms, method, ageMinutes = 0 }) {
-    if (method === 'head') return `Medya HTTP yanıtı: ${ms} ms (HEAD)`;
-    return ageMinutes > 0 ? `Medya HTTP yanıtı: ${ms} ms (${ageMinutes} dk önceki istek)` : `Medya HTTP yanıtı: ${ms} ms (son istek)`;
-  }
-  function renderCdnButton(result) {
-    const button = document.getElementById('pvc-ping-btn');
-    if (!button || button.getAttribute('aria-busy') === 'true') return;
-    const measured = result?.ms !== undefined;
-    cdnButtonPassive = measured && result.method === 'resource-timing';
-    setUiText(button, measured ? `${result.ms} ms` : 'Sonuç yok');
-    button.style.color = !measured ? 'var(--pvc-muted, #a2b6c0)' : result.ms <= 50 ? 'var(--pvc-success, #34d399)' : (result.ms <= 120 ? 'var(--pvc-accent-ink, #92bfd5)' : 'var(--pvc-warning, #f59e0b)');
-    setUiAttribute(button, 'data-pvc-tip', !measured ? (CDN_STATUS_MESSAGES[lastPingStatus] || CDN_UNAVAILABLE_MESSAGE)
-      : result.method === 'head' ? CDN_BUTTON_HEAD_TITLE : result.method === 'resource-timing' ? CDN_BUTTON_PASSIVE_TITLE : CDN_BUTTON_DEFAULT_TITLE);
-  }
-  // A silent refresh only withdraws a value it can no longer back up; manual results stay.
-  function clearPassiveCdnButton() {
-    const button = document.getElementById('pvc-ping-btn');
-    if (!cdnButtonPassive || !button || button.getAttribute('aria-busy') === 'true') return;
-    cdnButtonPassive = false;
-    setUiText(button, 'CDN yanıtı');
-    button.style.color = '';
-    setUiAttribute(button, 'data-pvc-tip', CDN_BUTTON_DEFAULT_TITLE);
-  }
-
-  async function testCdnPing(silent = false) {
-    if (remotePresentation) {
-      if (silent) return null;
-      const reply = await remoteControl('ping');
-      const result = reply.ok && reply.ms !== undefined ? { ms: reply.ms, method: reply.pingStatus || 'remote', ageMinutes: reply.ageMinutes || 0 } : null;
-      // The source frame's toast is hidden while this frame presents, so the reason is announced here.
-      if (reply.pingStatus) {
-        lastPingStatus = reply.pingStatus;
-        showToast(result ? cdnResultMessage(result) : (CDN_STATUS_MESSAGES[reply.pingStatus] || CDN_UNAVAILABLE_MESSAGE));
-      }
-      return result;
-    }
-    const { video, player } = findVideoAndPlayer();
-    if (!video) {
-      lastPingStatus = 'no-video';
-      if (silent) clearPassiveCdnButton();
-      else { showToast(CDN_STATUS_MESSAGES['no-video']); renderCdnButton(null); }
-      return null;
-    }
-    const mediaUrl = value => {
-      try {
-        const url = new URL(value);
-        return /^https?:$/.test(url.protocol) && /\.(m3u8|mpd|ts|m4s|mp4|webm)(?:$|\/)/i.test(url.pathname);
-      } catch (_) { return false; }
-    };
-    const perf = video.ownerDocument?.defaultView?.performance || performance;
-    const entries = perf.getEntriesByType('resource').filter(entry => mediaUrl(entry.name));
-    const latest = entries[entries.length - 1];
-    const fail = status => { lastPingStatus = status; showToast(CDN_STATUS_MESSAGES[status]); renderCdnButton(null); return null; };
-    // Hazır kaynak zamanlaması varsa ek ağ isteği yapmadan HTTP yanıt süresi gösterilir.
-    if (latest && latest.requestStart > 0 && latest.responseStart >= latest.requestStart) {
-      const ageMinutes = latest.responseEnd > 0 ? Math.max(0, Math.floor((perf.now() - latest.responseEnd) / 60000)) : 0;
-      if (!silent || ageMinutes < CDN_TIMING_FRESH_MINUTES) {
-        const result = { ms: Math.round(latest.responseStart - latest.requestStart), method: 'resource-timing', ageMinutes };
-        lastPingStatus = 'resource-timing';
-        renderCdnButton(result);
-        if (!silent) showToast(cdnResultMessage(result));
-        return result;
-      }
-    }
-    if (silent) { lastPingStatus = 'timing-unavailable'; clearPassiveCdnButton(); return null; }
-    let targetUrl = video.currentSrc || video.src || '';
-    if (!mediaUrl(targetUrl)) targetUrl = latest?.name || '';
-    if (!targetUrl) return fail('no-source');
-    // Manuel ölçüm: yalnızca HEAD, kimlik bilgisi/referrer yok, GET fallback yok.
+  // Manuel ölçüm: yalnızca HEAD, kimlik bilgisi/referrer yok, GET fallback yok. Yalnız kullanıcı isteğiyle çağrılır.
+  async function requestMediaHead(url, onAbort) {
     const controller = new AbortController();
+    onAbort?.(() => controller.abort());
     const timeout = setTimeout(() => controller.abort(), 4000);
     try {
       const startTime = performance.now();
-      const response = await fetch(targetUrl, {
+      const response = await fetch(url, {
         method: 'HEAD', cache: 'no-store', mode: 'cors', credentials: 'omit',
         referrerPolicy: 'no-referrer', redirect: 'error', signal: controller.signal
       });
-      if (!response.ok) return fail('http-rejected');
-      const result = { ms: Math.round(performance.now() - startTime), method: 'head' };
-      lastPingStatus = 'head';
-      renderCdnButton(result);
-      showToast(cdnResultMessage(result));
-      return result;
+      return response.ok ? { ms: performance.now() - startTime } : { error: 'http-rejected' };
     } catch (err) {
-      return fail(controller.signal.aborted ? 'timeout' : 'blocked');
+      return { error: controller.signal.aborted ? 'timeout' : 'blocked' };
     } finally { clearTimeout(timeout); }
   }
 
-  function startPeriodicPingEngine() {
-    if (periodicPingTimer) clearInterval(periodicPingTimer);
-    periodicPingTimer = setInterval(() => {
-      if (document.hidden) return;
-      const popup = document.getElementById('pvc-controller-popup');
-      const { video } = findVideoAndPlayer();
-      if ((popup && popup.style.display !== 'none') || (video && !video.paused)) {
-        testCdnPing(true);
-      }
-    }, 15000);
+  // What the report says about response times: the last Measure, else whether the browser let us read the playing source.
+  function mediaTimingStatus(video, player) {
+    if (lastPingStatus !== 'not-tested') return lastPingStatus;
+    if (!video) return 'no-video';
+    const view = sourceMeter.view(video, player);
+    return [...view.player, ...view.tried].some(item => item.on && item.ms >= 0) ? 'resource-timing' : 'timing-unavailable';
   }
 
   // Rapor sınırı: yalnızca sabit seçenekler, boolean'lar ve sınırlı sayılar.
@@ -6220,7 +6431,7 @@
         declaredLevelCount: hls && Number.isInteger(observedHlsPlayers.get(hls)?.declaredLevelCount)
           ? diagnosticCount(observedHlsPlayers.get(hls).declaredLevelCount) : null
       },
-      cdnMeasurementStatus: diagnosticChoice(lastPingStatus,
+      cdnMeasurementStatus: diagnosticChoice(mediaTimingStatus(video, player),
         ['not-tested', 'no-video', 'no-source', 'timing-unavailable', 'resource-timing', 'head', 'http-rejected', 'timeout', 'blocked']),
       trackInventory: diagnosticMediaTracks(video, player),
       playerLibraries: diagnosticPlayerLibraries(),
@@ -6316,7 +6527,7 @@
             Yalnızca sınırlı oynatıcı bilgileri hazırlanır; otomatik gönderim yapılmaz.
             Otomatik rapor alanlarına adresler, hesap bilgileri, izleme konumu ve sayfa konsolu eklenmez.
           </p>
-          <label class="pvc-report-field">Sorun yaşanan kontrol
+          <label class="pvc-report-field"><span>Sorun yaşanan kontrol</span>
             <select id="pvc-report-problem">
               <option value="unspecified">Seçilmedi</option><option value="detection">Video bulma</option>
               <option value="quality">Kalite</option><option value="speed">Hız</option>
@@ -6325,23 +6536,23 @@
             </select>
           </label>
           <div style="margin-bottom: 12px;">
-            <label class="pvc-report-field"><input id="pvc-include-site" type="checkbox"> Site bilgisini rapora ekle (isteğe bağlı)</label>
+            <label class="pvc-report-field pvc-report-check"><span>Site bilgisini rapora ekle (isteğe bağlı)</span><span class="pvc-check"><input id="pvc-include-site" type="checkbox"></span></label>
             <p id="pvc-site-scope-note" class="pvc-modal-desc"></p>
             <output id="pvc-site-domain-preview"></output>
-            <label class="pvc-report-field"><input id="pvc-include-comment" type="checkbox"> Kendi açıklamamı rapora ekle (isteğe bağlı)</label>
-            <span class="pvc-feedback-frame"><textarea id="pvc-user-feedback-input" disabled maxlength="4000" aria-label="İsteğe bağlı açıklama" placeholder="Ad, e-posta, adres, bağlantı veya hesap bilgisi yazmayın." style="width: 100%; min-height: 96px; box-sizing: border-box; background: var(--pvc-surface, #142127); border: 1px solid color-mix(in srgb, var(--pvc-accent) 30%, transparent); border-radius: 8px; color: var(--pvc-text, #edf2f3); font-size: 11px; padding: 8px; resize: vertical;"></textarea></span>
+            <label class="pvc-report-field pvc-report-check"><span>Kendi açıklamamı rapora ekle (isteğe bağlı)</span><span class="pvc-check"><input id="pvc-include-comment" type="checkbox"></span></label>
+            <span class="pvc-line"><textarea id="pvc-user-feedback-input" disabled maxlength="4000" aria-label="İsteğe bağlı açıklama" placeholder="Ad, e-posta, adres, bağlantı veya hesap bilgisi yazmayın."></textarea></span>
             <output id="pvc-comment-count" aria-label="Açıklama karakter sayısı">0 / 4000</output>
             <p class="pvc-modal-desc">Açıklamanız otomatik anonimleştirilmez. Paylaşmadan önce aşağıdaki raporu kontrol edin.
               Bu panel sayfanın içinde çalışır; yazdığınız açıklama sayfanın betiklerinden gizlenmez.
               GitHub hesabınızı paylaşımınıza bağlayabilir.</p>
           </div>
-          <label class="pvc-report-field"><input id="pvc-request-deletion" type="checkbox"> Sorun çözüldüğünde bu issue’nun / raporun silinmesini talep ediyorum.</label>
+          <label class="pvc-report-field pvc-report-check"><span>Sorun çözüldüğünde bu issue’nun / raporun silinmesini talep ediyorum.</span><span class="pvc-check"><input id="pvc-request-deletion" type="checkbox"></span></label>
           <p class="pvc-modal-desc">Bu seçim yalnızca bir talep ekler. Silme işlemi platformun olanaklarına ve yetkili kişinin işlemine bağlıdır; otomatik silme veya kopyaların kaldırılması garanti edilmez.</p>
           <pre id="pvc-modal-code-block" class="pvc-modal-code"></pre>
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-copy-payload-btn" class="pvc-modal-btn-secondary">${uiLabel('copy', 'JSON Kopyala')}</button>
-          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary" style="background:var(--pvc-elevated, #1b2a33);">${uiLabel('github', 'Kopyala ve GitHub’da aç')}</a>
+          <button id="pvc-copy-payload-btn" class="pvc-modal-btn-secondary pvc-raise">${uiLabel('copy', 'JSON Kopyala')}</button>
+          <a id="pvc-open-github-link" href="#" target="_blank" rel="noopener noreferrer" class="pvc-modal-btn-primary pvc-raise">${uiLabel('github', 'Kopyala ve GitHub’da aç')}</a>
         </div>
       </div>
     `);
@@ -6457,7 +6668,7 @@
           </div>
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-dismiss-perms-btn" class="pvc-modal-btn-secondary" style="width:100%;">Tamam, Kapat</button>
+          <button id="pvc-dismiss-perms-btn" class="pvc-modal-btn-secondary pvc-raise" style="width:100%;">Tamam, Kapat</button>
         </div>
       </div>
     `);
@@ -6517,7 +6728,7 @@
           ${optionsHtml}
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-dismiss-adapter-btn" class="pvc-modal-btn-secondary" style="width: 100%;">Kapat</button>
+          <button id="pvc-dismiss-adapter-btn" class="pvc-modal-btn-secondary pvc-raise" style="width: 100%;">Kapat</button>
         </div>
       </div>
     `);
@@ -6573,7 +6784,7 @@
           </p>
         </div>
         <div class="pvc-modal-footer">
-          <button id="pvc-dismiss-drm-btn" class="pvc-modal-btn-secondary" style="width: 100%;">Anladım, Kapat</button>
+          <button id="pvc-dismiss-drm-btn" class="pvc-modal-btn-secondary pvc-raise" style="width: 100%;">Anladım, Kapat</button>
         </div>
       </div>
     `);
@@ -6853,10 +7064,10 @@
             <button type="button" id="pvc-tb-seek-fwd" class="pvc-tb-icon" aria-label="İleri sar">${uiIcon('forward')}</button>
           </div>
           <div id="pvc-tb-loop" class="pvc-tb-loop" role="group" aria-label="Döngü" hidden>
-            <button type="button" id="pvc-tb-loop-menu" class="pvc-tb-loop-icon" data-pvc-popover="loop" aria-label="Döngü menüsü">${uiIcon('repeat')}</button>
+            <button type="button" id="pvc-tb-loop-menu" class="pvc-tb-loop-icon" aria-label="Döngü" aria-pressed="false" aria-disabled="true">${uiIcon('repeat')}</button>
             <span id="pvc-tb-loop-times" class="pvc-tb-loop-times"><button type="button" id="pvc-tb-loop-a" class="pvc-tb-loop-time pvc-tb-loop-unset" data-pvc-i18n-skip>--:--</button><span class="pvc-tb-loop-dash" aria-hidden="true" data-pvc-i18n-skip>–</span><button type="button" id="pvc-tb-loop-b" class="pvc-tb-loop-time pvc-tb-loop-unset" data-pvc-i18n-skip>--:--</button></span>
-            <button type="button" id="pvc-tb-loop-whole" class="pvc-tb-loop-label" data-pvc-popover="loop" hidden>Tüm video</button>
-            <button type="button" id="pvc-tb-loop-arrow" class="pvc-tb-loop-arrow" data-pvc-popover="loop" aria-label="Döngü menüsü">${uiIcon('chevron')}</button>
+            <span id="pvc-tb-loop-whole" class="pvc-tb-loop-label" hidden>Tüm video</span>
+            <button type="button" id="pvc-tb-loop-arrow" class="pvc-tb-loop-arrow" data-pvc-popover="loop" aria-label="Döngü ayarları">${uiIcon('chevron')}</button>
           </div>
           <button type="button" id="pvc-tb-volume" class="pvc-tb-chip" data-pvc-popover="volume">${uiIcon('volume')}<span id="pvc-tb-volume-val" data-pvc-i18n-skip>100%</span><span id="pvc-tb-volume-limit" class="pvc-tb-limit" hidden>${uiIcon('shield')}</span></button>
           <button type="button" id="pvc-tb-audio-tracks" class="pvc-tb-chip" data-pvc-popover="audiotracks" hidden>${uiIcon('audioTrack')}<span id="pvc-tb-audio-tracks-val" data-pvc-i18n-skip>Ses</span><span id="pvc-tb-audio-tracks-count" class="pvc-tb-count" data-pvc-i18n-skip></span></button>
@@ -6878,6 +7089,7 @@
           <button type="button" id="pvc-tb-lang" class="pvc-tb-chip" data-pvc-popover="language">${uiIcon('globe')}<span id="pvc-tb-lang-val" data-pvc-i18n-skip>Türkçe</span></button>
           <button type="button" id="pvc-tb-picture" class="pvc-tb-chip pvc-tb-marked" data-pvc-popover="picture"><span id="pvc-tb-picture-dot" class="pvc-tb-dot" hidden></span>${uiIcon('sun')}<span>Görüntü ve gece</span></button>
           <button type="button" id="pvc-tb-theme" class="pvc-tb-chip" data-pvc-popover="theme">${uiIcon('palette')}<span id="pvc-tb-theme-val" data-pvc-i18n-skip>Atlas</span></button>
+          <button type="button" id="pvc-tb-sources" class="pvc-tb-chip" data-pvc-popover="sources">${uiIcon('signal')}<span id="pvc-tb-sources-val">Kaynaklar</span></button>
         </div>
         <div class="pvc-tb-group" data-pvc-group="accessibility" hidden>
           ${TOOLBAR_A11Y.map(([key, label, icon]) => `<button type="button" id="pvc-tb-a11y-${key}" class="pvc-tb-chip pvc-tb-toggle" role="switch" aria-checked="false">${uiIcon(icon)}<span>${label}</span><span class="pvc-tb-switch" aria-hidden="true"></span></button>`).join('')}
@@ -6897,9 +7109,9 @@
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>− ve + adımı</span></div><div class="pvc-tb-opts">${opts('substep', TOOLBAR_SUBTITLE_STEPS, value => value >= 1000 ? `${value / 1000}s` : `${value}ms`)}</div></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Şu anki kayma</span><button type="button" id="pvc-tb-sub-reset" class="pvc-tb-mini">${uiIcon('reset')}<span>Sıfırla</span></button></div>
           <span id="pvc-tb-sub-offset-big" class="pvc-tb-big" data-pvc-i18n-skip>0 ms</span>
-          <span class="pvc-sub-field-row"><input type="text" id="pvc-tb-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" aria-label="Kaymayı yaz (− erken, + geç)" autocomplete="off" spellcheck="false" /><button type="button" id="pvc-tb-sub-offset-apply" class="pvc-tb-mini">Uygula</button></span></div>
+          <span class="pvc-sub-field-row"><span class="pvc-line pvc-line-one"><input type="text" id="pvc-tb-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" aria-label="Kaymayı yaz (− erken, + geç)" autocomplete="off" spellcheck="false" /></span><button type="button" id="pvc-tb-sub-offset-apply" class="pvc-tb-mini">Uygula</button></span></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Şu an bu satır</span></div>
-          <input type="search" id="pvc-tb-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" aria-label="Satır ara" autocomplete="off" spellcheck="false" />
+          <span class="pvc-line pvc-line-one"><input type="search" id="pvc-tb-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" aria-label="Satır ara" autocomplete="off" spellcheck="false" /></span>
           <div id="pvc-tb-sub-lines" class="pvc-sub-lines" role="listbox" aria-label="Altyazı satırları"></div>
           <span class="pvc-tb-note">Şu an duyduğunuz satırı seçin; altyazı o satırdan devam eder.</span></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Zamanla kayma</span></div>
@@ -6937,7 +7149,7 @@
             ${['a', 'b'].map(point => `<span id="pvc-tb-loop-handle-${point}" class="pvc-tb-loop-handle" role="slider" tabindex="0" aria-label="${point.toUpperCase()} noktası" aria-valuemin="0" data-pvc-loop-point="${point}" hidden></span>`).join('')}</div>
           ${['a', 'b'].map(point => { const name = point.toUpperCase(); return `<div class="pvc-tb-loop-row"><span class="pvc-tb-loop-letter" aria-hidden="true" data-pvc-i18n-skip>${name}</span><span id="pvc-tb-loop-${point}-time" class="pvc-tb-loop-at" data-pvc-i18n-skip>--:--</span>
             <span class="pvc-tb-loop-acts"><button type="button" class="pvc-tb-opt" data-pvc-loop="nudge-${point}" data-pvc-loop-value="-1" aria-label="${name}: 1 sn geri" data-pvc-i18n-skip>−1</button><button type="button" class="pvc-tb-opt" data-pvc-loop="mark-${point}" aria-label="${name} noktasını şu anki zamana koy">Şimdi</button><button type="button" class="pvc-tb-opt" data-pvc-loop="nudge-${point}" data-pvc-loop-value="1" aria-label="${name}: 1 sn ileri" data-pvc-i18n-skip>+1</button><button type="button" class="pvc-tb-opt" data-pvc-loop="clear-${point}" aria-label="${name} noktasını sil" data-pvc-i18n-skip>×</button></span></div>`; }).join('')}
-          <div class="pvc-tb-row"><span id="pvc-tb-loop-summary" class="pvc-tb-note">Ayarlanmadı</span><button type="button" id="pvc-tb-loop-clear" class="pvc-tb-mini">Temizle</button></div></div>
+          <div class="pvc-tb-row"><span id="pvc-tb-loop-summary" class="pvc-tb-note">Ayarlanmadı</span><span class="pvc-tb-row-end"><button type="button" id="pvc-tb-loop-toggle" class="pvc-tb-opt pvc-raise" hidden>${uiLabel('repeat', 'Duraklat')}</button><button type="button" id="pvc-tb-loop-clear" class="pvc-tb-mini pvc-raise">Temizle</button></span></div></div>
       </div>
       <div id="pvc-tb-pop-volume" class="pvc-tb-popover" aria-label="Ses ve kanallar" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Ses ve kanallar</span>
@@ -6958,8 +7170,8 @@
       <div id="pvc-tb-pop-quality" class="pvc-tb-popover" aria-label="Video kalitesi" hidden>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Oynatıcının bildirdiği seçenekler</span></div>
           <div id="pvc-tb-quality-list" class="pvc-tb-opts"></div>
-          <span id="pvc-tb-quality-status" class="pvc-tb-note" data-pvc-i18n-skip></span>
-          <button type="button" id="pvc-tb-retry-source" class="pvc-tb-opt pvc-tb-wide" hidden>${uiIcon('refresh')}<span>1080p kaynağını yeniden dene</span></button>
+          <span class="pvc-wait-row">${uiWaiting('pvc-tb-quality-wait')}<span id="pvc-tb-quality-status" class="pvc-tb-note" data-pvc-i18n-skip></span></span>
+          <button type="button" id="pvc-tb-retry-source" class="pvc-tb-opt pvc-tb-wide" hidden>${uiIcon('refresh')}<span>1080p kaynağını yeniden dene</span>${uiWaiting('pvc-tb-retry-wait')}</button>
           <span id="pvc-tb-retry-note" class="pvc-tb-note" hidden>Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.</span></div>
         <div class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Oynatıcı tespiti</span></div>
           <div class="pvc-tb-row"><span class="pvc-tb-muted">Adaptör</span><span class="pvc-tb-row-end"><span id="pvc-tb-adapter" class="pvc-tb-badge" data-pvc-i18n-skip></span><button type="button" id="pvc-tb-adapter-change" class="pvc-tb-mini">Değiştir</button></span></div>
@@ -6988,9 +7200,18 @@
           <div class="pvc-tb-swatches" aria-hidden="true">${['bg', 'surface', 'elevated', 'text', 'accent'].map(color => `<span style="background: var(--pvc-${color})"></span>`).join('')}</div>
           <span id="pvc-tb-theme-note" class="pvc-tb-note" hidden>Yüksek kontrast açıkken tema renkleri geçici olarak geçersiz kılınır.</span></div>
       </div>
+      <div id="pvc-tb-pop-sources" class="pvc-tb-popover" aria-label="Kaynaklar" hidden>
+        <span class="pvc-tb-help-title">Kaynaklar</span>
+        <div id="pvc-tb-src-player" class="pvc-tb-card"><div class="pvc-tb-card-head"><span>Bu oynatıcının kaynakları</span></div>
+          <div id="pvc-tb-src-player-rows" class="pvc-tb-src-rows" aria-label="Bu oynatıcının kaynakları"></div>
+          <span id="pvc-tb-src-note" class="pvc-tb-note">Bu oynatıcı tek kaynak sunuyor. Sitenin menüsünden sunucu değiştirirseniz buraya eklenir.</span></div>
+        <div id="pvc-tb-src-tried" class="pvc-tb-card" hidden><div class="pvc-tb-card-head"><span>Bu sayfada denenenler</span></div>
+          <span class="pvc-tb-note">İzlerken ölçüldü. Birine dönmek için sitenin kendi menüsünü kullanın.</span>
+          <div id="pvc-tb-src-tried-rows" class="pvc-tb-src-rows"></div></div>
+        <div id="pvc-tb-src-foot" class="pvc-tb-src-foot">${uiWaiting('pvc-tb-src-wait')}<span id="pvc-tb-src-status" class="pvc-tb-note">Yaklaşık 10 sn</span><button type="button" id="pvc-tb-src-measure" class="pvc-tb-opt pvc-raise">Ölç</button></div>
+      </div>
       <div id="pvc-tb-pop-help" class="pvc-tb-popover pvc-tb-help" aria-label="Yardım" hidden>
         <span class="pvc-tb-help-title">Yardım</span>
-        <button type="button" id="pvc-tb-help-cdn" class="pvc-tb-help-item">${uiIcon('signal')}<span class="pvc-tb-help-text"><strong>CDN yanıtı</strong><span id="pvc-tb-help-cdn-sub">Medya sunucusunun yanıt süresi</span></span></button>
         <button type="button" id="pvc-tb-help-keys" class="pvc-tb-help-item">${uiIcon('keyboard')}<span class="pvc-tb-help-text"><strong>Kısayollar ve izinler</strong><span>Tuşlar ve site erişimi rehberi</span></span></button>
         <button type="button" id="pvc-tb-help-report" class="pvc-tb-help-item">${uiIcon('warning')}<span class="pvc-tb-help-text"><strong>Sorun bildir</strong><span>Gizliliği koruyan teşhis raporu</span></span></button>
         <div class="pvc-tb-help-item pvc-tb-help-static">${uiIcon('info')}<span class="pvc-tb-help-text"><strong>FilmDeck Hakkında</strong><span><span id="pvc-tb-help-version"></span> · <a id="pvc-tb-help-source" href="https://github.com/NOkrep/FilmDeck" target="_blank" rel="noopener noreferrer">Kaynak kodu</a></span></span></div>
@@ -7002,7 +7223,7 @@
 
   function toolbarPopoverAnchor(name) {
     return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', loop: 'pvc-tb-loop', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
-      subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme' }[name]);
+      subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme', sources: 'pvc-tb-sources' }[name]);
   }
   // One strip at a time under the bar: a pending alert (no video found, then the frame-loss question) takes
   // the place of the group's own strip until it is resolved, in every group. Alerts mirror the classic panel.
@@ -7159,6 +7380,28 @@
     popup.classList.remove('pvc-toolbar-measure');
     return width;
   }
+  // The two layouts are never visible together, so the loop and source controls exist once: the same nodes move
+  // between their toolbar popover and their Easy-read section, with their listeners and state.
+  const SHARED_CONTROLS = ['loop', 'sources'];
+  function placeSharedControls(inToolbar) {
+    for (const name of SHARED_CONTROLS) {
+      const panel = document.getElementById(`pvc-tb-pop-${name}`), host = document.getElementById(`pvc-host-${name}`);
+      if (!panel || !host) continue;
+      const nodes = [...(inToolbar ? host : panel).children].filter(node => !node.classList.contains('pvc-tb-help-title'));
+      if (!nodes.length) continue;
+      loopDrag = null; // A moved handle loses its pointer, so its release would never arrive.
+      (inToolbar ? panel : host).append(...nodes);
+    }
+  }
+  // Whether the user can see these controls now: an open popover, or an open section of a visible Easy-read panel.
+  function sharedControlsOpen(name) {
+    if (toolbarShown) return toolbarOpenPopover?.panel.id === `pvc-tb-pop-${name}`;
+    return easyReadShown() && !document.getElementById(`pvc-section-${name}`)?.classList.contains('pvc-section-collapsed');
+  }
+  function easyReadShown() {
+    const popup = document.getElementById('pvc-controller-popup');
+    return !toolbarShown && !hudCollapsed && !!popup && popup.style.display !== 'none';
+  }
   // Shows the toolbar when the user chose it and the window has room; otherwise the classic panel.
   function applyToolbarLayout() {
     const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
@@ -7168,6 +7411,7 @@
     if (hudLayout === 'toolbar') toolbarWidthCache = measureToolbarWidth(popup, toolbar) || toolbarWidthCache;
     const viewportWidth = visibleViewport().width;
     const show = hudLayout === 'toolbar' && toolbarFitsViewport(toolbarWidthCache, viewportWidth, toolbarShown, EDGE_MARGIN);
+    placeSharedControls(show);
     if (show !== toolbarShown || popup.classList.contains('pvc-layout-toolbar') !== show) {
       // Switching layouts keeps the panel's right edge, as a group change does, so a toolbar near the right edge
       // becomes a panel near the right edge (and back) instead of leaving it mid-screen.
@@ -7294,7 +7538,7 @@
   }
   function loopFrameState(video) {
     const view = loopEngine.view(video), clamp = value => value >= 0 ? Math.min(864000, value) : -1;
-    return { mode: view.mode, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
+    return { mode: view.mode, paused: view.paused, a: clamp(view.a), b: clamp(view.b), repeats: Math.min(1000000, view.repeats), duration: clamp(view.duration),
       clock: clamp(view.clock), notice: view.notice, noticeId: view.noticeId };
   }
   // The frame's own toast is hidden while the top panel presents it, so the top says why the loop stopped.
@@ -7323,27 +7567,44 @@
   }
   function updateLoopControls() {
     const chip = document.getElementById('pvc-tb-loop');
-    if (!chip || !toolbarShown) return;
+    if (!chip || !toolbarShown && !easyReadShown()) return;
     const byId = id => document.getElementById(id), view = currentLoopView();
     const text = (id, value) => { const node = byId(id); if (node && node.textContent !== value) node.textContent = value; };
     chip.hidden = !view.available;
     if (!view.available && toolbarOpenPopover?.panel.id === 'pvc-tb-pop-loop') closeToolbarPopover();
     const whole = view.mode === 'whole', hasA = view.a >= 0, hasB = view.b >= 0;
-    chip.classList.toggle('pvc-tb-loop-on', view.mode !== 'off');
+    // The repeat icon (v0.8.8.1): pressed while a loop runs; with one point or none it does nothing and looks dimmed.
+    const running = view.mode !== 'off' && !view.paused, canToggle = view.mode !== 'off', icon = byId('pvc-tb-loop-menu');
+    if (icon) {
+      icon.classList.toggle('pvc-tb-on', running); icon.setAttribute('aria-pressed', String(running)); icon.setAttribute('aria-disabled', String(!canToggle));
+      setUiTip(icon, !canToggle ? 'Döngü' : running ? 'Döngüyü duraklat (A ve B kalır)' : 'Döngüyü sürdür');
+    }
+    byId('pvc-tb-loop-bar')?.classList.toggle('pvc-tb-loop-paused', !!view.paused);
     byId('pvc-tb-loop-times').hidden = whole; byId('pvc-tb-loop-whole').hidden = !whole;
     for (const [point, set] of [['a', hasA], ['b', hasB]]) {
       const time = formatLoopTime(view[point]);
       text(`pvc-tb-loop-${point}`, time); text(`pvc-tb-loop-${point}-time`, time);
       byId(`pvc-tb-loop-${point}`)?.classList.toggle('pvc-tb-loop-unset', !set);
-      for (const op of [`nudge-${point}`, `clear-${point}`]) chip.closest('#pvc-toolbar')?.querySelectorAll(`[data-pvc-loop="${op}"]`).forEach(button => { button.disabled = !set; });
+      for (const op of [`nudge-${point}`, `clear-${point}`]) document.querySelectorAll(`#pvc-controller-popup [data-pvc-loop="${op}"]`).forEach(button => { button.disabled = !set; });
     }
     const wholeOption = byId('pvc-tb-loop-whole-opt');
     if (wholeOption) { wholeOption.classList.toggle('pvc-tb-on', whole); wholeOption.setAttribute('aria-pressed', String(whole)); }
-    const summary = view.mode === 'ab' ? `${Math.round(view.b - view.a)} sn · ${view.repeats} kez tekrarlandı`
-      : whole ? `Tüm video · ${view.repeats} kez tekrarlandı` : hasA || hasB ? 'Diğer noktayı işaretleyin' : 'Ayarlanmadı';
+    const summary = view.mode === 'ab' ? (view.paused ? `${Math.round(view.b - view.a)} sn · duraklatıldı` : `${Math.round(view.b - view.a)} sn · ${view.repeats} kez tekrarlandı`)
+      : whole ? (view.paused ? 'Tüm video · duraklatıldı' : `Tüm video · ${view.repeats} kez tekrarlandı`) : hasA || hasB ? 'Diğer noktayı işaretleyin' : 'Ayarlanmadı';
     setUiText(byId('pvc-tb-loop-summary'), summary);
     const clear = byId('pvc-tb-loop-clear'); if (clear) clear.disabled = view.mode === 'off' && !hasA && !hasB;
-    setUiTip(chip, view.mode === 'ab' ? `Döngü: ${formatLoopTime(view.a)} – ${formatLoopTime(view.b)}` : 'Döngü');
+    // Easy-read has no chip: its badge says what the loop is doing and a button takes the repeat icon's place.
+    const toggle = byId('pvc-tb-loop-toggle');
+    if (toggle) {
+      toggle.hidden = toolbarShown || !canToggle; toggle.classList.toggle('pvc-tb-on', running);
+      setUiText(toggle, running ? 'Duraklat' : 'Sürdür');
+    }
+    if (!toolbarShown) {
+      const section = byId('pvc-section-loop');
+      if (section && section.hidden === view.available) section.hidden = !view.available;
+      setUiText(byId('pvc-hdr-loop-badge'), view.mode !== 'off' && view.paused ? 'Duraklatıldı' : whole ? 'Tüm video'
+        : hasA || hasB ? `${formatLoopTime(view.a)} – ${formatLoopTime(view.b)}` : 'Kapalı');
+    }
     if (!loopDrag) paintLoopBar(view);
   }
   // A and B handles: drag to move (the time is sent on release), arrow keys move one second.
@@ -7382,9 +7643,123 @@
   }
   // END LOOP CONTROLS
 
+  // SOURCE CONTROLS (Y8): the chip after Theme in Settings and its list. The frame that owns the video measures; a
+  // presenting top panel sends commands, shows the frame's numbers and remembers what earlier frames reported, because
+  // many sites replace the whole player frame when their own server menu is used.
+  const SOURCE_ERRORS = Object.freeze({ 'no-source': 'Ölçülebilir medya isteği görünmüyor', 'http-rejected': 'Sunucu ölçümü reddetti',
+    timeout: '4 saniyede yanıt gelmedi', blocked: 'Sunucu veya tarayıcı ölçüme izin vermedi' });
+  const remoteTriedSources = new Map();
+  let remoteTriedPage = null, sourcePublishTimer = null;
+  function sourcesChanged() {
+    updateSourceControls();
+    if (!remoteSourceSession || sourcePublishTimer !== null) return;
+    sourcePublishTimer = setTimeout(() => { sourcePublishTimer = null; publishRemoteSourceState(); }, 300);
+  }
+  function sourceCommand(op, id = '') {
+    if (remotePresentation) {
+      remoteControl('sources', { op, id }).then(reply => { if (reply.ok && op === 'select') showToast('Kaynak değiştirildi.'); });
+      return;
+    }
+    const { video, player } = findVideoAndPlayer(), done = sourceMeter.apply(op, id, video, player);
+    if (op === 'select') showToast(done ? 'Kaynak değiştirildi.' : 'Oynatıcı bu kaynağa geçmedi.');
+  }
+  function mergeRemoteTriedSources(list) {
+    if (remoteTriedPage !== location.pathname) { remoteTriedSources.clear(); remoteTriedPage = location.pathname; }
+    for (const item of remoteTriedSources.values()) item.on = false;
+    for (const item of list) {
+      const known = remoteTriedSources.get(item.id);
+      // A new frame starts counting again; numbers it does not have yet do not erase the ones already seen.
+      const keep = known && item.ms < 0 ? { ms: known.ms, spread: known.spread, n: known.n } : {};
+      remoteTriedSources.set(item.id, { ...item, ...keep, number: known ? known.number : remoteTriedSources.size + 1 });
+    }
+    return [...remoteTriedSources.values()];
+  }
+  function currentSourceView() {
+    if (remotePresentation) return { ...remotePresentation.sources, tried: mergeRemoteTriedSources(remotePresentation.sources.tried) };
+    const { video, player } = findVideoAndPlayer();
+    return sourceMeter.view(video, player);
+  }
+  function buildSourceRow(item, kind, selectable) {
+    const make = (tag, name, parent) => { const node = document.createElement(tag); node.className = name; parent?.appendChild(node); return node; };
+    const row = make(selectable ? 'button' : 'div', 'pvc-tb-src-row'), id = item.id;
+    row.setAttribute('data-pvc-source', id);
+    if (selectable) {
+      row.type = 'button'; row.setAttribute('role', 'radio'); make('span', 'pvc-tb-radio-mark', row);
+      row.addEventListener('click', event => {
+        event.stopPropagation(); resetIdleTimer(document.getElementById('pvc-controller-popup'));
+        if (row.getAttribute('aria-checked') !== 'true') sourceCommand('select', id);
+      });
+    }
+    const text = make('span', 'pvc-tb-src-text', row), line = make('span', 'pvc-tb-src-line', text), name = make('span', 'pvc-tb-src-name', line);
+    if (item.label) { name.setAttribute('data-pvc-i18n-skip', ''); name.textContent = item.label; }
+    else setUiText(name, kind === 'player' && selectable ? `Sunucu ${item.number}` : `Kaynak ${item.number}`);
+    const value = make('span', 'pvc-tb-src-value', row);
+    row.__nokSource = { tag: make('span', 'pvc-tb-src-tag', line), sub: make('span', 'pvc-tb-src-sub', text), ms: make('strong', '', value), spread: make('small', '', value) };
+    return row;
+  }
+  function renderSourceRows(container, items, kind, selectable, details) {
+    if (!container) return;
+    // Rows are built once and then only refilled, so focus and hover survive every new sample.
+    const signature = JSON.stringify([uiLanguage, selectable, items.map(item => [item.id, item.label, item.number])]);
+    if (container.__nokSignature !== signature) {
+      container.__nokSignature = signature;
+      container.replaceChildren(...items.map(item => buildSourceRow(item, kind, selectable)));
+    }
+    items.forEach((item, index) => {
+      const row = container.children[index], parts = row.__nokSource, { tag, sub, sampling, empty } = details(item);
+      if (selectable) row.setAttribute('aria-checked', String(item.on));
+      row.classList.toggle('pvc-tb-on', !!item.on); row.classList.toggle('pvc-tb-src-best', tag === 'En hızlı');
+      row.classList.toggle('pvc-tb-src-failed', item.ms < 0 && !!item.error && item.error !== 'none');
+      parts.tag.hidden = !tag; setUiText(parts.tag, tag || '');
+      parts.sub.hidden = !sub; setUiText(parts.sub, sub || '');
+      setUiText(parts.ms, item.ms >= 0 ? `${item.ms} ms` : empty); row.classList.toggle('pvc-tb-src-empty', item.ms < 0);
+      const spread = item.ms >= 0 && item.spread >= 0 && !sampling ? `± ${item.spread}` : '';
+      parts.spread.hidden = !spread; if (parts.spread.textContent !== spread) parts.spread.textContent = spread;
+    });
+  }
+  function updateSourceControls() {
+    const chip = document.getElementById('pvc-tb-sources');
+    if (!chip || !toolbarShown && !easyReadShown()) return;
+    const byId = id => document.getElementById(id), view = currentSourceView();
+    const playing = view.player.find(item => item.on), tried = view.player.length < 2 ? view.tried : [];
+    const ms = playing?.ms >= 0 ? playing.ms : view.tried.find(item => item.on)?.ms ?? -1;
+    setUiText(byId('pvc-tb-sources-val'), ms >= 0 ? `${ms} ms` : 'Kaynaklar');
+    if (!toolbarShown) {
+      const badge = byId('pvc-hdr-sources-badge');
+      if (badge && badge.hidden === ms >= 0) badge.hidden = ms < 0;
+      setUiText(badge, `${ms} ms`);
+    }
+    if (!sharedControlsOpen('sources')) return;
+    const several = view.player.length > 1, compare = !several && tried.length > 1;
+    const measured = view.player.filter(item => item.measured), best = !view.measuring && measured.length > 1 ? Math.min(...measured.map(item => item.ms)) : -1;
+    const quickest = measured.find(item => item.ms === best);
+    byId('pvc-tb-src-player').hidden = compare; byId('pvc-tb-src-tried').hidden = !compare;
+    const rows = byId('pvc-tb-src-player-rows');
+    if (several) rows?.setAttribute('role', 'radiogroup'); else rows?.removeAttribute('role');
+    renderSourceRows(rows, view.player.map((item, index) => ({ ...item, number: index + 1 })), 'player', several, item => ({
+      tag: quickest?.id === item.id ? 'En hızlı' : item.on ? 'Oynuyor' : '',
+      sub: SOURCE_ERRORS[item.error] || '', sampling: view.measuring && !SOURCE_ERRORS[item.error],
+      empty: SOURCE_ERRORS[item.error] ? '–' : view.measuring ? 'bekliyor' : 'ölçülmedi' }));
+    renderSourceRows(byId('pvc-tb-src-tried-rows'), compare ? tried : [], 'tried', false, item => {
+      const speed = item.mbps > 0 ? `${item.mbps} Mb/sn` : '', stalls = item.stalls > 0 ? `${item.stalls} takılma` : item.n > 0 ? 'takılma yok' : '';
+      return { tag: item.on ? 'Oynuyor' : '', sub: [speed && uiText(speed), stalls && uiText(stalls)].filter(Boolean).join(' · ') || (item.ms < 0 ? 'Bu site zamanlamayı gizliyor' : ''),
+        sampling: item.on && item.ms >= 0 && item.n > 0 && item.n < 5, empty: '–' };
+    });
+    byId('pvc-tb-src-note').hidden = several;
+    // With only tried servers there is nothing to press, unless the playing one hides its timing: then it can be asked.
+    byId('pvc-tb-src-foot').hidden = !view.player.length || compare && !view.measuring && !playing?.measured && ms >= 0;
+    setUiWaiting('pvc-tb-src-wait', view.measuring);
+    setUiText(byId('pvc-tb-src-status'), view.measuring ? `Ölçülüyor… ${view.left} sn kaldı` : measured.length ? 'Kaynak başına 5 örnek, 10 sn' : 'Yaklaşık 10 sn');
+    const button = byId('pvc-tb-src-measure');
+    setUiText(button, view.measuring ? 'Durdur' : measured.length ? 'Yeniden ölç' : 'Ölç');
+    button?.classList.toggle('pvc-tb-on', !view.measuring && !measured.length);
+  }
+  // END SOURCE CONTROLS
+
   function syncToolbar() {
     const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
-    if (!popup || !toolbar || !toolbarShown) return;
+    if (!popup || !toolbar) return;
+    if (!toolbarShown) { updateLoopControls(); updateSourceControls(); return; }
     const byId = id => document.getElementById(id);
     const shown = (id, value) => { const node = byId(id); if (node && node.textContent !== value) node.textContent = value; };
     const slider = (id, value) => { const node = byId(id); if (node && document.activeElement !== node && node.value !== String(value)) node.value = String(value); };
@@ -7411,9 +7786,8 @@
     const channel = byId('pvc-tb-channel');
     if (channel && channel.getAttribute('aria-checked') !== String(mono)) channel.setAttribute('aria-checked', String(mono));
     setUiText(byId('pvc-tb-channel-val'), mono ? 'Mono' : 'Stereo');
-    const keysOn = byId('pvc-hotkeys-toggle-btn')?.classList.contains('pvc-btn-active') === true;
-    pressed(byId('pvc-tb-keys'), keysOn);
-    setUiTip(byId('pvc-tb-keys'), keysOn ? 'Klavye kısayolları açık' : 'Klavye kısayolları kapalı');
+    pressed(byId('pvc-tb-keys'), hotkeysEnabled);
+    setUiTip(byId('pvc-tb-keys'), hotkeysEnabled ? 'Klavye kısayolları açık' : 'Klavye kısayolları kapalı');
     pressed(byId('pvc-tb-pip'), byId('pvc-pip-btn')?.classList.contains('pvc-btn-active') === true);
 
     // Quality: the classic list stays the source; the toolbar mirrors its labels and states.
@@ -7541,14 +7915,7 @@
     shown('pvc-tb-theme-pos', `${UI_THEMES.indexOf(theme) + 1} / ${UI_THEMES.length}`);
     markToolbarList(byId('pvc-tb-theme-list'), theme.id);
     byId('pvc-tb-theme-note').hidden = !hudAccessibility.highContrast;
-    // Help › CDN response shows the classic button's last result (or "measuring") under its name.
-    const cdn = byId('pvc-ping-btn'), cdnSub = byId('pvc-tb-help-cdn-sub');
-    const cdnText = cdn?.textContent.replace(/^[\p{Extended_Pictographic}️‍]+\s*/u, '').trim() || '';
-    if (cdnSub) {
-      if (!cdnText || cdnText === uiText('CDN yanıtı')) { cdnSub.removeAttribute('data-pvc-i18n-skip'); setUiText(cdnSub, 'Medya sunucusunun yanıt süresi'); }
-      else { cdnSub.setAttribute('data-pvc-i18n-skip', ''); shown('pvc-tb-help-cdn-sub', cdnText); }
-    }
-    byId('pvc-tb-help-cdn')?.classList.toggle('pvc-tb-busy', cdn?.getAttribute('aria-busy') === 'true');
+    updateSourceControls();
 
     for (const [key] of TOOLBAR_A11Y) {
       const button = byId(`pvc-tb-a11y-${key}`), on = key === 'easyRead' ? hudLayout === 'classic' : hudAccessibility[key] === true;
@@ -7604,8 +7971,8 @@
       ['pvc-tb-seek-step', 'Sarma adımı (fare tekerleği)'], ['pvc-tb-volume', 'Ses (Shift+↑/↓, fare tekerleği)'], ['pvc-tb-quality', 'Video kalitesi (Alt+Q)'],
       ['pvc-tb-close', 'FilmDeck\'i kapat (Ctrl+Shift+S)'], ['pvc-tb-sub-load', 'Altyazı dosyası yükle · .srt ve .vtt · yalnız bu sayfada tutulur'],
       ['pvc-tb-sub-toggle', 'Altyazıyı göster veya gizle'], ['pvc-tb-sub-step', 'Zamanlama adımı (fare tekerleği)'], ['pvc-tb-sub-look', 'Altyazı görünümü'],
-      ['pvc-tb-lang', 'Dil'], ['pvc-tb-picture', 'Görüntü filtreleri ve gece modu'], ['pvc-tb-theme', 'Tema (fare tekerleği: önceki/sonraki)'],
-      ['pvc-tb-help-cdn', 'Medya sunucusunun HTTP yanıt süresini gösterir; ağ pingi değildir. Her sitede ölçülemez.']]) setUiTip(byId(id), tip);
+      ['pvc-tb-lang', 'Dil (fare tekerleği: önceki/sonraki)'], ['pvc-tb-picture', 'Görüntü filtreleri ve gece modu'], ['pvc-tb-theme', 'Tema (fare tekerleği: önceki/sonraki)'],
+      ['pvc-tb-sources', 'Kaynakların yanıt süresi; ağ pingi değildir'], ['pvc-hdr-sources', 'Kaynakların yanıt süresi; ağ pingi değildir']]) setUiTip(byId(id), tip);
     for (const node of toolbar.querySelectorAll('[data-pvc-popover]')) {
       node.setAttribute('aria-haspopup', 'true'); node.setAttribute('aria-expanded', 'false');
       node.addEventListener('click', event => { event.stopPropagation(); resetIdleTimer(popup); openToolbarPopover(node.getAttribute('data-pvc-popover')); });
@@ -7636,7 +8003,7 @@
     makeDraggable(popup, brand);
 
     on('pvc-tb-pip', () => togglePictureInPicture());
-    on('pvc-tb-keys', () => { byId('pvc-hotkeys-toggle-btn')?.click(); scheduleToolbarSync(); });
+    on('pvc-tb-keys', () => setHotkeysEnabled(!hotkeysEnabled));
     on('pvc-tb-report', () => byId('pvc-report-err-btn')?.click());
     on('pvc-tb-refresh', () => byId('pvc-refresh-res-btn')?.click());
     on('pvc-tb-playpause', () => { togglePlayback(); scheduleToolbarSync(); });
@@ -7652,7 +8019,9 @@
     for (const type of ['play', 'pause']) document.addEventListener(type, () => scheduleToolbarSync(), true);
     on('pvc-tb-seek-back', () => seekBy(-toolbarSeekStep));
     on('pvc-tb-seek-fwd', () => seekBy(toolbarSeekStep));
-    // Loop / A–B (Y4): the chip's two times mark A and B at the current time; the icon, label and arrow open the popover.
+    // Loop / A–B (Y4): the two times mark A and B at the current time; the icon pauses and resumes a set loop (v0.8.8.1); only the arrow opens the popover.
+    on('pvc-tb-loop-menu', () => loopCommand('toggle'));
+    on('pvc-tb-loop-toggle', () => loopCommand('toggle'));
     on('pvc-tb-loop-a', () => loopCommand('mark-a'));
     on('pvc-tb-loop-b', () => loopCommand('mark-b'));
     on('pvc-tb-loop-whole-opt', () => loopCommand('whole'));
@@ -7667,6 +8036,7 @@
     setUiTip(byId('pvc-tb-loop-a'), 'A noktasını şu anki zamana koy');
     setUiTip(byId('pvc-tb-loop-b'), 'B noktasını şu anki zamana koy');
     setUiTip(byId('pvc-tb-loop-clear'), 'Döngüyü temizle');
+    setUiTip(byId('pvc-tb-loop-arrow'), 'Döngü ayarları');
     // Stereo/Mono (user choice, 16 Nov): a sliding switch; its icons and tooltip appear on hover or keyboard focus,
     // the name beside it always shows the current mode. Click/Space flips it, ←/→ pick a side, the wheel steps.
     const channel = byId('pvc-tb-channel'), channelMono = () => channel.getAttribute('aria-checked') === 'true';
@@ -7707,11 +8077,16 @@
     }
     on('pvc-tb-sub-look-reset', () => { byId('pvc-sub-appearance-reset')?.click(); scheduleToolbarSync(); });
     // Settings group: the same state and buttons as the classic Settings tab.
+    const languages = [...toolbar.querySelectorAll('[data-pvc-lang]')].map(button => button.getAttribute('data-pvc-lang'));
+    const pickLanguage = language => { setUiLanguage(language); syncToolbar(); placeToolbarPopover(); };
     toolbar.querySelectorAll('[data-pvc-lang]').forEach(button => button.addEventListener('click', event => {
-      event.stopPropagation(); resetIdleTimer(popup);
-      setUiLanguage(button.getAttribute('data-pvc-lang'));
-      syncToolbar(); placeToolbarPopover();
+      event.stopPropagation(); resetIdleTimer(popup); pickLanguage(button.getAttribute('data-pvc-lang'));
     }));
+    // The wheel steps through the list without opening it (user request, 22 Dec 2026); it stops at the ends.
+    bindToolbarWheel(byId('pvc-tb-lang'), direction => {
+      const next = languages[languages.indexOf(uiLanguage) - direction];
+      if (next) pickLanguage(next);
+    });
     for (const [key] of TOOLBAR_FILTERS) {
       const range = byId(`pvc-tb-filter-${key}`);
       range.addEventListener('input', event => { event.stopPropagation(); resetIdleTimer(popup); videoFilterState[key] = parseInt(event.target.value, 10); scheduleVideoFilterUpdate(); scheduleToolbarSync(); });
@@ -7726,7 +8101,7 @@
     on('pvc-tb-theme-prev', () => { byId('pvc-theme-previous')?.click(); scheduleToolbarSync(); });
     on('pvc-tb-theme-next', () => { byId('pvc-theme-next')?.click(); scheduleToolbarSync(); });
     bindToolbarWheel(byId('pvc-tb-theme'), direction => { byId(direction < 0 ? 'pvc-theme-next' : 'pvc-theme-previous')?.click(); scheduleToolbarSync(); });
-    on('pvc-tb-help-cdn', () => byId('pvc-ping-btn')?.click());
+    on('pvc-tb-src-measure', () => sourceCommand(currentSourceView().measuring ? 'stop' : 'measure'));
     on('pvc-tb-help-keys', () => byId('pvc-perms-btn')?.click());
     on('pvc-tb-help-report', () => byId('pvc-report-err-btn')?.click());
     byId('pvc-tb-help-source').addEventListener('click', event => event.stopPropagation());
@@ -7778,18 +8153,14 @@
     // Classic Accessibility leads the list with the Easy-read switch: on is this panel, off returns to the toolbar.
     const accessibility = byId('pvc-accessibility');
     if (accessibility) {
-      const row = document.createElement('label'); row.className = 'pvc-setting-row';
-      const caption = document.createElement('span'); setUiText(caption, 'Kolay okunur düzen');
-      const control = document.createElement('span'); control.className = 'pvc-switch';
-      const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.id = 'pvc-layout-easyread-toggle'; checkbox.setAttribute('role', 'switch');
-      const track = document.createElement('span'); track.className = 'pvc-switch-track'; track.setAttribute('aria-hidden', 'true');
-      control.appendChild(checkbox); control.appendChild(track); row.appendChild(caption); row.appendChild(control);
-      accessibility.insertBefore(row, accessibility.querySelector('summary').nextSibling);
-      checkbox.addEventListener('change', event => { event.stopPropagation(); setHudLayout(checkbox.checked ? 'classic' : 'toolbar'); resetIdleTimer(popup); });
+      accessibility.insertBefore(buildSwitchRow('pvc-layout-easyread-toggle', 'Kolay okunur düzen', hudLayout === 'classic',
+        on => { setHudLayout(on ? 'classic' : 'toolbar'); resetIdleTimer(popup); }), accessibility.querySelector('summary').nextSibling);
     }
 
+    // The toolbar and the shared controls are written by the sync itself, so their own changes do not ask for another one.
+    const written = [toolbar, ...popup.querySelectorAll('.pvc-er-host')];
     new MutationObserver(records => {
-      if (records.every(record => toolbar.contains(record.target))) return;
+      if (records.every(record => written.some(root => root.contains(record.target)))) return;
       scheduleToolbarSync(); scheduleEasyReadRangePaint();
     }).observe(popup, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'style', 'hidden', 'disabled'] });
     popup.addEventListener('input', event => { if (event.target?.classList?.contains('pvc-range-slider')) scheduleEasyReadRangePaint(); });
@@ -7817,7 +8188,6 @@
         </div>
         <div class="pvc-header-actions">
           <button id="pvc-pip-btn" class="pvc-icon-btn" title="Resim İçinde Resim (PiP) Aç/Kapat (Alt+P)" aria-label="Resim İçinde Resim">${uiIcon('pip')}</button>
-          <button id="pvc-hotkeys-toggle-btn" class="pvc-icon-btn pvc-btn-active" title="Klavye Kısayolları Aktif (Kapatmak için tıklayın)" aria-label="Klavye Kısayolları">${uiIcon('keyboard')}</button>
           <button id="pvc-collapse-btn" class="pvc-icon-btn" title="Paneli Küçült / Büyüt" aria-label="Paneli Küçült veya Büyüt">${uiIcon('minus')}</button>
           <button id="pvc-close-popup-btn" class="pvc-icon-btn pvc-close" title="Kapat (Ctrl+Shift+S)" aria-label="Denetim Masasını Kapat">${uiIcon('close')}</button>
         </div>
@@ -7849,7 +8219,7 @@
 
       <!-- Canlı Render Çözünürlüğü Rozeti -->
       <div id="pvc-realtime-res-container" class="pvc-info-bar" title="Oynatıcıda o an işlenen video piksel boyutu">
-        <span id="pvc-realtime-res-badge" class="pvc-info-value" aria-live="polite">
+        ${uiWaiting('pvc-res-wait')}<span id="pvc-realtime-res-badge" class="pvc-info-value" aria-live="polite">
           ${uiLabel('video', 'Gerçek: Ölçülüyor...')}
         </span>
         <button id="pvc-refresh-res-btn" class="pvc-mini-btn pvc-mini-icon" title="Çözünürlük ve Paketleri Yenile">${uiIcon('refresh')}</button>
@@ -7861,7 +8231,7 @@
           <span class="pvc-info-label">Adaptör:</span>
           <span id="pvc-active-adapter-badge" class="pvc-val-badge">Otomatik</span>
         </div>
-        <button id="pvc-change-adapter-btn" class="pvc-mini-btn" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
+        <button id="pvc-change-adapter-btn" class="pvc-mini-btn pvc-raise" title="Adaptör Listesini Aç ve Değiştir">${uiLabel('chevron', 'Değiştir')}</button>
       </div>
 
       <label class="pvc-video-target-row"><span>Video hedefi</span><select id="pvc-video-target" aria-label="Video hedefi"><option value="auto">Otomatik seçim</option></select></label>
@@ -7920,6 +8290,17 @@
         </div>
       </div>
 
+      <div class="pvc-menu-section pvc-section-collapsed" id="pvc-section-loop" hidden>
+        <div class="pvc-section-header" data-target="pvc-content-loop">
+          <div class="pvc-section-title-wrap">
+            <span class="pvc-section-arrow">${uiIcon('chevron')}</span>
+            <span class="pvc-label">${uiLabel('repeat', 'Döngü')}</span>
+          </div>
+          <span id="pvc-hdr-loop-badge" class="pvc-val-badge"></span>
+        </div>
+        <div id="pvc-content-loop" class="pvc-section-content"><div id="pvc-host-loop" class="pvc-er-host"></div></div>
+      </div>
+
       <!-- 2. BÖLÜM: Ses Düzeyi (%0 - %300 Booster) & Stereo/Mono (Madde 8) -->
       <div class="pvc-menu-section" id="pvc-section-audio">
         <div class="pvc-section-header" data-target="pvc-content-audio">
@@ -7965,8 +8346,8 @@
         </div>
         <div id="pvc-content-quality" class="pvc-section-content">
           <div id="pvc-dynamic-quality-container" class="pvc-quality-chips"></div>
-          <p id="pvc-quality-status" class="pvc-settings-note" aria-live="polite">Kalite isteği yok.</p>
-          <button type="button" id="pvc-puhu-retry-source-btn" class="pvc-action-btn" hidden title="Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.">${uiLabel('refresh', '1080p kaynağını yeniden dene')}</button>
+          <div class="pvc-wait-row">${uiWaiting('pvc-quality-wait')}<p id="pvc-quality-status" class="pvc-settings-note" aria-live="polite">Kalite isteği yok.</p></div>
+          <button type="button" id="pvc-puhu-retry-source-btn" class="pvc-action-btn pvc-raise" hidden title="Alternatif 1080p kaynağını yeniden dener; gerekirse sayfayı yeniler. Yenileme bellek içi ayarları ve altyazıları sıfırlar.">${uiLabel('refresh', '1080p kaynağını yeniden dene')}${uiWaiting('pvc-puhu-retry-wait')}</button>
         </div>
       </div>
 
@@ -7997,7 +8378,7 @@
           </div>
           <button id="pvc-btn-night-shield" class="pvc-switch-btn" role="switch" aria-checked="false" title="Mavi ışığı azaltan sıcak Gece Kalkanı">${uiLabel('moon', 'Gece Modu')}</button>
           <button id="pvc-btn-invert-color" class="pvc-switch-btn" role="switch" aria-checked="false" title="Renkleri ters çevir">${uiLabel('contrast', 'Ters Renk')}</button>
-          <button id="pvc-btn-reset-filters" class="pvc-action-btn pvc-full-btn" title="Tüm filtreleri sıfırla">${uiLabel('reset', 'Sıfırla')}</button>
+          <button id="pvc-btn-reset-filters" class="pvc-action-btn pvc-full-btn pvc-raise" title="Tüm filtreleri sıfırla">${uiLabel('reset', 'Sıfırla')}</button>
         </div>
       </div>
 
@@ -8012,7 +8393,7 @@
         </div>
         <div id="pvc-content-subtitles" class="pvc-section-content">
           <input type="file" id="pvc-sub-file-input" accept=".srt,.vtt" style="display: none !important;" />
-          <button id="pvc-sub-load-btn" class="pvc-action-btn pvc-full-btn" title="RAM üzerinden .srt veya .vtt dosyası yükle">${uiLabel('folder', '.SRT / .VTT Yükle')}</button>
+          <button id="pvc-sub-load-btn" class="pvc-action-btn pvc-full-btn pvc-raise" title="RAM üzerinden .srt veya .vtt dosyası yükle">${uiLabel('folder', '.SRT / .VTT Yükle')}</button>
           <button id="pvc-sub-toggle-btn" class="pvc-switch-btn pvc-active" role="switch" aria-checked="true" title="Altyazı katmanını göster/gizle">${uiLabel('eye', 'Altyazı: Açık')}</button>
           <label id="pvc-sub-tracks-row" class="pvc-video-target-row pvc-media-track-row" hidden><span>Videonun kendi altyazısı</span><select id="pvc-sub-tracks-select" aria-label="Videonun kendi altyazısı"></select></label>
           <div id="pvc-sub-status-text" class="pvc-status-line">
@@ -8027,16 +8408,16 @@
           <div class="pvc-sub-drift" aria-label="Zamanla kayma düzeltmesi">
             <p id="pvc-sub-drift-status" class="pvc-settings-note">Altyazı zamanla kayıyorsa: doğruyken 1. noktayı kaydedin, kayınca − / + ile düzeltip 2. noktayı kaydedin.</p>
             <div class="pvc-btn-grid-2">
-              <button id="pvc-sub-drift-mark" class="pvc-action-btn">${uiLabel('pin', '1. noktayı kaydet')}</button>
-              <button id="pvc-sub-drift-cancel" class="pvc-action-btn" data-pvc-drift-action="cancel" hidden>Vazgeç</button>
+              <button id="pvc-sub-drift-mark" class="pvc-action-btn pvc-raise">${uiLabel('pin', '1. noktayı kaydet')}</button>
+              <button id="pvc-sub-drift-cancel" class="pvc-action-btn pvc-raise" data-pvc-drift-action="cancel" hidden>Vazgeç</button>
             </div>
           </div>
           <details id="pvc-sub-jump" class="pvc-sub-appearance">
             <summary>Kaymayı yaz veya satır seç</summary>
             <label class="pvc-sub-field"><span>Kaymayı yaz (− erken, + geç)</span>
-              <span class="pvc-sub-field-row"><input type="text" id="pvc-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" autocomplete="off" spellcheck="false" /><button id="pvc-sub-offset-apply" class="pvc-action-btn">Uygula</button></span></label>
+              <span class="pvc-sub-field-row"><span class="pvc-line pvc-line-one"><input type="text" id="pvc-sub-offset-input" class="pvc-sub-input" placeholder="örn. -41:35 veya +2.5" autocomplete="off" spellcheck="false" /></span><button id="pvc-sub-offset-apply" class="pvc-action-btn pvc-raise">Uygula</button></span></label>
             <label class="pvc-sub-field"><span>Şu an bu satır</span>
-              <input type="search" id="pvc-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" autocomplete="off" spellcheck="false" /></label>
+              <span class="pvc-line pvc-line-one"><input type="search" id="pvc-sub-line-search" class="pvc-sub-input" placeholder="Duyduğunuz bir kelimeyi yazın" autocomplete="off" spellcheck="false" /></span></label>
             <div id="pvc-sub-lines" class="pvc-sub-lines" role="listbox" aria-label="Altyazı satırları"></div>
             <p class="pvc-settings-note">Şu an duyduğunuz satırı seçin; altyazı o satırdan devam eder.</p>
           </details>
@@ -8052,11 +8433,21 @@
         </div>
       </div>
 
-      <!-- Footer: Ping, Rehber/Kısayollar ve Teşhis -->
+      <div class="pvc-menu-section pvc-section-collapsed" id="pvc-section-sources">
+        <div class="pvc-section-header" id="pvc-hdr-sources" data-target="pvc-content-sources">
+          <div class="pvc-section-title-wrap">
+            <span class="pvc-section-arrow">${uiIcon('chevron')}</span>
+            <span class="pvc-label">${uiLabel('signal', 'Kaynaklar')}</span>
+          </div>
+          <span id="pvc-hdr-sources-badge" class="pvc-val-badge" hidden></span>
+        </div>
+        <div id="pvc-content-sources" class="pvc-section-content"><div id="pvc-host-sources" class="pvc-er-host"></div></div>
+      </div>
+
+      <!-- Footer: Rehber/Kısayollar ve Teşhis -->
       <div class="pvc-menu-footer" id="pvc-menu-footer">
-        <button id="pvc-ping-btn" class="pvc-footer-btn pvc-btn-emerald" data-pvc-tip="Medya sunucusunun HTTP yanıt süresini gösterir; ağ pingi değildir. Her sitede ölçülemez.">${uiLabel('signal', 'CDN yanıtı')}</button>
-        <button id="pvc-perms-btn" class="pvc-footer-btn pvc-btn-sky" title="Klavye Kısayolları & İzin Rehberi">${uiLabel('keyboard', 'Kısayollar')}</button>
-        <button id="pvc-report-err-btn" class="pvc-footer-btn pvc-btn-amber" title="Zenginleştirilmiş teşhis paketini aç">${uiLabel('report', 'Teşhis')}</button>
+        <button id="pvc-perms-btn" class="pvc-footer-btn pvc-btn-sky pvc-raise" title="Klavye Kısayolları & İzin Rehberi">${uiLabel('keyboard', 'Kısayollar')}</button>
+        <button id="pvc-report-err-btn" class="pvc-footer-btn pvc-btn-amber pvc-raise" title="Zenginleştirilmiş teşhis paketini aç">${uiLabel('report', 'Teşhis')}</button>
       </div>
       <div id="pvc-brand-footer" class="pvc-brand-footer pvc-hide-on-collapse" title="by NOk">
         <span class="pvc-maker-prefix">by</span>
@@ -8171,19 +8562,6 @@
       e.stopPropagation();
       resetIdleTimer(popup);
       togglePictureInPicture();
-    };
-
-    const hkBtn = popup.querySelector('#pvc-hotkeys-toggle-btn');
-    hkBtn.onclick = (e) => {
-      e.stopPropagation();
-      resetIdleTimer(popup);
-      hotkeysEnabled = !hotkeysEnabled;
-      if (remotePresentation) remoteControl('hotkeys', hotkeysEnabled);
-      hkBtn.classList.toggle('pvc-btn-active', hotkeysEnabled);
-      hkBtn.setAttribute('aria-pressed', String(hotkeysEnabled));
-      setUiAttribute(hkBtn, 'title', hotkeysEnabled ? 'Klavye Kısayolları Aktif (Kapatmak için tıklayın)'
-        : 'Klavye Kısayolları Devre Dışı (Açmak için tıklayın)');
-      showToast(hotkeysEnabled ? 'Klavye Kısayolları Aktif' : 'Klavye Kısayolları Devre Dışı');
     };
 
     // Küçültülmüş Mini-Bar Hızlı Butonları (Madde 6)
@@ -8418,7 +8796,6 @@
       if (remotePresentation) { remoteControl('refresh'); return; }
       updateRealtimeResolutionBadge();
       renderDynamicQualityButtons();
-      testCdnPing(true);
       showToast(`Güncellendi: ${lastObservedResolution}`);
     };
 
@@ -8449,25 +8826,6 @@
     popup.querySelector('#pvc-quick-report-btn').onclick = (e) => {
       e.stopPropagation();
       reportAnonymousError('NO_VIDEO_FOUND');
-    };
-
-    popup.querySelector('#pvc-ping-btn').onclick = async function (e) {
-      e.stopPropagation();
-      this.disabled = true;
-      this.setAttribute('aria-busy', 'true');
-      setUiText(this, 'Ölçülüyor...');
-      appendUiLoader(this);
-      let result = null;
-      try {
-        result = await testCdnPing(false);
-      } catch (_) {
-        // A failed measurement is shown like any other unmeasured result below.
-      } finally {
-        this.querySelector('.pvc-loading-grid')?.remove();
-        this.disabled = false;
-        this.setAttribute('aria-busy', 'false');
-      }
-      renderCdnButton(result);
     };
 
     popup.querySelector('#pvc-perms-btn').onclick = (e) => {
@@ -8531,7 +8889,6 @@
       startQualityWatch();
       renderDynamicQualityButtons();
       updateRealtimeResolutionBadge();
-      testCdnPing(true);
 
       const { video } = findVideoAndPlayer();
       window.postMessage({ type: video && video.readyState > 0 ? 'PVC_HUD_OPENED' : 'PVC_OPEN_IN_CHILD_FRAMES' }, '*');

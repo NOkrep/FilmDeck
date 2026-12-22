@@ -29,7 +29,9 @@ async function main(){
       <iframe src="http://127.0.0.1:${child.address().port}/" allow="autoplay; fullscreen; picture-in-picture"></iframe></html>`);
   });await listen(parent);let driver;
   try{
-    driver=await createDriver(engine,executable,args.packages||path.resolve(__dirname,'../node_modules'),{viewport:{width:1200,height:900}});
+    // Headless Firefox on Windows corrupts its own heap when a PiP window opens (https://bugzilla.mozilla.org/show_bug.cgi?id=2096502),
+    // so Firefox runs in a real window here. Go back to headless once that bug is fixed in the release channel.
+    driver=await createDriver(engine,executable,args.packages||path.resolve(__dirname,'../node_modules'),{viewport:{width:1200,height:900},visible:engine==='firefox'&&args.headless!=='true'});
     await driver.install();const page=await driver.open(`http://127.0.0.1:${parent.address().port}/`);
     let media;for(const {target} of await driver.frames(page))if(await driver.evaluate(target,()=>!!document.querySelector('video')))media=target;
     await until(driver,media,()=>document.querySelector('video').readyState>=2,'media ready');

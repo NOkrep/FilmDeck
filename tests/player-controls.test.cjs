@@ -54,7 +54,7 @@ function harness(host = 'example.invalid') {
     + section('  let targetEnforcedPlaybackRate', '  function initAudioGraphForVideo')
     + section('  function requestQuality', '  function cycleNextQuality')
     + section('  function renderDynamicQualityButtons', '  async function switchToPuhuMncdnDirectly')
-    + section('  let periodicPingTimer', '  function startPeriodicPingEngine'), context);
+    + section('  async function requestMediaHead', '  // What the report says about'), context);
   const run = code => vm.runInContext(code, context);
   const json = code => JSON.parse(run(`JSON.stringify(${code})`));
   const flush = () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); };
@@ -542,10 +542,11 @@ function puhuRetryHarness(){
   h.context.targetPuhuSmilLevel=null;h.context.smoothPlayerSourceSwitch=(...args)=>switches.push(args);
   h.window.location={reload:()=>reloads++};
   const button={hidden:true,disabled:false,attributes:{},setAttribute(k,v){this.attributes[k]=v;}};
-  h.context.document.getElementById=id=>id==='pvc-puhu-retry-source-btn'?button:null;
+  const waits={'pvc-puhu-retry-wait':{hidden:true},'pvc-tb-retry-wait':{hidden:true}};
+  h.context.document.getElementById=id=>id==='pvc-puhu-retry-source-btn'?button:waits[id]||null;
   h.context.event={stopPropagation:()=>stops++};
-  vm.runInContext(section('  async function switchToPuhuMncdnDirectly','  let periodicPingTimer'),h.context);
-  return {...h,button,player,switches,get reloads(){return reloads;},get stops(){return stops;}};
+  vm.runInContext(section('  async function switchToPuhuMncdnDirectly','  let lastPingStatus'),h.context);
+  return {...h,button,waits,player,switches,get reloads(){return reloads;},get stops(){return stops;}};
 }
 
 test('the manual Puhu source retry is visible alongside declared quality controls and stays hidden on other hosts, DRM or remote presentation',()=>{
@@ -580,11 +581,12 @@ test('Puhu retry allows another manual attempt after its reload fallback but nev
 test('concurrent retry clicks send one request and discard a response after player replacement',async()=>{
   const h=puhuRetryHarness();let finish,requests=0;
   h.context.fetch=()=>{requests++;return new Promise(resolve=>{finish=resolve;});};
-  const pending=h.run('retryPuhuSource(event)');assert.equal(h.button.disabled,true);
+  const waiting=()=>Object.values(h.waits).map(item=>!item.hidden);
+  const pending=h.run('retryPuhuSource(event)');assert.equal(h.button.disabled,true);assert.deepEqual(waiting(),[true,true],'both layouts show the wait');
   assert.equal(await h.run('retryPuhuSource(event)'),false);assert.equal(requests,1);
   h.video.parentElement={player:{currentTime(){},playbackRate(){}}};h.context.activePlayer=h.video.parentElement.player;
   finish({ok:true,json:async()=>({data:{video_url:'https://stream.mncdn.com/media/720p.smil/playlist.m3u8'}})});
-  await pending;h.flush();assert.equal(h.switches.length,0);assert.equal(h.reloads,0);assert.equal(h.button.disabled,false);
+  await pending;h.flush();assert.equal(h.switches.length,0);assert.equal(h.reloads,0);assert.equal(h.button.disabled,false);assert.deepEqual(waiting(),[false,false]);
 });
 
 test('one-level HLS inventory is augmented with the actual source menu without an extra observed-only option', () => {
@@ -752,100 +754,20 @@ test('DRM prevents legacy TRT URL fallback but still allows licensed Shaka track
   assert.equal(h.json('TrtAdapter.getQualities(video, activePlayer)').length, 1);
 });
 
-test('paused video can use passive HTTP timing without any fetch', async () => {
-  const h = harness(); h.video.paused = true;
-  h.context.performance.getEntriesByType = () => [{ name: 'https://cdn.invalid/part.m4s?SECRET', requestStart: 100, responseStart: 140 }];
-  const result = await h.run('testCdnPing(false)');
-  assert.equal(result.ms, 40); assert.equal(result.method, 'resource-timing');
-  assert.equal(h.requests.length, 0);
-});
-
-test('silent CDN refresh does not probe network; blob and SDK JS are not media endpoints', async () => {
+test('a measurement uses HEAD without credentials or referrer, never falls back to GET and says why it failed', async () => {
   const h = harness();
-  h.context.performance.getEntriesByType = () => [{ name: 'https://kick.com/ivs/worker.js', duration: 99 }];
-  assert.equal(await h.run('testCdnPing(true)'), null);
-  assert.equal(await h.run('testCdnPing(false)'), null);
-  assert.equal(h.requests.length, 0);
-  assert.equal(h.run('lastPingStatus'), 'no-source');
-});
-
-test('manual HTTP probe uses HEAD without credentials/referrer and never GET fallback', async () => {
-  const h = harness(); h.video.currentSrc = 'https://cdn.invalid/video.mp4'; h.video.paused = true;
-  await h.run('testCdnPing(false)');
-  assert.equal(h.requests[0].options.method, 'HEAD');
-  assert.equal(h.requests[0].options.credentials, 'omit');
-  assert.equal(h.requests[0].options.referrerPolicy, 'no-referrer');
+  const probe = () => h.run("requestMediaHead('https://media.invalid/video.mp4')");
+  assert.ok((await probe()).ms >= 0);
+  const { method, credentials, referrerPolicy, redirect, cache } = h.requests[0].options;
+  assert.deepEqual([method, credentials, referrerPolicy, redirect, cache], ['HEAD', 'omit', 'no-referrer', 'error', 'no-store']);
+  h.context.fetch = async () => ({ ok: false });
+  assert.equal((await probe()).error, 'http-rejected');
   h.context.fetch = async () => { throw new Error('CORS PRIVATE_URL'); };
-  assert.equal(await h.run('testCdnPing(false)'), null);
-  assert.equal(h.run('lastPingStatus'), 'blocked');
-  assert.equal(h.toasts.at(-1).includes('PRIVATE_URL'), false);
-  assert.equal(h.timers.size, 0);
-});
-
-function pingButton(h) {
-  const button = { style: {}, attributes: {}, textContent: '', getAttribute(name) { return this.attributes[name] ?? null; }, setAttribute(name, value) { this.attributes[name] = value; } };
-  h.context.document.getElementById = id => id === 'pvc-ping-btn' ? button : null;
-  return button;
-}
-
-test('embedded player measurement failures explain the reason in the visible frame', async () => {
-  const h = harness(); h.context.remotePresentation = {};
-  h.context.remoteControl = async () => ({ ok: false, code: 'failed', pingStatus: 'blocked' });
-  assert.equal(await h.run('testCdnPing(false)'), null);
-  assert.equal(h.run('lastPingStatus'), 'blocked');
-  assert.match(h.toasts.at(-1), /izin vermedi/);
-  h.context.remoteControl = async () => ({ ok: true, code: 'ok', ms: 40, pingStatus: 'head' });
-  assert.equal((await h.run('testCdnPing(false)')).method, 'head');
-  assert.match(h.toasts.at(-1), /40 ms \(HEAD\)/);
-  const before = h.toasts.length;
-  h.context.remoteControl = async () => ({ ok: false, code: 'timeout' });
-  assert.equal(await h.run('testCdnPing(false)'), null);
-  assert.equal(h.toasts.length, before, 'the transport layer already announced its own timeout');
-});
-
-test('old passive timing states its age and is not refreshed as current', async () => {
-  const h = harness(); h.video.paused = true;
-  h.context.performance.now = () => 6 * 60000;
-  h.context.performance.getEntriesByType = () => [{ name: 'https://cdn.invalid/part.m4s', requestStart: 100, responseStart: 140, responseEnd: 60000 }];
-  const manual = await h.run('testCdnPing(false)');
-  assert.equal(manual.ageMinutes, 5); assert.match(h.toasts.at(-1), /40 ms \(5 dk önceki istek\)/);
-  assert.equal(await h.run('testCdnPing(true)'), null);
-  assert.equal(h.run('lastPingStatus'), 'timing-unavailable');
-  assert.equal(h.requests.length, 0);
-});
-
-test('CDN button shows the method, clears stale passive values and reports failures', async () => {
-  const h = harness(); const button = pingButton(h); h.run('uiLanguage = "tr"');
-  h.context.performance.getEntriesByType = () => [{ name: 'https://cdn.invalid/part.m4s', requestStart: 100, responseStart: 140 }];
-  await h.run('testCdnPing(true)');
-  assert.match(button.textContent, /40 ms/); assert.match(button.attributes['data-pvc-tip'], /son medya isteğinden/i);
-  assert.notEqual(button.style.color, undefined);
-  h.context.performance.getEntriesByType = () => [];
-  await h.run('testCdnPing(true)');
-  assert.match(button.textContent, /CDN yanıtı/); assert.equal(button.style.color, ''); assert.match(button.attributes['data-pvc-tip'], /Her sitede ölçülemez/);
-  h.video.currentSrc = 'https://cdn.invalid/video.mp4';
-  h.context.fetch = async () => { throw new Error('CORS PRIVATE_URL'); };
-  await h.run('testCdnPing(false)');
-  assert.match(button.textContent, /Sonuç yok/); assert.match(button.style.color, /muted/);
-  assert.match(button.attributes['data-pvc-tip'], /izin vermedi/); assert.equal(button.attributes['data-pvc-tip'].includes('PRIVATE_URL'), false);
-  h.context.fetch = async () => ({ ok: true });
-  await h.run('testCdnPing(false)');
-  assert.match(button.attributes['data-pvc-tip'], /HEAD/);
-  h.context.performance.getEntriesByType = () => [];
-  await h.run('testCdnPing(true)');
-  assert.match(button.textContent, /\d+ ms/, 'a manual result is not cleared by the silent refresh');
-});
-
-test('every CDN outcome has an English translation', () => {
-  const h = harness(); h.run('uiLanguage = "en"');
-  for (const key of ['no-video', 'no-source', 'http-rejected', 'timeout', 'blocked']) {
-    const text = h.run(`CDN_STATUS_MESSAGES[${JSON.stringify(key)}]`);
-    assert.notEqual(h.run(`uiText(${JSON.stringify(text)})`), text, key);
-  }
-  for (const text of ['CDN_UNAVAILABLE_MESSAGE', 'CDN_BUTTON_DEFAULT_TITLE', 'CDN_BUTTON_PASSIVE_TITLE', 'CDN_BUTTON_HEAD_TITLE'])
-    assert.notEqual(h.run(`uiText(${text})`), h.run(text), text);
-  assert.equal(h.run('uiText("📡 Medya HTTP yanıtı: 40 ms (5 dk önceki istek)")'), '📡 Media HTTP response: 40 ms (request 5 min ago)');
-  assert.equal(h.run('uiText("📡 Sonuç yok")'), '📡 No result');
+  assert.equal(JSON.stringify(await probe()), '{"error":"blocked"}', 'no exception text leaves the helper');
+  assert.equal(h.timers.size, 0, 'the 4 s limit is cleared each time');
+  h.context.fetch = (url, options) => new Promise((resolve, reject) => { options.signal.addEventListener('abort', () => reject(new Error('aborted'))); });
+  const slow = probe(); h.flush();
+  assert.equal((await slow).error, 'timeout');
 });
 
 test('content relay sends only fixed frame-open signal and reinjection adds no duplicate listener', () => {

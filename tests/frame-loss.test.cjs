@@ -277,12 +277,7 @@ test('the report motion keeps its source timing and respects reduced motion', ()
     return css.slice(at, css.indexOf('}', at));
   };
   assert.match(rule('#pvc-error-modal .pvc-check-input:checked + .pvc-check-visual polyline'), /transition: stroke-dashoffset 0\.2s linear 0\.15s/);
-  assert.match(rule('#pvc-error-modal .pvc-check-visual::before'), /width: 48px[\s\S]*height: 48px/);
-  const frame = rule('#pvc-error-modal .pvc-feedback-frame::before,\n#pvc-error-modal .pvc-feedback-frame::after');
-  assert.match(frame, /transform: scaleX\(0\)/);
-  assert.match(frame, /transition: transform/, 'only the compositor-friendly property moves');
-  const reduced = css.slice(css.lastIndexOf('.pvc-a11y-reduce-motion .pvc-check-visual::before') - 40);
-  assert.match(reduced, /pvc-feedback-frame::before/);
-  assert.match(reduced, /pvc-feedback-frame::after/);
+  assert.match(rule('#pvc-error-modal .pvc-check-visual::before'), /width: 34px[\s\S]*height: 34px/, 'the smaller halo (user choice, 22 Dec 2026)');
+  assert.match(rule('#pvc-error-modal.pvc-a11y-reduce-motion .pvc-check-visual::before'), /transition: none/);
   assert.match(css, /@media \(hover: hover\)[^}]*\.pvc-report-field:hover \.pvc-check-visual::before/, 'a touch does not leave the halo on');
 });

@@ -70,7 +70,7 @@ test('English catalogue preserves placeholders and translates dynamic feedback w
   h.context.message = "✅ Kalite  $& {0}.srt (12 satır RAM'de)";
   assert.equal(h.run('uiText(message)'), '✅ Kalite  $& {0}.srt (12 subtitle cues)');
   assert.equal(h.run('uiText("720p · oynatılan")'), '720p · playing');
-  assert.equal(h.run('uiText("📡 CDN yanıtı")'), '📡 CDN response');
+  assert.equal(h.run('uiText("⌨️ Kısayollar")'), '⌨️ Shortcuts');
   assert.equal(h.run('uiText("🔊 Ses: %200 (🚀 +100% Booster)")'), '🔊 Volume: 200% (🚀 +100% boost)');
   assert.equal(h.run('uiText("🔊 Ses: %100 (🛡️ DRM: Yerel %100 Limiti)")'), '🔊 Volume: 100% (🛡️ DRM: native 100% limit)');
 });
