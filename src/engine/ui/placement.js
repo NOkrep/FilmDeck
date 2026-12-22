@@ -1,3 +1,24 @@
+  let hudPlacement = null; // Stays null until the user moves the panel.
+  let hudPlacementResyncUntil = 0; // A fullscreen change can report its final viewport just after the handover.
+  let topBeforeNoVideoAlert = null;
+  // The alert makes the panel taller. A low panel moves up to stay on screen and returns once the alert clears.
+  function setNoVideoAlertVisible(show) {
+    const alert = document.getElementById('pvc-no-video-alert'), next = show ? 'block' : 'none';
+    if (!alert || alert.style.display === next) return;
+    const popup = document.getElementById('pvc-controller-popup');
+    const before = popup?.getBoundingClientRect().top;
+    alert.style.display = next;
+    if (!popup || popup.style.display === 'none') return;
+    if (show) {
+      clampPopupToViewport(popup);
+      topBeforeNoVideoAlert = popup.getBoundingClientRect().top !== before ? before : null;
+    } else if (topBeforeNoVideoAlert !== null) {
+      popup.style.setProperty('top', `${Math.round(topBeforeNoVideoAlert)}px`, 'important');
+      topBeforeNoVideoAlert = null;
+      clampPopupToViewport(popup);
+    }
+  }
+
   // =========================================================================
   // 🧲 MIKNATISLI KENAR HİZALAMA (MAGNETIC EDGE SNAPPING) & VIEWPORT CLAMPING (MADDE 9)
   // =========================================================================

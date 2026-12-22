@@ -1,3 +1,5 @@
+  let toolbarSeekStep = 10, toolbarSubtitleStep = 100, toolbarBrandHeld = false;
+  const toolbarState = { speed: 1, volume: 100 };
   function syncToolbar() {
     const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
     if (!popup || !toolbar) return;

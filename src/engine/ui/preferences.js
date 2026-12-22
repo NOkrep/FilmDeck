@@ -47,10 +47,8 @@
   const HUD_ACCESSIBILITY_KEYS = ['keepVisible', 'textScale', 'highContrast', 'reduceMotion'];
   // The user's layout choice (user decision, 14 Nov): the toolbar is the default; 'classic' is Easy-read.
   let hudLayout = 'toolbar';
-  // Compact toolbar state (see COMPACT TOOLBAR); declared early because toasts read it.
-  let toolbarGroup = 'player', toolbarSeekStep = 10, toolbarSubtitleStep = 100, toolbarShown = false, toolbarWidthCache = 0;
-  let toolbarOpenPopover = null, toolbarSyncFrame = 0, toolbarBubbleTimer = null, toolbarBrandHeld = false;
-  const toolbarState = { speed: 1, volume: 100 };
+  // Compact toolbar state that lower floors read as well (see COMPACT TOOLBAR).
+  let toolbarShown = false, toolbarOpenPopover = null;
   function currentHudPreferences() {
     return { theme: currentUiThemeId, layout: hudLayout, ...Object.fromEntries(HUD_ACCESSIBILITY_KEYS.map(key => [key, hudAccessibility[key]])) };
   }
@@ -89,6 +87,7 @@
     checkbox.addEventListener('change', event => { event.stopPropagation(); onChange(checkbox.checked); });
     return row;
   }
+  let hotkeysEnabled = true;
   function setHotkeysEnabled(on) {
     hotkeysEnabled = on;
     if (remotePresentation) remoteControl('hotkeys', on);

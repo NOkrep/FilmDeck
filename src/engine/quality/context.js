@@ -1,8 +1,11 @@
+  let activeForcedQualityId = '';
+  let activeForcedQualityLabel = '';
+  let pendingQualityLabel = '';
+  let cachedDiscoveredQualities = [];
   // A quality choice belongs to a particular media/player/source, never just a label.
   const qualityControlState = { context: null, request: null, generation: 0, playlistMapping: 'unknown' };
   const qualityMediaEpochs = new WeakMap();
   const qualityObservedVideos = new WeakSet();
-  let qualityWatchTimer = null;
   const qualityChoiceBindings = new WeakMap();
   const nativeQualityHandles = new WeakMap();
   const QUALITY_PLAYER_ROOT = '.video-js, .plyr, .jwplayer, .vds-player, [data-player]';

@@ -44,5 +44,6 @@
   "toolbar/sources.js",
   "toolbar/setup.js",
   "ui/panel.js",
+  "core/page-messages.js",
   "core/boot.js"
 ]

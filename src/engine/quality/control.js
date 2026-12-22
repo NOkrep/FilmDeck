@@ -1,3 +1,4 @@
+  let pendingTimeoutTimer = null;
   // =========================================================================
   // ⌨️ İZOLE KLAVYE KISAYOLLARI MOTORU (STATELESS KEYBINDINGS - MADDE 1)
   // =========================================================================

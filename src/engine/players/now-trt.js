@@ -1,3 +1,6 @@
+  // Read by the request hook in net/stream-hooks.
+  let targetNowBvrBandwidth = null;
+  let targetTrtQualitySuffix = null;
   const NowTvAdapter = {
     name: 'NowTvAdapter',
     matches(video) {

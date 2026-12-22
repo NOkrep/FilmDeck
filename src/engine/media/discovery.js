@@ -1,3 +1,4 @@
+  let isMediaInShadowDom = false;
   // =========================================================================
   // 🔍 DERİN MEDYA VE SHADOW DOM TARAYICISI (DEEP BFS MEDIA DISCOVERY)
   // =========================================================================
@@ -102,8 +103,7 @@
     const select = document.getElementById('pvc-video-target');
     if (select?.__nokVideos?.some(video => video.isConnected === false)) select.__nokVideos = null;
     remoteSourceCandidates = remoteSourceCandidates.filter(video => video.isConnected !== false);
-    if (cachedKickVolOwner?.isConnected === false) { cachedKickVolOwner = null; cachedKickVolSetter = null; cachedKickVolHook = null; }
-    if (cachedKickSpeedOwner?.isConnected === false) { cachedKickSpeedOwner = null; cachedKickSpeedSetter = null; cachedKickSpeedHook = null; }
+    releaseDetachedKickHandlers();
   }
 
   function scoreVideoCandidate(video) {

@@ -1,3 +1,12 @@
+  // Web Audio API State (Ses Yükseltme %0 - %300 & Mono/Stereo)
+  let currentAudioVolumePercent = 100;
+  let currentAudioMode = 'stereo'; // 'stereo' | 'mono'
+  let audioContextInstance = null;
+  let audioGainNodeInstance = null;
+  let audioSplitterNodeInstance = null;
+  let audioMergerNodeInstance = null;
+  let audioSourceElementMap = new WeakMap();
+
   // AUDIO SOURCE LIFETIME: the AudioContext can retain connected media even behind a WeakMap.
   const audioSourceVideoRefs = new Set();
   const audioVideoRefLookup = new WeakMap();

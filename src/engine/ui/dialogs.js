@@ -1,6 +1,8 @@
+  let idleDelaySeconds = 2;
+  let idleTimerStep1 = null;
+  let idleTimerStep2 = null;
   // Shared dialog behaviour: named by its title, focus starts inside, Tab stays inside,
   // Escape closes, and focus returns to the control that opened it.
-  const UI_DIALOG_SELECTOR = '[role="dialog"][id^="pvc-"]';
   const UI_DIALOG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   function closeUiDialog(modal) {
     if (modal.__nokClose) modal.__nokClose(); else modal.remove();

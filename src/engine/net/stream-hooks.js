@@ -1,8 +1,7 @@
+  let lastCapturedDygApiUrl = '';
   // =========================================================================
   // 🌐 ÇİFT CDN VE SMIL / BVR / TRT AĞ KANCASI (XHR / FETCH)
   // =========================================================================
-  let targetNowBvrBandwidth = null;
-  let targetTrtQualitySuffix = null;
   let lastCapturedTrtStreamUrl = '';
 
   function transformStreamRequestUrl(url) {
