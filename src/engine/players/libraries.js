@@ -1,5 +1,6 @@
   // Amazon IVS Player Global Kanca
   let globalCapturedIvsPlayer = null;
+  function rememberIvsPlayer(player) { globalCapturedIvsPlayer = player; return player; }
   // Yalnızca seçili video ile ilişkilendirilmiş gerçek instance'lar kullanılır.
   const mediaLibraryBindings = new WeakMap();
   const hookedLibraryMethods = new WeakSet();

@@ -2,6 +2,9 @@
   let activeForcedQualityLabel = '';
   let pendingQualityLabel = '';
   let cachedDiscoveredQualities = [];
+  function setForcedQuality(id, label) { activeForcedQualityId = id; activeForcedQualityLabel = label; }
+  function setPendingQualityLabel(label) { pendingQualityLabel = label; }
+  function setDiscoveredQualities(list) { cachedDiscoveredQualities = list; }
   // A quality choice belongs to a particular media/player/source, never just a label.
   const qualityControlState = { context: null, request: null, generation: 0, playlistMapping: 'unknown' };
   const qualityMediaEpochs = new WeakMap();
@@ -32,9 +35,9 @@
     qualityControlState.request = expectedSwitch ? pending : null;
     qualityControlState.playlistMapping = 'unknown';
     qualityControlState.generation++;
-    activeForcedQualityId = ''; activeForcedQualityLabel = '';
-    pendingQualityLabel = '';
-    cachedDiscoveredQualities = [];
+    setForcedQuality('', '');
+    setPendingQualityLabel('');
+    setDiscoveredQualities([]);
   }
   function releaseDetachedQualityContext() {
     if (qualityControlState.context?.video?.isConnected !== false) return;

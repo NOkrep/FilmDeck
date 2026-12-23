@@ -24,6 +24,9 @@
       tabii: ['tabii.com'], gain: ['gain.tv'], exxen: ['exxen.com']
   });
   let diagnosticPagePlatform = 'other';
+  function setDiagnosticPagePlatform(platform) {
+    if (Object.hasOwn(DIAGNOSTIC_PLATFORMS, platform)) diagnosticPagePlatform = platform;
+  }
   function diagnosticPlatform(hostname) {
     for (const [platform, domains] of Object.entries(DIAGNOSTIC_PLATFORMS)) {
       if (domains.some(domain => hostname === domain || hostname.endsWith('.' + domain))) return platform;

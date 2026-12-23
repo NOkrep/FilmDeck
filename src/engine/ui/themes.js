@@ -68,6 +68,8 @@
     } };
   });
   let currentUiThemeId = 'atlas';
+  // Only stores the choice; setUiTheme also paints it.
+  function setUiThemeId(id) { currentUiThemeId = id; }
   const UI_ROOT_IDS = ['pvc-controller-popup', 'pvc-error-modal', 'pvc-permissions-modal', 'pvc-adapter-modal', 'pvc-drm-modal', 'pvc-quick-toast', 'pvc-pip-activation-container'];
   function applyUiTheme(root) {
     if (!root) return;

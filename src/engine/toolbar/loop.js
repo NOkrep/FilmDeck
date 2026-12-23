@@ -1,6 +1,7 @@
   // LOOP CONTROLS (Y4): the chip after Seek and its popover. The frame that owns the video runs the engine;
   // a presenting top panel only sends commands and shows the frame's numbers.
   let loopDrag = null, remoteLoopNotice = { owner: '', id: 0 };
+  function dropLoopDrag() { loopDrag = null; }
   function loopCommand(op, value = 0) {
     if (remotePresentation) { remoteControl('loop', { op, value }); return; }
     const { video, player } = findVideoAndPlayer();

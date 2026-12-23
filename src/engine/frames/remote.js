@@ -81,7 +81,7 @@
       window.postMessage({ type: 'PVC_OPEN_IN_CHILD_FRAMES' }, '*'); return;
     }
     openRemoteSource(session);
-    remoteSourceRevision = 0; remoteSourceSignature = ''; hudPlacement = null;
+    remoteSourceRevision = 0; remoteSourceSignature = ''; setHudPlacement(null);
     const popup = document.getElementById('pvc-controller-popup'); if (popup) popup.style.display = 'none';
     monitorVideoResolution(video);
     adoptMediaVolumeOutsideAds(video);
@@ -120,11 +120,11 @@
           case 'volume': setAudioVolume(value); break;
           case 'audio': setAudioMode(value); break;
           case 'hud-collapsed': setHudCollapsed(value); break;
-          case 'hud-placement': hudPlacement = value; break;
+          case 'hud-placement': setHudPlacement(value); break;
           case 'hud-preferences': applyHudPreferences(value); break;
           case 'seek': if (!seekBy(value)) throw new Error('seek'); break;
           case 'quality': if (!remoteSourceQualities[value] || !requestQuality(remoteSourceQualities[value], video, player)) throw new Error('quality'); break;
-          case 'target': controlledVideo = value < 0 ? null : remoteSourceCandidates[value]; if (value >= 0 && !controlledVideo) throw new Error('target'); break;
+          case 'target': setControlledVideo(value < 0 ? null : remoteSourceCandidates[value]); if (value >= 0 && !controlledVideo) throw new Error('target'); break;
           case 'adapter': forceAdapter(value === 'none' ? '' : value); getActiveAdapter(video, player); break;
           case 'filters': setVideoFilters(value); break;
           case 'appearance': Object.assign(subtitleAppearance, value); updateSubtitleAppearanceControls();
@@ -140,9 +140,9 @@
           case 'media-track': if (!selectMediaTrack(video, player, value)) throw new Error('media-track'); break;
           case 'loop': loopEngine.apply(value.op, value.value, video, player); break;
           case 'sources': if (!sourceMeter.apply(value.op, value.id, video, player) && value.op === 'select') throw new Error('sources'); break;
-          case 'hotkeys': hotkeysEnabled = value; break;
+          case 'hotkeys': setHotkeysValue(value); break;
           case 'presentation-active': setRemoteSourceActive(value); break;
-          case 'frame-loss-answered': frameLossAnswered = value; clearFrameLossOffer(); break;
+          case 'frame-loss-answered': settleFrameLoss(value); break;
           case 'play': if (video.paused) await video.play(); else video.pause(); break;
           case 'pip': reply = { ...reply, ...await toggleLocalPictureInPicture() }; break;
           case 'report': reply.report = buildDiagnosticPayload(video ? 'USER_MANUAL_DIAGNOSTIC' : 'NO_VIDEO_FOUND'); break;
@@ -182,7 +182,7 @@
     announceEvent('remoteViewStale');
     if (resumePresentation) document.getElementById('pvc-controller-popup')?.__nokActivity?.(true);
     if (leftFullscreen && state.hudPlacement) {
-      hudPlacement = state.hudPlacement; expectHudPlacementResync();
+      setHudPlacement(state.hudPlacement); expectHudPlacementResync();
       applyHudPlacement(document.getElementById('pvc-controller-popup'));
     }
     if (first) {

@@ -14,8 +14,8 @@
     const text = (id, value) => setUiText(document.getElementById(id), value);
     const value = (id, next) => { const input = document.getElementById(id); if (input && document.activeElement !== input) input.value = String(next); };
     if (remoteRequests.size === 0) {
-      currentAudioVolumePercent = state.requestedVolume; targetEnforcedPlaybackRate = state.requestedRate;
-      currentAudioMode = state.audioMode; syncRemoteFilters(state); Object.assign(subtitleAppearance, state.appearance);
+      setAudioValues(state.requestedVolume, state.audioMode); setTargetPlaybackRate(state.requestedRate);
+      syncRemoteFilters(state); Object.assign(subtitleAppearance, state.appearance);
       applyHudPreferences(state.hudPreferences);
       syncAudioModeUi(currentAudioMode); setHudCollapsed(state.hudCollapsed);
       setSubtitleVisible(state.subtitleEnabled);
@@ -27,7 +27,7 @@
       updateFilterUiBadges(); updateSubtitleAppearanceControls();
     }
     forceAdapter(state.forcedAdapter === 'none' ? '' : state.forcedAdapter);
-    lastObservedResolution = state.hasVideo ? `${state.width}x${state.height} (${state.height}p)` : '—';
+    setObservedResolution(state.hasVideo ? `${state.width}x${state.height} (${state.height}p)` : '—');
     text('pvc-realtime-res-badge', `Gerçek: ${lastObservedResolution}`); setUiWaiting('pvc-res-wait', false); text('pvc-mini-res-val', `${state.height || '—'}p`);
     text('pvc-hdr-speed-badge', `${state.requestedRate}x`); text('pvc-mini-speed-val', `${state.rate}x`);
     text('pvc-hdr-volume-badge', `%${state.requestedVolume}`); text('pvc-mini-vol-val', `%${state.volume} (${state.audioMode === 'mono' ? 'M' : 'S'})`);

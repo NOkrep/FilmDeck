@@ -2,6 +2,8 @@
   // ⚡ HIZ, %300 SES GÜÇLENDİRİCİ VE KAZANÇ (GAIN) RENK MOTORU (MADDE 8)
   // =========================================================================
   let targetEnforcedPlaybackRate = 1.0;
+  // Only stores the value; setSpeed also applies it to the video.
+  function setTargetPlaybackRate(rate) { targetEnforcedPlaybackRate = rate; }
   const trtRateGuards = new WeakMap();
 
   function armTrtRateGuard(video, rate, player) {

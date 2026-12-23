@@ -11,26 +11,5 @@
   ],
   "localNames": {"players/videojs": ["sourceLabel"]},
   "upwardLinks": {},
-  "outsideWrites": {
-    "core/boot > quality/watch": ["localSearchAfterLoss","localVideoSeen"],
-    "core/page-messages > report/payload": ["diagnosticPagePlatform"],
-    "features/ads > media/speed": ["targetEnforcedPlaybackRate"],
-    "frames/remote > features/frame-loss": ["frameLossAnswered"],
-    "frames/panel > media/audio": ["currentAudioMode","currentAudioVolumePercent"],
-    "frames/remote > media/discovery": ["controlledVideo"],
-    "frames/panel > media/speed": ["targetEnforcedPlaybackRate"],
-    "frames/panel > quality/watch": ["lastObservedResolution"],
-    "frames/remote > ui/placement": ["hudPlacement"],
-    "frames/remote > ui/preferences": ["hotkeysEnabled"],
-    "players/kick > players/libraries": ["globalCapturedIvsPlayer"],
-    "quality/control > core/state": ["targetPuhuSmilLevel"],
-    "quality/control > quality/context": ["activeForcedQualityId","activeForcedQualityLabel","pendingQualityLabel"],
-    "quality/watch > core/state": ["currentActiveAdapterName"],
-    "quality/watch > quality/context": ["cachedDiscoveredQualities"],
-    "toolbar/layout > toolbar/loop": ["loopDrag"],
-    "toolbar/layout > ui/preferences": ["hudLayout","toolbarOpenPopover","toolbarShown"],
-    "toolbar/setup > toolbar/layout": ["toolbarWidthCache"],
-    "panel/status > media/discovery": ["controlledVideo"],
-    "ui/preferences > ui/themes": ["currentUiThemeId"]
-  }
+  "outsideWrites": {}
 }

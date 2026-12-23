@@ -47,8 +47,10 @@
   const HUD_ACCESSIBILITY_KEYS = ['keepVisible', 'textScale', 'highContrast', 'reduceMotion'];
   // The user's layout choice (user decision, 14 Nov): the toolbar is the default; 'classic' is Easy-read.
   let hudLayout = 'toolbar';
+  function chooseHudLayout(layout) { hudLayout = layout === 'toolbar' ? 'toolbar' : 'classic'; }
   // Compact toolbar state that lower floors read as well (see COMPACT TOOLBAR).
-  let toolbarShown = false, toolbarOpenPopover = null;
+  let toolbarShown = false;
+  function setToolbarShown(show) { toolbarShown = show; }
   function currentHudPreferences() {
     return { theme: currentUiThemeId, layout: hudLayout, ...Object.fromEntries(HUD_ACCESSIBILITY_KEYS.map(key => [key, hudAccessibility[key]])) };
   }
@@ -58,7 +60,7 @@
     const layout = next.layout === 'toolbar' ? 'toolbar' : 'classic';
     if (next.theme === currentUiThemeId && layout === hudLayout && HUD_ACCESSIBILITY_KEYS.every(key => next[key] === hudAccessibility[key])) return;
     if (layout !== hudLayout) { hudLayout = layout; announceEvent('layoutChanged'); }
-    if (UI_THEMES.some(theme => theme.id === next.theme)) currentUiThemeId = next.theme;
+    if (UI_THEMES.some(theme => theme.id === next.theme)) setUiThemeId(next.theme);
     for (const key of HUD_ACCESSIBILITY_KEYS) {
       hudAccessibility[key] = next[key];
       const checkbox = document.getElementById(`pvc-a11y-${key}`);
@@ -88,6 +90,8 @@
     return row;
   }
   let hotkeysEnabled = true;
+  // Only stores the value; setHotkeysEnabled also tells the user and the other frame.
+  function setHotkeysValue(on) { hotkeysEnabled = on; }
   function setHotkeysEnabled(on) {
     hotkeysEnabled = on;
     if (remotePresentation) remoteControl('hotkeys', on);

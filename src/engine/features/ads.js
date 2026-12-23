@@ -127,7 +127,7 @@
   }
   const adLifecycle = createAdLifecycle({ capture: captureAdControls,
     panelAfterAd: video => {
-      targetEnforcedPlaybackRate = 1;
+      setTargetPlaybackRate(1);
       const slider = document.getElementById('pvc-speed-slider');
       if (slider) slider.value = '1';
       setUiText(document.getElementById('pvc-hdr-speed-badge'), '1x');
