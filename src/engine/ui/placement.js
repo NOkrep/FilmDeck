@@ -1,4 +1,5 @@
   let hudPlacement = null; // Stays null until the user moves the panel.
+  function setHudPlacement(placement) { hudPlacement = placement; }
   let hudPlacementResyncUntil = 0; // A fullscreen change can report its final viewport just after the handover.
   function expectHudPlacementResync() { hudPlacementResyncUntil = Date.now() + 1500; }
   let topBeforeNoVideoAlert = null;

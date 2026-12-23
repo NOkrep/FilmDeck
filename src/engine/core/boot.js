@@ -36,7 +36,7 @@
     syncFullscreenElements();
     if (wasClosed) { showPvcPopup(popup); return; }
     popup.style.display = 'none';
-    postHudSignal('PVC_HUD_CLOSED'); localVideoSeen = false; localSearchAfterLoss = false;
+    postHudSignal('PVC_HUD_CLOSED'); forgetLocalVideoSearch();
   }
 
   if (window === window.top) {

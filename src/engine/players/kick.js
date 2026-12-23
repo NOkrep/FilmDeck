@@ -178,7 +178,7 @@
       if (isIvsBoundToVideo(video?.__ivsPlayer, video) && typeof video.__ivsPlayer.getQualities === 'function') return video.__ivsPlayer;
       if (isIvsBoundToVideo(video?._ivsPlayer, video) && typeof video._ivsPlayer.getQualities === 'function') return video._ivsPlayer;
       for (const candidate of [window.ivsPlayer, window.__ivsPlayer, window.player]) {
-        if (isIvsBoundToVideo(candidate, video) && typeof candidate.getQualities === 'function') return (globalCapturedIvsPlayer = candidate);
+        if (isIvsBoundToVideo(candidate, video) && typeof candidate.getQualities === 'function') return rememberIvsPlayer(candidate);
       }
 
       const candidates = [
@@ -193,7 +193,7 @@
       ].filter(Boolean);
 
       for (const el of candidates) {
-        if (isIvsBoundToVideo(el.__ivsPlayer, video) && typeof el.__ivsPlayer.getQualities === 'function') return (globalCapturedIvsPlayer = el.__ivsPlayer);
+        if (isIvsBoundToVideo(el.__ivsPlayer, video) && typeof el.__ivsPlayer.getQualities === 'function') return rememberIvsPlayer(el.__ivsPlayer);
         try {
           const fiberKey = Object.keys(el).find(k => k.startsWith('__reactFiber$') || k.startsWith('__reactInternalInstance$') || k.startsWith('__reactProps$'));
           if (fiberKey && el[fiberKey]) {
@@ -223,7 +223,7 @@
             }, 350);
 
             if (isIvsBoundToVideo(foundPlayer, video)) {
-              globalCapturedIvsPlayer = foundPlayer;
+              rememberIvsPlayer(foundPlayer);
               if (video) video.__ivsPlayer = foundPlayer;
               return foundPlayer;
             }

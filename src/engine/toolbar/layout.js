@@ -1,4 +1,6 @@
   let toolbarGroup = 'player', toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
+  let toolbarOpenPopover = null; // { panel, anchor } of the open popover
+  function rememberToolbarWidth(width) { toolbarWidthCache = width; }
   // =========================================================================
   // COMPACT TOOLBAR (preview, TOOLBAR_REDESIGN.md). It lives inside the panel root, so placement,
   // dragging, idle fading, themes and the embedded-player bridge stay shared with the classic panel.
@@ -389,7 +391,7 @@
       if (!panel || !host) continue;
       const nodes = [...(inToolbar ? host : panel).children].filter(node => !node.classList.contains('pvc-tb-help-title'));
       if (!nodes.length) continue;
-      loopDrag = null; // A moved handle loses its pointer, so its release would never arrive.
+      dropLoopDrag(); // A moved handle loses its pointer, so its release would never arrive.
       (inToolbar ? panel : host).append(...nodes);
     }
   }
@@ -424,7 +426,7 @@
       // Switching layouts keeps the panel's right edge, as a group change does, so a toolbar near the right edge
       // becomes a panel near the right edge (and back) instead of leaving it mid-screen.
       const before = popup.style.display !== 'none' ? popup.getBoundingClientRect() : null;
-      toolbarShown = show;
+      setToolbarShown(show);
       popup.classList.toggle('pvc-layout-toolbar', show);
       if (!show) { closeToolbarPopover(); hideToolbarBubbleNow(); }
       for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id)); // The width depends on the size step.
@@ -442,7 +444,7 @@
     }
   }
   function setHudLayout(layout) {
-    hudLayout = layout === 'toolbar' ? 'toolbar' : 'classic';
+    chooseHudLayout(layout);
     applyToolbarLayout();
     syncHudPreferences();
   }

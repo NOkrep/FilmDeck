@@ -14,7 +14,7 @@ function harness() {
     inputState:state(), session, owner, calls });
   vm.runInContext(fs.readFileSync(path.join(__dirname,'..','frame-protocol.js'),'utf8'),context);
   const section=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a,from);return source.slice(a,b);};
-  vm.runInContext(section('  // FRAME LINK','  // END FRAME PRESENTATION')+section('  function setVideoFilters','  // END REMOTE FILTERS'),context);
+  vm.runInContext(section('  function setHudPlacement','  let hudPlacementResyncUntil')+section('  // FRAME LINK','  // END FRAME PRESENTATION')+section('  function setVideoFilters','  // END REMOTE FILTERS'),context);
   // Exercise production request/controller functions; DOM rendering is covered by the browser fixture.
   // The two views that listen here (engine-events.test.cjs).
   context.announceEvent=name=>context[{remoteViewStale:'renderRemoteHud',remoteSourceOpened:'syncRemoteFullscreen'}[name]]();

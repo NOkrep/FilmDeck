@@ -52,7 +52,7 @@
       e.stopPropagation();
       if (remotePresentation) { remoteControl('target', videoTarget.value === 'auto' ? -1 : Number(videoTarget.value)); return; }
       const candidate = videoTarget.__nokVideos?.[Number(videoTarget.value)];
-      controlledVideo = videoTarget.value !== 'auto' && candidate?.isConnected !== false ? candidate || null : null;
+      setControlledVideo(videoTarget.value !== 'auto' && candidate?.isConnected !== false ? candidate || null : null);
       renderDynamicQualityButtons(); updateRealtimeResolutionBadge(); resetIdleTimer(popup);
     });
     updateVideoTargetControls();

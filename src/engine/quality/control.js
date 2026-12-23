@@ -25,7 +25,7 @@
       return false;
     }
     chosen = liveChoice;
-    clearTimeout(pendingTimeoutTimer); pendingQualityLabel = '';
+    clearTimeout(pendingTimeoutTimer); setPendingQualityLabel('');
     addDiagnosticLog('INFO', 'QUALITY_REQUESTED', { height: chosen.height });
     qualityControlState.request = { video, id: chosen.id, height: chosen.height || 0, choice: chosen,
       qualityApi: chosen.qualityApi || '', status: 'pending', started: performance.now(), decodedMatch: false, renditionMatch: null };
@@ -34,15 +34,14 @@
       : adapter.applyQuality(chosen, video, player)) === true; } catch (_) {}
     if (!accepted) {
       qualityControlState.request.status = 'rejected';
-      activeForcedQualityId = ''; activeForcedQualityLabel = '';
+      setForcedQuality('', '');
       addDiagnosticLog('WARN', 'QUALITY_REJECTED');
       showToast('Bu oynatıcıda kalite seçimi uygulanamadı.');
       updateQualityStatusText(video);
       return false;
     }
-    activeForcedQualityId = chosen.id;
-    activeForcedQualityLabel = chosen.label;
-    pendingQualityLabel = chosen.label;
+    setForcedQuality(chosen.id, chosen.label);
+    setPendingQualityLabel(chosen.label);
     clearTimeout(pendingTimeoutTimer);
     const request = qualityControlState.request;
     pendingTimeoutTimer = setTimeout(() => {
@@ -99,7 +98,7 @@
       : expired || performance.now() - request.started >= 12000 ? 'timed-out'
       : rendition === true ? 'rendition-confirmed' : 'pending';
     if (request.status === 'confirmed' || request.status === 'decoded-match' || request.status === 'timed-out') {
-      pendingQualityLabel = ''; clearTimeout(pendingTimeoutTimer);
+      setPendingQualityLabel(''); clearTimeout(pendingTimeoutTimer);
     }
     updateQualityStatusText(video);
   }
@@ -266,7 +265,7 @@
           if (!current()) return;
           if (candidate?.protocol === 'https:' && /(^|\.)mncdn\.com$/.test(candidate.hostname)) {
             const mncdn1080Url = videoUrl.replace(/\d+p\.smil/i, '1080p.smil');
-            targetPuhuSmilLevel = '1080p.smil';
+            requestPuhuSmilLevel('1080p.smil');
             smoothPlayerSourceSwitch(player, video, mncdn1080Url, '1080p FHD (MNCDN)');
             renderDynamicQualityButtons();
             return;

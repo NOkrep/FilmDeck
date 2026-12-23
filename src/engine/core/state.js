@@ -6,7 +6,9 @@
 
   // Bellek içi geçici durumlar (Stateless / In-Memory Only)
   let currentActiveAdapterName = 'GenericAdapter';
+  function setActiveAdapterName(name) { currentActiveAdapterName = name; }
   let userForcedAdapterName = ''; // Empty means automatic.
   function forceAdapter(name) { userForcedAdapterName = name; }
   let targetPuhuSmilLevel = null;
+  function requestPuhuSmilLevel(level) { targetPuhuSmilLevel = level; }
 

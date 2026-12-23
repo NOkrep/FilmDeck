@@ -20,7 +20,7 @@ Commit the part and `injected.js` together: the extension is loaded straight fro
 The parts are arranged like the floors of a building. A part may use names from its own floor and from the floors below it, never from a floor above. Example: the audio code must not call the toolbar, so a toolbar change cannot break the audio. The floors are listed in `layers.json`, the lowest first, and `npm run check` enforces the rule.
 
 - No link breaks the rule any more: `upwardLinks` is empty since v0.8.13.7, and a unit test keeps it empty. When the check reports a new link, move the code to the floor it belongs to, pass the value in as a parameter, or announce an event (below).
-- A shared value is changed only by the part that declares it; every other part calls a function of that part. Reading is free within the floor rule. `subtitles/state.js` is the example to follow. `outsideWrites` lists the older exceptions, and it may only get shorter: when you remove one, the check asks you to delete it from the list.
+- A shared value is changed only by the part that declares it; every other part calls a function of that part. Reading is free within the floor rule. `subtitles/state.js` is the example to follow. `outsideWrites` is empty since v0.8.14 and a unit test keeps it empty. This is also what real modules need: an imported value cannot be changed from outside.
 - A new part needs a floor; `folder/*` covers a whole folder and an exact name wins over it.
 - The check compares names. If it stops on a local variable that only has the same name as a shared one, rename the local variable. `localNames` holds the one case that is older than the rule.
 

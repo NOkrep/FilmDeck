@@ -171,7 +171,7 @@
     // The bar's width depends on the group and the language; recheck that it still fits.
     const width = toolbar.querySelector('.pvc-tb-bar').offsetWidth;
     if (width && width !== toolbarWidthCache) {
-      toolbarWidthCache = width;
+      rememberToolbarWidth(width);
       const viewportWidth = visibleViewport().width;
       if (!toolbarFitsViewport(width, viewportWidth, true, EDGE_MARGIN)) applyToolbarLayout();
       else if (popup.getBoundingClientRect().right > viewportWidth - EDGE_MARGIN) { clampPopupToViewport(popup); updateToolbarSide(); placeToolbarPopover(); }

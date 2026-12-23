@@ -47,6 +47,8 @@ function harness(host = 'example.invalid') {
   });
   vm.runInContext(section('  // UI TOOLTIP', '  // END UI TOOLTIP'), context);
   vm.runInContext(section('  const UI_MESSAGES', '  // END UI LOCALIZATION')
+    + section('  function setActiveAdapterName', '  let userForcedAdapterName') + section('  function requestPuhuSmilLevel', '\n')
+    + section('  function setForcedQuality', '  // A quality choice belongs')
     + section('  const mediaLibraryBindings', '  function hookIvsInstance')
     + section('  // NATIVE QUALITY MENU', '  // END NATIVE QUALITY MENU')
     + section('  const TrtAdapter', '  function updateCollapsedSummaryBar')

@@ -60,7 +60,8 @@
 
   // Cache discovery, not player instances: library attachment can change between calls.
   let mediaDiscoveryCache = { at: -Infinity, candidates: [] };
-  let controlledVideo = null;
+  let controlledVideo = null; // The user's choice; null means automatic.
+  function setControlledVideo(video) { controlledVideo = video; }
   function invalidateMediaDiscovery() { mediaDiscoveryCache.at = -Infinity; }
   function getMediaCandidates() {
     const now = performance.now();

@@ -1,7 +1,9 @@
   let qualityWatchTimer = null;
   let lastObservedResolution = 'Ölçülüyor...';
+  function setObservedResolution(text) { lastObservedResolution = text; }
   let adapterHealthStatus = 'healthy';
   let localVideoSeen = false, localSearchAfterLoss = false;
+  function forgetLocalVideoSearch() { localVideoSeen = false; localSearchAfterLoss = false; }
   function startQualityWatch() {
     clearTimeout(qualityWatchTimer);
     if (remotePresentation) { qualityWatchTimer = null; return; }
@@ -73,7 +75,7 @@
 
   function resolveCascadeAdapter(video, player) {
     if (!video) {
-      currentActiveAdapterName = GenericAdapter.name;
+      setActiveAdapterName(GenericAdapter.name);
       adapterHealthStatus = 'failed';
       updateAdapterHudBadge(GenericAdapter);
       return GenericAdapter;
@@ -81,7 +83,7 @@
     if (userForcedAdapterName) {
       const forced = ALL_ADAPTERS.find(a => a.name === userForcedAdapterName);
       if (forced && forced.matches(video, player) && probeAdapterHealth(forced, video, player)) {
-        currentActiveAdapterName = forced.name;
+        setActiveAdapterName(forced.name);
         adapterHealthStatus = 'healthy';
         updateAdapterHudBadge(forced);
         return forced;
@@ -92,7 +94,7 @@
       const tierAdapters = ALL_ADAPTERS.filter(a => a.tier === tierLevel);
       for (const a of tierAdapters) {
         if (a.matches(video, player) && probeAdapterHealth(a, video, player)) {
-          currentActiveAdapterName = a.name;
+          setActiveAdapterName(a.name);
           adapterHealthStatus = 'healthy';
           updateAdapterHudBadge(a);
           return a;
@@ -100,7 +102,7 @@
       }
     }
 
-    currentActiveAdapterName = GenericAdapter.name;
+    setActiveAdapterName(GenericAdapter.name);
     adapterHealthStatus = video ? 'healthy' : 'failed';
     updateAdapterHudBadge(GenericAdapter);
     return GenericAdapter;
@@ -127,12 +129,12 @@
     observeQualityVideo(video);
     const adapter = getActiveAdapter(video, player);
 
-    cachedDiscoveredQualities = [];
+    setDiscoveredQualities([]);
     if (video && typeof adapter.getQualities === 'function') {
       try {
         const found = adapter.getQualities(video, player);
         if (found && found.length > 0) {
-          cachedDiscoveredQualities = found;
+          setDiscoveredQualities(found);
         }
       } catch (e) {}
     }
@@ -141,8 +143,8 @@
       const menu = getNativeQualityMenuOptions(video);
       const menuHeights = new Set(menu.map(item => item.height));
       // Keep separately declared source menu choices even if this HLS manifest exposes one level.
-      cachedDiscoveredQualities = [...menu, ...cachedDiscoveredQualities.filter(item => !menuHeights.has(item.height)
-        && !(menu.length > 0 && item.resolutionSource === 'observed-video'))];
+      setDiscoveredQualities([...menu, ...cachedDiscoveredQualities.filter(item => !menuHeights.has(item.height)
+        && !(menu.length > 0 && item.resolutionSource === 'observed-video'))]);
     }
     for (const option of cachedDiscoveredQualities) qualityChoiceBindings.set(option, {
       video, player, source: getQualitySourceKey(video, player), epoch: qualityMediaEpochs.get(video) || 0, generation: qualityControlState.generation
@@ -205,7 +207,7 @@
       else if (h >= 450 || (w >= 600 && h >= 400)) label = '480p SD';
       else if (h >= 320) label = '360p SD';
 
-      lastObservedResolution = `${w}x${h} (${label})`;
+      setObservedResolution(`${w}x${h} (${label})`);
 
       setUiText(badge, `Gerçek: ${lastObservedResolution}`);
       badge.style.color = 'var(--pvc-accent-ink, #92bfd5)';

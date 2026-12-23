@@ -22,8 +22,7 @@
       setRemoteAncestorFullscreen(event.data.payload.value); syncRemoteFullscreen(); return;
     }
     if (typeof event.data.type === 'string' && event.data.type.startsWith('PVC_APPLY_PLATFORM_')) {
-      const platform = event.data.type.slice('PVC_APPLY_PLATFORM_'.length);
-      if (Object.hasOwn(DIAGNOSTIC_PLATFORMS, platform)) diagnosticPagePlatform = platform;
+      setDiagnosticPagePlatform(event.data.type.slice('PVC_APPLY_PLATFORM_'.length));
       return;
     }
     if (event.data.type === 'PVC_APPLY_LANGUAGE_TR' || event.data.type === 'PVC_APPLY_LANGUAGE_EN') {

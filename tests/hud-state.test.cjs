@@ -17,7 +17,8 @@ test('remote audio snapshots update selected buttons and accessibility state in 
     setHudCollapsed(){},setNoVideoAlertVisible(){},renderFrameLossNotice(){},updateSubtitleExplanation(){},updateSubtitleDriftControls(){},updateMediaTrackControls(){},subtitleOffsetText(value){return (value>0?'+':'')+value+'ms';},setUiTipStop(){},adapterTip(){return null;},updatePipButtonsState(){}});
   // Use the real renderer; a new shared helper is loaded when present.
   if(source.includes('  function syncAudioModeUi('))vm.runInContext(section('  function syncAudioModeUi(','  function setAudioMode'),context);
-  vm.runInContext(section('  function loadSubtitleCues','  // END SUBTITLE STATE')+section('  function renderRemoteHud()','  function syncRemoteFullscreen'),context);
+  vm.runInContext(section('  function setAudioValues','  let audioContextInstance')+section('  function setTargetPlaybackRate','  const trtRateGuards')+section('  function setObservedResolution','  let adapterHealthStatus')
+    +section('  function loadSubtitleCues','  // END SUBTITLE STATE')+section('  function renderRemoteHud()','  function syncRemoteFullscreen'),context);
   for(const mode of ['mono','stereo']){
     context.remotePresentation.audioMode=mode;vm.runInContext('renderRemoteHud()',context);
     for(const value of ['stereo','mono']){

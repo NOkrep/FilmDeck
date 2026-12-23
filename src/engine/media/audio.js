@@ -1,6 +1,8 @@
   // Web Audio API State (Ses Yükseltme %0 - %300 & Mono/Stereo)
   let currentAudioVolumePercent = 100;
   let currentAudioMode = 'stereo'; // 'stereo' | 'mono'
+  // Only stores the values, for a panel that shows a player in another frame; setAudioVolume and setAudioMode apply them.
+  function setAudioValues(percent, mode) { currentAudioVolumePercent = percent; currentAudioMode = mode; }
   let audioContextInstance = null;
   let audioGainNodeInstance = null;
   let audioSplitterNodeInstance = null;

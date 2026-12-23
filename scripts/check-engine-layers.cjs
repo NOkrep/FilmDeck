@@ -1,6 +1,6 @@
 // Checks two rules of src/engine: a part may use its own floor and the floors below it, never one above;
 // and a shared value is changed only by the part that declares it. src/engine/layers.json holds the floors
-// and the older exceptions to both rules that are still waiting to be removed.
+// and the exceptions to both rules; none are left since v0.8.14.
 // This is a small reader for the style of these files, not a full JavaScript parser.
 const path = require('node:path');
 const {engineParts, readText} = require('./build-engine.cjs');

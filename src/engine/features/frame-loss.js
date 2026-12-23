@@ -58,6 +58,8 @@
     frameLossPending = false; frameLossWatch.reset();
     renderFrameLossNotice();
   }
+  // The answer the user gave in another frame.
+  function settleFrameLoss(answered) { frameLossAnswered = answered; clearFrameLossOffer(); }
   function checkFrameLoss(video) {
     if (frameLossAnswered) return;
     const canHelp = !hudAccessibility.reduceMotion || videoFiltersActive();
