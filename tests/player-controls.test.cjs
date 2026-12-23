@@ -3,15 +3,14 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText } = require('./engine.cjs');
+const controls = ['ui/tooltip', 'ui/messages', 'subtitles/state', 'subtitles/parse-look', 'subtitles/timing', 'subtitles/overlay', 'players/libraries', 'players/native-menu',
+  'players/now-trt', 'players/videojs', 'players/hls-youtube', 'players/shaka-dash-generic', 'players/registry', 'quality/context', 'quality/watch', 'quality/control',
+  'report/log', 'media/speed', 'features/source-latency'];
+const engine = loadEngine(...controls), withPuhu = loadEngine(...controls, 'players/puhu');
 const content = readFileSync(join(__dirname, '..', 'content.js'), 'utf8');
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a);
-  return source.slice(a, b);
-}
 
-function harness(host = 'example.invalid') {
+function harness(host = 'example.invalid', puhu = false) {
   const listeners = {}, timers = new Map(), logs = [], toasts = [], requests = [];
   let timerId = 0;
   const window = { addEventListener() {} };
@@ -24,7 +23,7 @@ function harness(host = 'example.invalid') {
   };
   video.ownerDocument = { defaultView: window };
   const dummy = name => ({ name, tier: 1, matches: () => false, getQualities: () => [] });
-  const context = vm.createContext({
+  const { world: context, run } = (puhu ? withPuhu : engine).start({
     navigator: { language: 'tr' },
     window, video, HOSTNAME: host, activePlayer: null, remotePresentation: null, remoteSourceSession: null,
     document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null },
@@ -33,32 +32,16 @@ function harness(host = 'example.invalid') {
     setTimeout: callback => { timers.set(++timerId, callback); return timerId; },
     clearTimeout: id => timers.delete(id),
     showToast: text => toasts.push(text),
-    addDiagnosticLog: (level, event, details) => logs.push({ level, event, details }),
     detectDrmStatus: media => ({ isDrm: media?.drm === true }),
     findVideoAndPlayer: () => ({ video: context.selectedVideo === undefined ? video : context.selectedVideo, player: context.activePlayer }),
-    updateCollapsedSummaryBar() {}, announceEvent() {},
-    updateRealtimeResolutionBadge() {},
-    PuhuTvAdapter: dummy('PuhuTvAdapter'), KickAdapter: dummy('KickAdapter'), NowTvAdapter: dummy('NowTvAdapter'),
-    targetTrtQualitySuffix: null, lastCapturedTrtStreamUrl: '',
-    userForcedAdapterName: '', currentActiveAdapterName: 'GenericAdapter', adapterHealthStatus: 'healthy',
-    cachedDiscoveredQualities: [], activeForcedQualityId: '', activeForcedQualityLabel: '',
-    pendingQualityLabel: '', pendingTimeoutTimer: null,
+    announceEvent() {},
+    ...(puhu ? {} : { PuhuTvAdapter: dummy('PuhuTvAdapter') }), KickAdapter: dummy('KickAdapter'),
+    requestPuhuSmilLevel() {}, setActiveAdapterName: name => { context.currentActiveAdapterName = name; },
+    lastCapturedTrtStreamUrl: '',
+    userForcedAdapterName: '', currentActiveAdapterName: 'GenericAdapter',
     fetch: async (url, options) => { requests.push({ url, options }); return { ok: true }; }
   });
-  vm.runInContext(section('  // UI TOOLTIP', '  // END UI TOOLTIP'), context);
-  vm.runInContext(section('  const UI_MESSAGES', '  // END UI LOCALIZATION')
-    + section('  function setActiveAdapterName', '  let userForcedAdapterName') + section('  function requestPuhuSmilLevel', '\n')
-    + section('  function setForcedQuality', '  // A quality choice belongs')
-    + section('  const mediaLibraryBindings', '  function hookIvsInstance')
-    + section('  // NATIVE QUALITY MENU', '  // END NATIVE QUALITY MENU')
-    + section('  const TrtAdapter', '  function updateCollapsedSummaryBar')
-    + section('  function loadSubtitleCues', '  // END SUBTITLE STATE') + section('  function parseTimecodeToSeconds', '  function shiftSubtitleSync')
-    + section('  function diagnosticNumber', '  function addDiagnosticLog')
-    + section('  let targetEnforcedPlaybackRate', '  function initAudioGraphForVideo')
-    + section('  function requestQuality', '  function cycleNextQuality')
-    + section('  function renderDynamicQualityButtons', '  async function switchToPuhuMncdnDirectly')
-    + section('  async function requestMediaHead', '  // FRAME LOSS WATCH'), context);
-  const run = code => vm.runInContext(code, context);
+  Object.assign(context, { addDiagnosticLog: (level, event, details) => logs.push({ level, event, details }), updateCollapsedSummaryBar() {}, updateRealtimeResolutionBadge() {} });
   const json = code => JSON.parse(run(`JSON.stringify(${code})`));
   const flush = () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(fn => fn()); };
   return { context, window, video, run, json, flush, timers, logs, toasts, requests };
@@ -503,7 +486,7 @@ test('a shared or nested player layout cannot donate another video quality menu'
 });
 
 test('Puhu named choices use the owned native control, retain extra declared levels and verify selection separately from decoded frames',()=>{
-  const h=harness('puhutv.com'),menu=qualityMenu(h,['Düşük','Standart','Yüksek','PRIVATE_QUALITY']);
+  const h=harness('puhutv.com',true),menu=qualityMenu(h,['Düşük','Standart','Yüksek','PRIVATE_QUALITY']);
   const heights=[480,720,1080,2160];let selected=720;
   menu.nodes.forEach((node,index)=>{
     node.id=String(heights[index]);
@@ -512,8 +495,6 @@ test('Puhu named choices use the owned native control, retain extra declared lev
   });
   const player={currentTime(){},playbackRate(){},tech_:{vhs:{representations:()=>[240,480,720,1080].map(height=>({id:String(height),height,enabled:()=>true}))}}};
   h.video.parentElement={player};h.context.activePlayer=player;
-  vm.runInContext(section('  const PuhuTvAdapter','  function simulateFullPointerClick'),h.context);
-  h.run('PuhuTvAdapter.tier=1; ALL_ADAPTERS[ALL_ADAPTERS.findIndex(a=>a.name==="PuhuTvAdapter")]=PuhuTvAdapter');
   assert.deepEqual(h.json('discoverStreamQualities().map(q=>[q.height,q.qualityApi])'),[
     [1080,'native-menu'],[720,'native-menu'],[480,'native-menu'],[240,'vhs-representations']]);
   assert.equal(h.run('requestQuality(cachedDiscoveredQualities.find(q=>q.height===480),video,activePlayer)'),true);
@@ -542,13 +523,12 @@ function puhuRetryHarness(){
   const player={currentTime(){},playbackRate(){}};
   h.video.parentElement={player};h.context.activePlayer=player;
   h.context.lastCapturedDygApiUrl='https://dygvideo.dygdigital.com/api/video_info?akamai=true&ReferenceId=TEST';
-  h.context.targetPuhuSmilLevel=null;h.context.smoothPlayerSourceSwitch=(...args)=>switches.push(args);
+  h.context.smoothPlayerSourceSwitch=(...args)=>switches.push(args);
   h.window.location={reload:()=>reloads++};
   const button={hidden:true,disabled:false,attributes:{},setAttribute(k,v){this.attributes[k]=v;}};
   const waits={'pvc-puhu-retry-wait':{hidden:true},'pvc-tb-retry-wait':{hidden:true}};
   h.context.document.getElementById=id=>id==='pvc-puhu-retry-source-btn'?button:waits[id]||null;
   h.context.event={stopPropagation:()=>stops++};
-  vm.runInContext(section('  async function switchToPuhuMncdnDirectly','  // What the report says about'),h.context);
   return {...h,button,waits,player,switches,get reloads(){return reloads;},get stops(){return stops;}};
 }
 
@@ -559,7 +539,7 @@ test('the manual Puhu source retry is visible alongside declared quality control
   h.context.HOSTNAME='puhutv.com';h.video.drm=true;update();assert.equal(h.button.hidden,true);
   h.video.drm=false;h.context.remotePresentation={};update();assert.equal(h.button.hidden,true);
   h.context.remotePresentation=null;h.video.parentElement=null;update();assert.equal(h.button.hidden,true);
-  assert.ok(source.includes("popup.querySelector('#pvc-puhu-retry-source-btn').onclick = retryPuhuSource"));
+  assert.ok(partText('panel/player').includes("popup.querySelector('#pvc-puhu-retry-source-btn').onclick = retryPuhuSource"));
   assert.equal(h.run('UI_MESSAGES["🚀 1080p kaynağını yeniden dene"]'),'🚀 Retry 1080p source');
 });
 
@@ -809,6 +789,7 @@ test('complete main engine boots and reinjection does not register another messa
     setInterval() { return 1; }, clearInterval() {}, setTimeout() { return 1; }, clearTimeout() {},
     performance: { now: () => 1 }
   });
+  const source = readFileSync(join(__dirname, '..', 'injected.js'), 'utf8');
   vm.runInContext(source, context);
   assert.equal(window.__NOK_VIDEO_CONTROLLER_INJECTED__, true);
   assert.equal(listeners.length, 1);

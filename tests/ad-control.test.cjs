@@ -1,19 +1,16 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const source = require('./engine-source.cjs').engineSource();
-function section(from, to) { return source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))); }
-function harness(extra = {}) {
+const { loadEngine, partText } = require('./engine.cjs');
+const ads = loadEngine('features/ads', 'players/videojs', 'players/libraries'), watch = loadEngine('features/ads');
+function harness(players = {}, world = {}) {
   const logs = [], calls = [];
   const video = { isConnected: true, ended: false, playbackRate: 2, defaultPlaybackRate: 2, muted: false, volume: .35, currentSrc: 'content', srcObject: null };
-  const context = vm.createContext({ video, logs, calls, trtRateGuards: new WeakMap(),
+  const h = ads.start({ window: { addEventListener() {} }, document: { addEventListener() {} }, video, logs, calls, trtRateGuards: new WeakMap(),
     findVideoAndPlayer: () => ({ video, player: null }), KickAdapter: { findIvsPlayer: () => null },
-    findLibraryPlayer: () => null, findVideoJsPlayer: () => null, getNativeQualityMenuOptions: () => [], ...extra });
-  vm.runInContext(section('  function ivsQualityKey', '  function hookIvsInstance'), context);
-  vm.runInContext(section('  function applyVideoJsEnabledSelection','  const VideoJsAdapter'),context);
-  vm.runInContext(section('  function createAdLifecycle', '  const adLifecycle ='), context);
-  vm.runInContext(`const controller = createAdLifecycle({capture: captureAdControls, log: e => logs.push(e), panelAfterAd: () => calls.push('reset')});`, context);
-  return { video, context, logs, calls, run: code => vm.runInContext(code, context) };
+    getNativeQualityMenuOptions: () => [], ...world });
+  Object.assign(h.world, { findLibraryPlayer: () => null, findVideoJsPlayer: () => null }, players);
+  h.run(`controller = createAdLifecycle({capture: captureAdControls, log: e => logs.push(e), panelAfterAd: () => calls.push('reset')});`);
+  return { video, context: h.world, logs, calls, run: h.run };
 }
 test('ad lifecycle requests 16x and mute, then restores 1x and the original volume/mute once', () => {
   const h = harness();
@@ -62,7 +59,7 @@ test('IVS restores ABR or exact prior quality; a shared or unknown instance neve
   const levels = [{name:'high',height:1080,bitrate:5000000}, {name:'low',height:360,bitrate:500000}, {name:'mid',height:720,bitrate:2000000}], calls = [];
   const ivs = {getQualities: () => levels, getQuality: () => levels[2], isAutoQualityMode: () => true,
     setQuality: q => calls.push(q.height), setAutoQualityMode: flag => calls.push(flag), setPlaybackRate: rate => calls.push(rate), setMuted: flag => calls.push(flag)};
-  const h = harness({KickAdapter:{findIvsPlayer:()=>ivs}, isIvsBoundToVideo: () => true});
+  const h = harness({isIvsBoundToVideo: () => true}, {KickAdapter:{findIvsPlayer:()=>ivs}});
   h.run('controller.tick({video,player:null},true); controller.stop()');
   assert.deepEqual(calls, [360,16,true,1,false,true]);
   calls.length = 0; ivs.isAutoQualityMode = () => false;
@@ -71,7 +68,7 @@ test('IVS restores ABR or exact prior quality; a shared or unknown instance neve
   h.run('controller.tick({video,player:null},true); controller.stop()'); assert.deepEqual(calls, []);
 });
 test('an ad marker must be visible, unambiguous and inside the selected single-video player', () => {
-  const h = harness({HOSTNAME:'kick.com', getComputedStyle: node => node.style});
+  const h = harness({}, {HOSTNAME:'kick.com', getComputedStyle: node => node.style});
   const marker = {isConnected:true,style:{display:'block',visibility:'visible',opacity:'1'},getBoundingClientRect:()=>({width:20,height:20})};
   const root = {...marker, querySelectorAll: selector => selector === 'video' ? [h.video] : [marker], contains: () => true, matches: () => false};
   h.video.closest = () => root;
@@ -88,7 +85,7 @@ test('ended media restores native values without starting another ad lifecycle',
 });
 
 test('the current Kick injected player root still requires one owned video and a visible supported ad badge',()=>{
-  const h=harness({HOSTNAME:'kick.com',getComputedStyle:node=>node.style});
+  const h=harness({}, {HOSTNAME:'kick.com',getComputedStyle:node=>node.style});
   const marker={isConnected:true,style:{display:'block',visibility:'visible',opacity:'1'},getBoundingClientRect:()=>({width:20,height:20})};
   const root={...marker,querySelectorAll:selector=>selector==='video'?[h.video]:[marker],contains:node=>node===h.video,matches:()=>false};
   h.video.closest=selector=>selector.split(',').map(s=>s.trim()).includes('#injected-channel-player')?root:null;
@@ -118,7 +115,7 @@ test('SDK setter failure cannot prevent native muting or rate changes; ad contro
     const c = createAdLifecycle({capture:()=>({setRate:fail,setMuted:fail}),panelAfterAd(){},log(){}});
     c.tick({video,player:null},true)`);
   assert.equal(h.video.playbackRate,16); assert.equal(h.video.muted,true);
-  assert.equal(section('  // AD LIFECYCLE','  // END AD LIFECYCLE').includes('initAudioGraph'),false);
+  assert.equal(partText('features/ads').includes('initAudioGraph'),false);
 });
 test('Video.js ad restoration enables saved choices before disabling the temporary lowest choice',()=>{
   const enabled=[true,false],levels=enabled.map((_,index)=>{
@@ -130,24 +127,28 @@ test('Video.js ad restoration enables saved choices before disabling the tempora
   h.run('controller.stop()');assert.deepEqual(enabled,[true,false]);
 });
 test('the ad watch runs only after the page is armed, once, and keeps running without a video', () => {
-  const timers = [], ticks = [], events = [], counts = { stop: 0, monitor: 0 };
+  const timers = [], ticks = [], events = [], counts = { monitor: 0 };
   let pagehide = null;
-  const context = vm.createContext({ remotePresentation: null, selection: { video: null, player: null },
-    setTimeout: fn => timers.push(fn), adLifecycle: { tick: (selection, marked) => ticks.push(marked), stop: () => counts.stop++ }, loopEngine: { check() {} }, sourceMeter: { check() {} }, announceEvent: name => events.push(name),
+  const { world: context, run } = watch.start({ remotePresentation: null, selection: { video: null, player: null },
+    setTimeout: fn => timers.push(fn), loopEngine: { check: (video, player, marked) => ticks.push(marked) }, sourceMeter: { check() {} }, announceEvent: name => events.push(name),
+    trtRateGuards: new WeakMap(), KickAdapter: { findIvsPlayer: () => null }, findLibraryPlayer: () => null, findVideoJsPlayer: () => null, getNativeQualityMenuOptions: () => [],
+    document: { getElementById: () => null }, addDiagnosticLog() {}, setTargetPlaybackRate() {}, setUiText() {}, adoptMediaVolume() {}, updateCollapsedSummaryBar() {},
     checkFrameLoss() {}, frameLossPanelOpen: () => false, customSubtitleCues: [],
-    findVideoAndPlayer: () => context.selection, hasSelectedAdMarker: video => !!video,
+    findVideoAndPlayer: () => context.selection,
     monitorVideoResolution: () => counts.monitor++,
     window: { addEventListener: (type, fn) => { if (type === 'pagehide') pagehide = fn; } } });
-  vm.runInContext(section('  let adWatchTimer', '  // END AD LIFECYCLE'), context);
+  context.hasSelectedAdMarker = video => !!video;
   assert.deepEqual([timers.length, counts.monitor], [0, 0], 'loading the engine starts nothing');
 
-  vm.runInContext('armPage(); armPage();', context);
+  run('armPage(); armPage();');
   assert.deepEqual([timers.length, counts.monitor], [1, 0], 'arming twice starts one watch; no video yet');
   timers.shift()();
   assert.deepEqual(ticks, [false]); assert.equal(timers.length, 1, 'a missing video does not end the watch');
-  context.selection = { video: {}, player: null };
+  const video = { isConnected: true, ended: false, playbackRate: 1, defaultPlaybackRate: 1, muted: false, volume: .5, currentSrc: 'content', srcObject: null };
+  context.selection = { video, player: null };
   timers.shift()();
   assert.deepEqual(ticks, [false, true]); assert.equal(timers.length, 1, 'a video that arrives later is seen');
+  assert.deepEqual([video.playbackRate, video.muted], [16, true]);
 
   context.remotePresentation = {};
   timers.shift()();
@@ -155,5 +156,5 @@ test('the ad watch runs only after the page is armed, once, and keeps running wi
   assert.deepEqual(events, ['mediaWatchTick', 'mediaWatchTick'], 'one announcement for each checked tick, none from a presenting frame');
 
   pagehide();
-  assert.equal(counts.stop, 1); assert.equal(timers.length, 1, 'leaving undoes the ad state; a restored page keeps its watch');
+  assert.deepEqual([video.playbackRate, video.muted, video.volume], [1, false, .5]); assert.equal(timers.length, 1, 'leaving undoes the ad state; a restored page keeps its watch');
 });

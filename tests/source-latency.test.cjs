@@ -4,13 +4,9 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText, declarationText } = require('./engine.cjs');
 const protocolSource = readFileSync(path.join(__dirname, '..', 'frame-protocol.js'), 'utf8');
-function section(from, to) {
-  const start = source.indexOf(from), end = source.indexOf(to, start);
-  assert.ok(start >= 0 && end > start, `section ${from} exists`);
-  return source.slice(start, end);
-}
+const latency = loadEngine('features/source-latency');
 const plain = value => JSON.parse(JSON.stringify(value)); // Values made inside the vm have another realm's prototypes.
 function fakeVideo() {
   const listeners = {};
@@ -22,15 +18,13 @@ function fakeVideo() {
 // Time only moves when the engine waits or a request answers, so ten seconds of sampling run at once.
 function harness({ declared = [], address = 'https://one.example/a.m3u8', direct = '' } = {}) {
   const h = { now: 0, page: '/film', declared, address, direct, traffic: [], asked: [], finished: [], changes: 0, answers: {}, onHead: null };
-  const context = vm.createContext({ URL, h });
-  vm.runInContext(section('  const SOURCE_ROUNDS', '  // Requests the player has made since'), context);
-  vm.runInContext(`const engine = createSourceMeter({ clock: () => h.now, wait: async ms => { h.now += ms; },
+  const { run } = latency.start({ URL, h, window: { addEventListener() {} } });
+  h.engine = run(`createSourceMeter({ clock: () => h.now, wait: async ms => { h.now += ms; },
     head: async (url, job) => { h.asked.push({ url, at: h.now }); h.onHead?.(url, job); const next = h.answers[url]; const answer = Array.isArray(next) ? next.shift() : next ?? 100;
       if (typeof answer === 'string') return { error: answer }; h.now += answer; return { ms: answer }; },
     id: key => key.replace(/[^a-z0-9]/g, '').slice(0, 7), page: () => h.page, declared: () => h.declared, traffic: () => h.traffic.splice(0),
-    direct: () => h.direct, address: () => h.address, changed: () => { h.changes += 1; }, finished: status => h.finished.push(status) });`, context);
-  h.engine = vm.runInContext('engine', context);
-  h.hostKey = vm.runInContext('sourceHostKey', context); h.summary = vm.runInContext('summarizeSourceSamples', context);
+    direct: () => h.direct, address: () => h.address, changed: () => { h.changes += 1; }, finished: status => h.finished.push(status) })`);
+  h.hostKey = run('sourceHostKey'); h.summary = run('summarizeSourceSamples');
   return h;
 }
 const settle = async h => { for (let i = 0; i < 300 && h.engine.view(h.video, null).measuring; i++) await null; };
@@ -198,8 +192,9 @@ test('the frame bridge carries what the engine reports, and nothing that looks l
 });
 
 test('no address or host leaves the section', () => {
-  const code = section('  // SOURCE CONTROLS', '  // END SOURCE CONTROLS');
+  const code = partText('toolbar/sources');
   assert.equal(/\.url\b|currentSrc|hostname|hostKey/.test(code), false);
-  const view = section('    function view(video, player)', '    return Object.freeze({ apply, check, stop, view })');
+  const meter = declarationText('createSourceMeter'), view = meter.slice(meter.indexOf('function view(video, player)'), meter.indexOf('return Object.freeze({ apply, check, stop, view })'));
+  assert.ok(view.length > 100);
   assert.equal(/\burl\b|\bkey,/.test(view.replace('([key, entry])', '')), false);
 });

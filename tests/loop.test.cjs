@@ -4,13 +4,8 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = require('./engine-source.cjs').engineSource();
+const loop = require('./engine.cjs').loadEngine('features/loop');
 const protocolSource = readFileSync(path.join(__dirname, '..', 'frame-protocol.js'), 'utf8');
-function section(from, to) {
-  const start = source.indexOf(from);
-  assert.ok(start >= 0, `section ${from} exists`);
-  return source.slice(start, source.indexOf(to, start));
-}
 function fakeVideo(duration = 100) {
   const listeners = {};
   return { isConnected: true, duration, currentTime: 0, paused: false, ended: false, currentSrc: 'movie', src: '', srcObject: null,
@@ -21,13 +16,11 @@ function fakeVideo(duration = 100) {
 }
 function harness() {
   const toasts = [], changes = [], seeks = [];
-  const context = vm.createContext({ toasts, changes, seeks });
-  vm.runInContext(section('  const LOOP_QUICK_SECONDS', '  const loopEngine = createLoopEngine('), context);
-  vm.runInContext(`const engine = createLoopEngine({ now: video => video.currentTime,
+  const { run } = loop.start({ toasts, changes, seeks, window: { addEventListener() {} } });
+  const engine = run(`createLoopEngine({ now: video => video.currentTime,
     seek: (video, player, time) => { seeks.push(time); video.currentTime = time; },
-    changed: reason => changes.push(reason), toast: message => toasts.push(message) });`, context);
-  const engine = vm.runInContext('engine', context);
-  return { engine, toasts, changes, seeks, format: vm.runInContext('formatLoopTime', context) };
+    changed: reason => changes.push(reason), toast: message => toasts.push(message) })`);
+  return { engine, toasts, changes, seeks, format: run('formatLoopTime') };
 }
 
 test('times read as mm:ss, h:mm:ss over an hour, and --:-- when unset', () => {

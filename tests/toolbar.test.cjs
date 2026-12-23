@@ -1,16 +1,13 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
 
 // The toolbar's placement and stepping rules are pure; the browser test covers the DOM and real input.
-const source = require('./engine-source.cjs').engineSource();
-const start = source.indexOf('// BEGIN TOOLBAR GEOMETRY'), end = source.indexOf('// END TOOLBAR GEOMETRY');
-assert.ok(start > 0 && end > start, 'geometry section is marked');
-const context = {};
-vm.runInNewContext(`${source.slice(start, end)}
-  Object.assign(globalThis, { TOOLBAR_SEEK_STEPS, TOOLBAR_SUBTITLE_STEPS, toolbarOpensBelow, toolbarFitsViewport, toolbarPopoverLeft, toolbarStepAfter, toolbarGroupAfter });`, context);
+const { loadEngine, declarationText } = require('./engine.cjs');
+const engine = loadEngine('toolbar/layout', 'ui/messages');
+const start = () => engine.start().world;
 
 test('popovers open below in the upper half of the screen and above in the lower half', () => {
+  const context = start();
   assert.equal(context.toolbarOpensBelow({ top: 16, height: 44 }, 900), true);
   assert.equal(context.toolbarOpensBelow({ top: 420, height: 44 }, 900), true, 'centre 442 is still above the middle');
   assert.equal(context.toolbarOpensBelow({ top: 440, height: 44 }, 900), false, 'centre 462 is below the middle');
@@ -18,6 +15,7 @@ test('popovers open below in the upper half of the screen and above in the lower
 });
 
 test('a window narrower than the toolbar falls back to the classic panel, with a wider way back', () => {
+  const context = start();
   const margin = 12;
   assert.equal(context.toolbarFitsViewport(760, 1280, true, margin), true);
   assert.equal(context.toolbarFitsViewport(760, 780, true, margin), false, 'no room once margins are counted');
@@ -28,12 +26,14 @@ test('a window narrower than the toolbar falls back to the classic panel, with a
 });
 
 test('a popover stays inside the window and is placed relative to the toolbar', () => {
+  const context = start();
   assert.equal(context.toolbarPopoverLeft(500, 280, 400, 1280, 12), 100);
   assert.equal(context.toolbarPopoverLeft(1100, 280, 400, 1280, 12), 588, 'pulled in from the right edge');
   assert.equal(context.toolbarPopoverLeft(-50, 280, 0, 1280, 12), 12, 'pulled in from the left edge');
 });
 
 test('the seek step and the group stepper stop or wrap as designed', () => {
+  const context = start();
   assert.deepEqual([...context.TOOLBAR_SEEK_STEPS], [5, 10, 30, 60]);
   assert.equal(context.toolbarStepAfter(context.TOOLBAR_SEEK_STEPS, 10, 1), 30);
   assert.equal(context.toolbarStepAfter(context.TOOLBAR_SEEK_STEPS, 60, 1), 60, 'stops at the largest step');
@@ -50,8 +50,8 @@ test('the seek step and the group stepper stop or wrap as designed', () => {
 });
 
 test('every new toolbar label has an English translation', () => {
-  const markupStart = source.indexOf('function toolbarMarkup()'), markupEnd = source.indexOf('function toolbarPopoverAnchor');
-  const markup = source.slice(markupStart, markupEnd);
+  const context = start();
+  const markup = declarationText('toolbarMarkup');
   assert.equal(markup.includes('Klasik panelde aç'), false, 'every group has its own controls now');
   for (const label of ['Ok adımı', 'Bu tercihler sayfa yenilenince sıfırlanır · klavye kısayolları: soldaki tuş simgesi', 'Hemen atla', 'Ses ve kanallar',
     'Oynatıcının bildirdiği seçenekler', 'Oynatıcı tespiti', 'Adaptör', 'Değiştir', 'Çözünürlük bekleniyor', 'Yenile',
@@ -60,7 +60,7 @@ test('every new toolbar label has an English translation', () => {
     'Bu oynatıcının kaynakları', 'Bu sayfada denenenler', 'Yaklaşık 10 sn', 'Ölç', 'Kısayollar ve izinler', 'Tuşlar ve site erişimi rehberi', 'Gizliliği koruyan teşhis raporu', 'Kaynak kodu',
     'Dil seçimi yalnızca bu sayfa açıkken tutulur.', 'Önceki', 'Sonraki', 'Sorun bildir', 'FilmDeck Hakkında']) {
     assert.ok(markup.includes(label), `${label} is used`);
-    assert.ok(source.includes(`'${label}': '`), `${label} is translated`);
+    assert.ok(Object.hasOwn(context.UI_MESSAGES, label), `${label} is translated`);
   }
   for (const key of ['FilmDeck araç çubuğu', 'Kolay okunur düzen', 'Yazı ve denetim boyutu', 'Pencere bu boyut için dar','Grup: {0} · çift tıkla: liste · tekerlek: değiştir',
     'Geri sar: {0} sn', 'İleri sar: {0} sn', 'Oynatılıyor {0}', 'Klavye kısayolları açık', 'Klavye kısayolları kapalı',
@@ -69,6 +69,6 @@ test('every new toolbar label has an English translation', () => {
     'Sürdür', 'Duraklatıldı', 'Dil (fare tekerleği: önceki/sonraki)', 'Görüntü filtreleri ve gece modu', 'Tema (fare tekerleği: önceki/sonraki)', 'Sürüm {0} · GPL-3.0', 'Parlaklık', 'Kontrast', 'Doygunluk',
     'Açık tut', 'Kolay okunur düzen', 'Yüksek kontrast', 'Hareketi azalt', 'Araç çubuğu izlerken solmadan ekranda kalır',
     'Klasik paneli gösterir; araç çubuğuna oradaki Erişilebilirlik bölümünden dönülür', 'Tema renklerini geçici olarak yüksek kontrastlı renklerle değiştirir', 'Panel animasyonlarını kapatır']) {
-    assert.ok(source.includes(`'${key}': '`), `${key} is translated`);
+    assert.ok(Object.hasOwn(context.UI_MESSAGES, key), `${key} is translated`);
   }
 });

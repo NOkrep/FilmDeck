@@ -1,21 +1,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const vm = require('node:vm');
 
 // Large shifts (a file that joins two episodes): type the shift, or pick the line heard now.
 const root = path.join(__dirname, '..');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText, declarationText } = require('./engine.cjs');
 require(path.join(root, 'frame-protocol.js'));
 const protocol = globalThis.NOkFrameProtocol;
 const { state, report } = require('./frame-fixtures.cjs');
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);
-}
-const context = vm.createContext({});
-vm.runInContext(section('  // SUBTITLE EXPLANATION', '  // END SUBTITLE EXPLANATION') + section('  // SUBTITLE LINES', '  // END SUBTITLE LINES'), context);
-const run = (text, values = {}) => { Object.assign(context, values); return vm.runInContext(text, context); };
+const timing = loadEngine('subtitles/timing'), messages = partText('ui/messages'), panels = partText('panel/subtitles') + partText('toolbar/layout');
+const run = (text, values = {}) => timing.start({ ...values }).run(text);
 const parse = text => run('parseSubtitleOffsetInput(value)', { value: text });
 
 test('a typed shift reads minutes, hours, seconds and milliseconds, with either minus sign', () => {
@@ -63,21 +57,21 @@ test('the frame bridge carries a typed shift, a chosen line and the subtitle clo
   const videoState = { ...report().videoState, subtitleLoaded: true, subtitleOffsetMs: -2495000, subtitleDriftMsPerMinute: 0 };
   const events = [{ ageSeconds: 5, level: 'INFO', event: 'SUBTITLE_LINE_ALIGNED', details: {} }, { ageSeconds: 5, level: 'INFO', event: 'SUBTITLE_OFFSET_CHANGED', details: { offsetMs: -2495000 } }];
   assert.equal(protocol.cleanReport(report({ videoState, recentEvents: events })).videoState.subtitleOffsetMs, -2495000);
-  const builder = section('  function buildDiagnosticPayload', '  function reportAnonymousError');
+  const builder = declarationText('buildDiagnosticPayload');
   assert.doesNotMatch(builder, /subtitleClock|subtitleLineText|customSubtitleCues\[/, 'no clock and no line in a report');
 });
 
 test('lines reach the panel as text only, the shared controls exist in both layouts and every new text is translated', () => {
-  const render = section('  function renderSubtitleLines', '  function bindSubtitleLinePicker');
+  const render = declarationText('renderSubtitleLines');
   assert.doesNotMatch(render, /innerHTML|insertAdjacentHTML|outerHTML|setUiMarkup\(list, [^']/, 'no HTML strings (Trusted Types)');
   assert.match(render, /text\.textContent = subtitleLineText\(cue\)/); assert.match(render, /'data-pvc-i18n-skip'/, 'a line is never translated');
   for (const id of ['pvc-tb-sub-offset-input', 'pvc-tb-sub-offset-apply', 'pvc-tb-sub-line-search', 'pvc-tb-sub-lines', 'pvc-sub-offset-input', 'pvc-sub-offset-apply', 'pvc-sub-line-search', 'pvc-sub-lines', 'pvc-sub-jump']) {
-    assert.match(source, new RegExp(`id="${id}"`), id);
+    assert.match(panels, new RegExp(`id="${id}"`), id);
   }
   for (const key of ['Uygula', 'Kaymayı yaz (− erken, + geç)', 'örn. -41:35 veya +2.5', 'Kaymayı yaz veya satır seç', 'Şu an bu satır', 'Satır ara', 'Altyazı satırları',
     'Duyduğunuz bir kelimeyi yazın', 'Şu an duyduğunuz satırı seçin; altyazı o satırdan devam eder.', 'Eşleşen satır yok.',
     'Satırlar oynatıcı çerçevesinde; listelemek için dosyayı bu panelden yeniden yükleyin.', 'Kayma anlaşılamadı. Örnek: -41:35, +2.5 veya -2500ms', '💬 Altyazı Senkronu: {0}']) {
-    assert.ok(source.includes(`'${key}':`), `${key} is translated`);
+    assert.ok(messages.includes(`'${key}':`), `${key} is translated`);
   }
-  assert.ok(source.indexOf("'💬 Altyazı Senkronu: {0}ms':") < source.indexOf("'💬 Altyazı Senkronu: {0}':"), 'the ms pattern is matched first');
+  assert.ok(messages.indexOf("'💬 Altyazı Senkronu: {0}ms':") < messages.indexOf("'💬 Altyazı Senkronu: {0}':"), 'the ms pattern is matched first');
 });

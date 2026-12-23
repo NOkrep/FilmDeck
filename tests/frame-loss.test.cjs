@@ -5,13 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText, declarationText } = require('./engine.cjs');
 const css = fs.readFileSync(path.join(root, 'injected.css'), 'utf8').replace(/\r\n/g, '\n');
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);
-}
-const watchCode = section('  // FRAME LOSS WATCH', '  // END FRAME LOSS WATCH');
+const engine = loadEngine('features/frame-loss'), watchCode = partText('features/frame-loss');
 
 function harness() {
   const nodes = new Map();
@@ -19,7 +15,7 @@ function harness() {
     if (!nodes.has(id)) nodes.set(id, { id, style: {}, checked: false, textContent: '', querySelector: child => node(child.slice(1)) });
     return nodes.get(id);
   };
-  const context = vm.createContext({
+  const { world: context, run } = engine.start({
     document: { hidden: false, getElementById: node },
     hudAccessibility: { reduceMotion: false },
     videoFilterState: { brightness: 100, contrast: 100, saturate: 100, nightShield: false, invert: false },
@@ -36,8 +32,6 @@ function harness() {
     announceEvent(name) { if (name === 'frameStateChanged' && context.remoteSourceSession) context.calls.push('publish'); },
     remoteControl(name, value) { context.calls.push(`remote:${name}:${value}`); }
   });
-  vm.runInContext(watchCode, context);
-  const run = code => vm.runInContext(code, context);
   return { context, run, node };
 }
 function playingVideo() {
@@ -251,10 +245,10 @@ test('an embedded player measures in its own frame and the visible panel asks', 
 
 test('it adds no timer, no CPU or memory read and nothing to reports', () => {
   assert.doesNotMatch(watchCode, /setTimeout|setInterval|requestAnimationFrame|hardwareConcurrency|deviceMemory|performance\.memory|localStorage|sessionStorage|fetch\(/);
-  const adWatch = section('  function startAdWatch()', '  function armPage()');
+  const adWatch = declarationText('startAdWatch');
   assert.match(adWatch, /checkFrameLoss\(frameLossPanelOpen\(\) \? selection\.video : null\)/, 'the existing tick, no extra discovery');
-  assert.doesNotMatch(section('  function startQualityWatch()', '  function updateVideoTargetControls()'), /FrameLoss/);
-  const report = section('function buildDiagnosticPayload', '\n  }\n');
+  assert.doesNotMatch(declarationText('startQualityWatch'), /FrameLoss/);
+  const report = declarationText('buildDiagnosticPayload');
   assert.doesNotMatch(report, /frameLoss/i);
   const protocol = fs.readFileSync(path.join(root, 'frame-protocol.js'), 'utf8');
   assert.doesNotMatch(protocol.slice(protocol.indexOf('function cleanReport'), protocol.indexOf('function cleanReply')), /frameLoss/i);

@@ -17,7 +17,6 @@ Commit the part and `injected.js` together: the extension is loaded straight fro
 - Code outside functions runs while the engine starts. In two parts that import each other, one of them starts first and cannot yet read a `const` or `let` of the other; use such values inside functions only.
 - `shell/` holds the two texts the build puts around the modules: the header comment and the guard that stops a second injection. They are not modules.
 - Names stay unique across the parts, so the bundler never has to rename one and `injected.js` reads like the source.
-- Some comments, such as `// LOOP ENGINE` and `// END LOOP ENGINE`, mark the text that the unit tests cut out. Keep them in place. `tests/engine-source.cjs` builds that text from the parts until those tests import the modules directly.
 
 ## Floors
 
@@ -40,6 +39,21 @@ onEngineEvent('playbackChanged', updateCollapsedSummaryBar); // core/event-liste
 - Listeners run at once, before `announceEvent` returns, just like a direct call.
 - An event is news about something that has already happened. To ask another part to do something, or to get an answer, call its function; the floor rule still applies.
 - An event may run only the refreshes that its change needs. `tests/engine-events.test.cjs` checks the list of names, the order and the conditions.
+
+## Unit tests
+
+A unit test loads the parts it checks, unchanged, and gives them a small world: a stand-in browser and a stand-in for every part that is not loaded.
+
+```js
+const engine = loadEngine('features/loop');            // tests/engine.cjs, at the top of the file
+const h = engine.start({ window: { addEventListener() {} } }); // in a test: a fresh copy
+h.run('formatLoopTime(83)');                           // '01:23'; what the part does not export is visible too
+```
+
+- A missing stand-in throws when it is used. One that no loaded part imports throws at once, so a test cannot keep a stale one after a change here.
+- Load a neighbour instead of imitating it when its behaviour matters to the test.
+
+## Folders
 
 | Folder | What is inside |
 |---|---|

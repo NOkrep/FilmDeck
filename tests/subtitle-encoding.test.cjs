@@ -1,13 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
 
 // Subtitle files saved in an old regional code page must read as the same words, not as "Ä±" or "þ".
-const source = require('./engine-source.cjs').engineSource();
-const from = source.indexOf('  // SUBTITLE ENCODING'), to = source.indexOf('  // END SUBTITLE ENCODING', from);
-assert.ok(from >= 0 && to > from, 'subtitle encoding section');
-const context = vm.createContext({ TextDecoder, Uint8Array, Set });
-vm.runInContext(source.slice(from, to) + '\nthis.decode = decodeSubtitleBytes; this.hints = subtitleLanguageHints;', context);
+const engine = require('./engine.cjs').loadEngine('subtitles/encoding');
+const call = (name, ...args) => engine.start({ TextDecoder, Uint8Array, Set, args }).run(`${name}(...args)`);
 
 // Bytes of a text in a single-byte code page, from the decoder's own table.
 function encode(text, encoding) {
@@ -16,7 +12,7 @@ function encode(text, encoding) {
   return Uint8Array.from([...text].map(ch => { assert.ok(table.has(ch), `${ch} in ${encoding}`); return table.get(ch); }));
 }
 const srt = line => `1\r\n00:00:01,000 --> 00:00:04,000\r\n${line}\r\n`;
-const read = (bytes, hints = []) => { const result = context.decode(bytes, hints); return { text: result.text, encoding: result.encoding }; };
+const read = (bytes, hints = []) => { const result = call('decodeSubtitleBytes', bytes, hints); return { text: result.text, encoding: result.encoding }; };
 
 test('Turkish in windows-1254 is read correctly with no hint and with an English hint', () => {
   const text = srt('Şimdi gitmeliyiz, ağabey.\r\nIşığı kapat, çocuk uyuyor. İyi geceler.');
@@ -54,8 +50,8 @@ test('UTF-8, a byte-order mark and UTF-16 stay as they are', () => {
 });
 
 test('language hints come from the file name first, then the page and browser', () => {
-  assert.deepEqual([...context.hints('Gonul.Dagi.S01E233.Turkish.srt', ['en-US'])], ['tr', 'en']);
-  assert.deepEqual([...context.hints('episode-01.tr.srt', [])], ['tr']);
-  assert.deepEqual([...context.hints('film.rus.srt', ['tr-TR', 'zh-TW'])], ['ru', 'tr', 'zh-tw']);
-  assert.deepEqual([...context.hints('ep.srt', [undefined, ''])], []);
+  assert.deepEqual([...call('subtitleLanguageHints', 'Gonul.Dagi.S01E233.Turkish.srt', ['en-US'])], ['tr', 'en']);
+  assert.deepEqual([...call('subtitleLanguageHints', 'episode-01.tr.srt', [])], ['tr']);
+  assert.deepEqual([...call('subtitleLanguageHints', 'film.rus.srt', ['tr-TR', 'zh-TW'])], ['ru', 'tr', 'zh-tw']);
+  assert.deepEqual([...call('subtitleLanguageHints', 'ep.srt', [undefined, ''])], []);
 });
