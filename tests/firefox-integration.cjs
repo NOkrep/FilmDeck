@@ -99,7 +99,7 @@ async function start() {
         ok:data.payload?.reply?.ok,code:data.payload?.reply?.code});if(window.__fixtureMessages.length>40)window.__fixtureMessages.shift();});}`});
     const install=async()=>{
       const installed=await send('webExtension.install',{extensionData:{type:'path',path:root}});
-      assert.equal(installed.extension,'nok-video-controller@nokrep.local');
+      assert.equal(installed.extension,'@filmdeck.nokrep');
     };
     if(!testMemory)await install();
     const leafOrigin=await serve((_request,response)=>html(response,`<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#091820;color:white}.plyr{width:100%}video{display:block;width:100%}</style></head><body>
