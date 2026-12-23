@@ -86,7 +86,7 @@ test('panel percent values follow the language: %100 in Turkish, 100% in English
   assert.equal(h.run('uiText("%100")'), '%100'); assert.equal(h.run('uiPercent(105)'), '%105');
   // Panel markup keeps the Turkish source form; English is produced by localization only.
   const markup = source.slice(source.indexOf('function toolbarMarkup()'), source.indexOf('  function toolbarPopoverAnchor'))
-    + source.slice(source.indexOf('  function buildPvcPopup()'), source.indexOf('    // Local brand images keep a text fallback'));
+    + source.slice(source.indexOf('  function panelHeaderMarkup()'), source.indexOf('  function buildPvcPopup()'));
   // Values that skip localization are written by uiPercent on every sync; their first placeholder does not count.
   const localized = (markup.match(/<[^<>]*>\d+%</g) || []).filter(tag => !tag.includes('data-pvc-i18n-skip'));
   assert.deepEqual(localized, [], 'no English-form percent text in localized panel markup');
@@ -140,11 +140,12 @@ test('dynamic labels retain their current source across repeated language switch
 });
 
 test('main panel English text and accessible names contain no untranslated Turkish words', () => {
-  const start = source.indexOf('    setUiMarkup(popup, `');
-  const end = source.indexOf('\n    `);', start);
-  const literal = source.slice(start + '    setUiMarkup(popup, '.length, end + '\n    `'.length);
-  const h = harness(); h.context.EXTENSION_VERSION = '0.6.1';
-  h.context.root = parseMarkup(h.run(literal)); h.run('localizeUi(root)');
+  const parts = source.slice(source.indexOf('  function panelHeaderMarkup()'), source.indexOf('  function buildPvcPopup()'));
+  const joined = source.match(/setUiMarkup\(popup, (panelHeaderMarkup\(\)[^;]*)\);/)[1];
+  const h = harness(); h.context.EXTENSION_VERSION = '0.6.1'; h.run(parts);
+  const markup = h.run(joined);
+  assert.equal(markup.match(/class="pvc-menu-section/g).length, 7, 'every section of the panel is checked');
+  h.context.root = parseMarkup(markup); h.run('localizeUi(root)');
   const remaining = [];
   function inspect(node) {
     if (node.hasAttribute?.('data-pvc-i18n-skip')) return;

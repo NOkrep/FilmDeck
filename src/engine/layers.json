@@ -7,7 +7,7 @@
     {"about":"Quality, ads, loop, sources, tracks, PiP, filters, subtitles","parts":["quality/*","features/*","subtitles/*"]},
     {"about":"Players in other frames, report text","parts":["frames/remote","report/payload"]},
     {"about":"Toolbar and dialogs","parts":["toolbar/*","ui/dialogs"]},
-    {"about":"Panel, keyboard shortcuts, opening and closing","parts":["ui/panel","frames/panel","core/hotkeys","core/page-messages","core/event-listeners","core/boot"]}
+    {"about":"Panel, keyboard shortcuts, opening and closing","parts":["panel/*","frames/panel","core/hotkeys","core/page-messages","core/event-listeners","core/boot"]}
   ],
   "localNames": {"players/videojs": ["sourceLabel"]},
   "upwardLinks": {},
@@ -30,7 +30,7 @@
     "toolbar/layout > toolbar/loop": ["loopDrag"],
     "toolbar/layout > ui/preferences": ["hudLayout","toolbarOpenPopover","toolbarShown"],
     "toolbar/setup > toolbar/layout": ["toolbarWidthCache"],
-    "ui/panel > media/discovery": ["controlledVideo"],
+    "panel/status > media/discovery": ["controlledVideo"],
     "ui/preferences > ui/themes": ["currentUiThemeId"]
   }
 }

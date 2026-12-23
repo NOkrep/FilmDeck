@@ -41,7 +41,8 @@ onEngineEvent('playbackChanged', updateCollapsedSummaryBar); // core/event-liste
 | Folder | What is inside |
 |---|---|
 | `core` | Version, start-up guard, shared state, events, keyboard shortcuts, page messages, opening and closing the panel |
-| `ui` | Texts, themes, tooltip, preferences, dialogs, panel, placement |
+| `ui` | Texts, themes, tooltip, preferences, dialogs, placement |
+| `panel` | The panel. `build.js` puts it together; every other part holds one area: a markup function and a setup function that wires its controls |
 | `toolbar` | Compact toolbar and its popovers; the loop, source and track controls of both layouts |
 | `frames` | A player in another frame: `link.js` holds who presents whom and sends the commands, `remote.js` builds and receives that player's state, `panel.js` draws it |
 | `players` | One adapter per player library or site, their order in `registry.js`, and the site's own quality menu in `native-menu.js` |
