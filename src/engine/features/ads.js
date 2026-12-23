@@ -1,19 +1,12 @@
-import { announceEvent } from '../core/events.js';
 import { setUiText } from '../ui/messages.js';
 import { HOSTNAME } from '../core/state.js';
-import { customSubtitleCues } from '../subtitles/state.js';
-import { remotePresentation } from '../frames/link.js';
 import { findLibraryPlayer, findVideoJsPlayer, isIvsBoundToVideo, ivsQualityKey } from '../players/libraries.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { applyNativeQualityMenu, getNativeQualityMenuOptions, nativeQualityHandles } from '../players/native-menu.js';
 import { KickAdapter } from '../players/kick.js';
 import { applyVideoJsEnabledSelection } from '../players/videojs.js';
-import { loopEngine } from './loop.js';
-import { sourceMeter } from './source-latency.js';
-import { checkFrameLoss, frameLossPanelOpen } from './frame-loss.js';
-import { monitorVideoResolution, updateCollapsedSummaryBar } from '../quality/watch.js';
-import { renderCustomSubtitleCue } from '../subtitles/overlay.js';
+import { updateCollapsedSummaryBar } from '../quality/summary-bar.js';
 import { armTrtRateGuard, setTargetPlaybackRate, trtRateGuards } from '../media/speed.js';
 import { adoptMediaVolume } from '../media/audio.js';
 
@@ -52,7 +45,7 @@ function createAdLifecycle(ports) {
   }
   return Object.freeze({ tick, stop, isActive: video => active?.video === video });
 }
-function hasSelectedAdMarker(video) {
+export function hasSelectedAdMarker(video) {
   const root = video?.closest?.('#channel-player, #injected-channel-player, [data-testid="video-player"], .video-js, .jwplayer, .html5-video-player, .plyr');
   if (!root || root.querySelectorAll('video').length !== 1 || !root.contains(video)) return false;
   const visible = node => {
@@ -157,37 +150,5 @@ export const adLifecycle = createAdLifecycle({ capture: captureAdControls,
   log: event => addDiagnosticLog('INFO', event) });
 // During an ad the video is muted by FilmDeck itself; that level is not the user's, so the panel does not take it over.
 export function adoptMediaVolumeOutsideAds(video) { if (!adLifecycle.isActive(video)) adoptMediaVolume(video); }
-let adWatchTimer = null, pageArmed = false;
-function startAdWatch() {
-  if (adWatchTimer !== null) return;
-  const tick = () => {
-    // A presenting frame shows another frame's media; that frame runs its own watch.
-    if (!remotePresentation) {
-      const selection = findVideoAndPlayer();
-      const adShowing = hasSelectedAdMarker(selection.video);
-      adLifecycle.tick(selection, adShowing);
-      loopEngine.check(selection.video, selection.player, adShowing);
-      sourceMeter.check(selection.video, selection.player, adShowing);
-      announceEvent('mediaWatchTick');
-      checkFrameLoss(frameLossPanelOpen() ? selection.video : null);
-      // A replaced element has no listeners yet, and with no video the last line must not stay on screen.
-      if (customSubtitleCues.length) {
-        if (selection.video) monitorVideoResolution(selection.video);
-        renderCustomSubtitleCue(selection.video);
-      }
-    }
-    adWatchTimer = setTimeout(tick, 750);
-  };
-  adWatchTimer = setTimeout(tick, 750);
-}
-// Nothing watches the page until the toolbar is pressed. After that, minimising or closing the panel changes nothing.
-export function armPage() {
-  if (pageArmed) return;
-  pageArmed = true;
-  startAdWatch();
-  const { video } = findVideoAndPlayer();
-  if (video) monitorVideoResolution(video);
-}
 // A restored page keeps its timer, so only the temporary ad state is undone here.
 window.addEventListener('pagehide', () => adLifecycle.stop());
-// END AD LIFECYCLE

@@ -1,20 +1,20 @@
 import { setUiText, uiIcon, uiLabel } from '../ui/messages.js';
 import { resetIdleTimer } from '../ui/idle.js';
 import {
-  customSubtitleCues, failSubtitleLoad, loadSubtitleCues, resetSubtitleTiming, setSubtitleVisible,
+  customSubtitleCues, failSubtitleLoad, loadSubtitleCues, resetSubtitleTiming, setSubtitleVisible, subtitleAppearance,
   subtitleOverlayEnabled
 } from '../subtitles/state.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
-import { monitorVideoResolution } from '../quality/watch.js';
 import { decodeSubtitleBytes, subtitleLanguageHints } from '../subtitles/encoding.js';
-import { parseSrtOrVttContent, setSubtitleAppearance, subtitleAppearance } from '../subtitles/parse-look.js';
+import { parseSrtOrVttContent, setSubtitleAppearance } from '../subtitles/parse-look.js';
 import {
   applySubtitleTiming, bindSubtitleLinePicker, bindSubtitleOffsetInput, clearSubtitleDrift, injectNativeTextTrackCues,
   markSubtitleSyncPoint, renderCustomSubtitleCue, renderSubtitleLines, shiftSubtitleSync, updateSubtitleDriftControls
 } from '../subtitles/overlay.js';
+import { monitorVideoResolution } from '../quality/watch.js';
 
 // Section of the subtitles tab.
 export function panelSubtitlesMarkup() {

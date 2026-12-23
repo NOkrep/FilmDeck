@@ -59,7 +59,7 @@ async function bundle(loaded) {
       },
       load:id => id === ENTRY ? loaded.map(part => `import './${part}.js';`).join('\n') : texts.get(id)
     }],
-    onLog(level, log) { if (level === 'warn' && log.code !== 'CIRCULAR_DEPENDENCY') throw Error(log.message); }
+    onLog(level, log) { if (level === 'warn') throw Error(log.message); }
   });
   try {
     // Every part that is not loaded is read from the world at the moment of use, just like a real import.

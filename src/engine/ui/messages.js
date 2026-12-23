@@ -609,4 +609,3 @@ export function setUiLanguage(language, announce = true) {
   if (select) select.value = language;
   if (announce) window.postMessage({ type: language === 'tr' ? 'PVC_LANGUAGE_TR' : 'PVC_LANGUAGE_EN' }, '*');
 }
-// END UI LOCALIZATION

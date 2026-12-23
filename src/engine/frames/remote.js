@@ -1,12 +1,13 @@
 import { announceEvent } from '../core/events.js';
 import { setUiMarkup, setUiText, uiIcon, uiLanguage } from '../ui/messages.js';
-import { qualityChipTip, setUiTip, setUiTipStop } from '../ui/tooltip.js';
-import { applyHudPreferences, currentHudPreferences, setHotkeysValue } from '../ui/preferences.js';
+import { clampPopupToViewport } from '../ui/viewport.js';
+import { setHotkeysValue } from '../ui/preferences.js';
 import { resetIdleTimer } from '../ui/idle.js';
+import { qualityChipTip, setUiTip, setUiTipStop } from '../ui/tooltip.js';
 import { currentActiveAdapterName, forceAdapter, userForcedAdapterName } from '../core/state.js';
 import {
-  customSubtitleCues, loadSubtitleCues, resetSubtitleTiming, setSubtitleVisible, subtitleDrift, subtitleOffsetMs,
-  subtitleOverlayEnabled, subtitleRenderStatus, subtitleSyncPoint
+  customSubtitleCues, loadSubtitleCues, resetSubtitleTiming, setSubtitleVisible, subtitleAppearance, subtitleDrift,
+  subtitleOffsetMs, subtitleOverlayEnabled, subtitleRenderStatus, subtitleSyncPoint
 } from '../subtitles/state.js';
 import {
   frameProtocol, openRemoteSource, pendingRemoteSourceSession, postHudSignal, presentRemoteState,
@@ -14,6 +15,7 @@ import {
   remotePresentationSession, remoteSourceOwner, remoteSourceSession, renewRemoteSourceOwner, resetFrameLink,
   retiredRemoteSessions, setPendingRemoteSource, setRemoteSourceActive, settleRemoteRequest
 } from './link.js';
+import { applyHudPreferences, currentHudPreferences } from '../ui/accessibility.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { detectDrmStatus } from '../media/drm.js';
@@ -22,20 +24,17 @@ import {
 } from '../media/discovery.js';
 import { readMediaTracks, selectMediaTrack } from '../features/media-tracks.js';
 import { getQualitySourceKey, qualityControlState, qualityMediaEpochs, readQualityDiagnostics } from '../quality/context.js';
-import { adoptMediaVolumeOutsideAds } from '../features/ads.js';
+import { discoverStreamQualities, getActiveAdapter } from '../quality/adapter.js';
 import { loopEngine, loopFrameState } from '../features/loop.js';
 import { sourceMeter } from '../features/source-latency.js';
+import { adoptMediaVolumeOutsideAds } from '../features/ads.js';
 import { clearFrameLossOffer, frameLossState, settleFrameLoss } from '../features/frame-loss.js';
-import {
-  discoverStreamQualities, getActiveAdapter, monitorVideoResolution, qualityWatchTimer, startQualityWatch,
-  updateRealtimeResolutionBadge
-} from '../quality/watch.js';
 import { clearPipActivationPrompt, pipFailureMessage, toggleLocalPictureInPicture } from '../features/pip.js';
 import {
   cancelVideoFilterDraw, clearRemoteFilters, settleVideoFilters, setVideoFilters, updateFilterUiBadges,
   videoFilterState
 } from '../features/filters.js';
-import { subtitleAppearance, updateSubtitleAppearanceControls } from '../subtitles/parse-look.js';
+import { updateSubtitleAppearanceControls } from '../subtitles/parse-look.js';
 import { subtitleClockAt, subtitleFrameState, subtitleOffsetText } from '../subtitles/timing.js';
 import {
   alignSubtitleCueNow, applySubtitleTiming, clearSubtitleDrift, injectNativeTextTrackCues, markSubtitleSyncPoint,
@@ -47,10 +46,12 @@ import {
   updateVolumeSliderVisualGain
 } from '../media/audio.js';
 import { requestQuality, setQualityWaiting, updateQualityVerification } from '../quality/control.js';
+import {
+  monitorVideoResolution, qualityWatchTimer, startQualityWatch, updateRealtimeResolutionBadge
+} from '../quality/watch.js';
 import { buildDiagnosticPayload } from '../report/payload.js';
 import {
-  applyHudPlacement, clampPopupToViewport, expectHudPlacementResync, hudPlacement, resetPopupToDefaultPosition,
-  setHudPlacement
+  applyHudPlacement, expectHudPlacementResync, hudPlacement, resetPopupToDefaultPosition, setHudPlacement
 } from '../ui/placement.js';
 
 // FRAME PRESENTATION: bounded UI state; media stays in its owning document.
@@ -320,4 +321,3 @@ export function syncLocalMediaHud() {
   updateSubtitleDriftControls();
   updateFilterUiBadges(); updateSubtitleAppearanceControls(); updateRealtimeResolutionBadge();
 }
-// END FRAME PRESENTATION

@@ -119,4 +119,3 @@ export function updateSourceControls() {
   setUiText(button, view.measuring ? 'Durdur' : measured.length ? 'Yeniden ölç' : 'Ölç');
   button?.classList.toggle('pvc-tb-on', !view.measuring && !measured.length);
 }
-// END SOURCE CONTROLS

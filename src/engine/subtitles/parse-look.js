@@ -1,4 +1,5 @@
 import { setUiText } from '../ui/messages.js';
+import { subtitleAppearance } from './state.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { renderCustomSubtitleCue } from './overlay.js';
@@ -44,7 +45,6 @@ export function parseSrtOrVttContent(rawText) {
   return cues.sort((a, b) => a.start - b.start);
 }
 
-export const subtitleAppearance = { fontSize: 20, bottom: 8, background: 82, color: 'white' };
 export function setSubtitleAppearance(key, value) {
   if (key === 'color') {
     if (!['white', 'yellow'].includes(value)) return false;
@@ -75,4 +75,3 @@ export function updateSubtitleAppearanceControls() {
     if (output) setUiText(output, key === 'fontSize' ? `${value}px` : `%${value}`);
   }
 }
-// END SUBTITLE APPEARANCE

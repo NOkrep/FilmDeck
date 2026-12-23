@@ -1,9 +1,9 @@
 import { announceEvent } from '../core/events.js';
 import { setUiText, uiLanguage } from './messages.js';
-import { applyUiAccessibility } from './preferences.js';
+import { clampPopupToViewport } from './viewport.js';
 import { remoteFullscreen, remotePresentation, remoteSourceSession } from '../frames/link.js';
+import { applyUiAccessibility } from './accessibility.js';
 import { addDiagnosticLog } from '../report/log.js';
-import { clampPopupToViewport } from './placement.js';
 
 export function getActiveContainer() {
   return document.fullscreenElement ||

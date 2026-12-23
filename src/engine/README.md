@@ -14,7 +14,8 @@ Commit the part and `injected.js` together: the extension is loaded straight fro
 - Every part is an ES module. The `import` lines at the top show everything it takes from others; `export` in front of a declaration makes it available to others. The rest stays private to the file.
 - An imported value can be read but not changed: `hudLayout = 'classic'` in another part stops the build. Call a function of the part that owns the value, for example `chooseHudLayout('classic')`. `subtitles/state.js` shows the pattern.
 - `main.js` is the entry and imports every part once. Add a new part there. Rollup loads what a part imports before the part itself, so `main.js` decides the order only between parts that do not need each other.
-- Code outside functions runs while the engine starts. In two parts that import each other, one of them starts first and cannot yet read a `const` or `let` of the other; use such values inside functions only.
+- Code outside functions runs while the engine starts. Everything a part imports has started before it.
+- Two parts never import each other, directly or through a third one: the build stops and names the parts in the circle. The way out is the same as for a higher floor (below): move the shared value or function to the part that owns it or to a small new one, pass it in as a parameter, or announce an event.
 - `shell/` holds the two texts the build puts around the modules: the header comment and the guard that stops a second injection. They are not modules.
 - Names stay unique across the parts, so the bundler never has to rename one and `injected.js` reads like the source.
 
@@ -58,14 +59,14 @@ h.run('formatLoopTime(83)');                           // '01:23'; what the part
 | Folder | What is inside |
 |---|---|
 | `core` | Version, shared state, events, keyboard shortcuts, page messages, opening and closing the panel |
-| `ui` | Texts, themes, tooltip, preferences, dialogs, placement |
-| `panel` | The panel. `build.js` puts it together; every other part holds one area: a markup function and a setup function that wires its controls |
+| `ui` | Texts, themes, tooltip, dialogs, placement. `preferences.js` holds only the chosen values, `accessibility.js` applies them, `viewport.js` measures the window |
+| `panel` | The panel. `build.js` puts it together, `navigation.js` sorts it into tabs; every other part holds one area: a markup function and a setup function that wires its controls |
 | `toolbar` | Compact toolbar and its popovers; the loop, source and track controls of both layouts |
 | `frames` | A player in another frame: `link.js` holds who presents whom and sends the commands, `remote.js` builds and receives that player's state, `panel.js` draws it |
 | `players` | One adapter per player library or site, their order in `registry.js`, and the site's own quality menu in `native-menu.js` |
 | `media` | Finding videos, speed, audio, DRM state, source switching |
-| `quality` | Quality choices, their verification and the watch loop |
-| `features` | Ads, loop, source response time, tracks, frame loss, PiP, filters |
+| `quality` | `context.js` holds the current choice, `adapter.js` picks the player adapter and lists its qualities, `control.js` requests and verifies one, `watch.js` keeps the panel up to date |
+| `features` | Ads, loop, source response time, tracks, frame loss, PiP, filters; `page-watch.js` runs their 750 ms check |
 | `subtitles` | Shared subtitle state, encoding, parsing, timing and drawing |
 | `report` | In-memory event log and the report text |
 | `net` | Early network hooks |

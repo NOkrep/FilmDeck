@@ -1,7 +1,7 @@
 {
   "floors": [
     {"about":"Texts, version, event log, character encodings","parts":["core/intro","core/events","ui/messages","report/log","subtitles/encoding"]},
-    {"about":"Shared state, DRM state, themes, preferences, tooltip, messages on the video, placement","parts":["core/state","media/drm","subtitles/state","frames/link","ui/tooltip","ui/themes","ui/fullscreen-toast","ui/preferences","ui/idle","ui/placement"]},
+    {"about":"Shared state, DRM state, themes, preferences, tooltip, messages on the video, placement","parts":["core/state","media/drm","subtitles/state","frames/link","ui/viewport","ui/preferences","ui/idle","ui/themes","ui/tooltip","ui/accessibility","ui/fullscreen-toast","ui/switches","ui/placement"]},
     {"about":"Player adapters and network hooks","parts":["players/*","net/*"]},
     {"about":"Finding the video, speed, audio","parts":["media/*"]},
     {"about":"Quality, ads, loop, sources, tracks, PiP, filters, subtitles","parts":["quality/*","features/*","subtitles/*"]},

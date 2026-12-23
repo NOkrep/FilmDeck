@@ -26,4 +26,3 @@ export function resetIdleTimer(popup) {
     }, 2000);
   }, idleDelaySeconds * 1000);
 }
-// END IDLE PANEL

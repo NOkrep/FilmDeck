@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const { loadEngine, partText, declarationText } = require('./engine.cjs');
-const engine = loadEngine('subtitles/timing'), adWatch = loadEngine('features/ads'), code = ['nextCueDelay', 'subtitleExplanation', 'subtitleFrameState', 'updateSubtitleExplanation'].map(declarationText).join('\n');
+const engine = loadEngine('subtitles/timing'), adWatch = loadEngine('features/page-watch', 'features/ads'), code = ['nextCueDelay', 'subtitleExplanation', 'subtitleFrameState', 'updateSubtitleExplanation'].map(declarationText).join('\n');
 function harness() {
   const nodes = new Map();
   const node = id => { if (!nodes.has(id)) nodes.set(id, { id, hidden: false, textContent: '' }); return nodes.get(id); };

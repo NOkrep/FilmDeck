@@ -141,7 +141,6 @@ export function clearRemoteFilters() {
   remoteFilterQueued = null; remoteFilterFlight = null; remoteFilterIntent = null;
   if (filterUpdateFrame !== null) { cancelAnimationFrame(filterUpdateFrame); filterUpdateFrame = null; }
 }
-// END REMOTE FILTERS
 export function releaseDetachedVideoFilter() {
   if (lastFilteredVideo?.isConnected === false) { restoreVideoFilter(lastFilteredVideo); lastFilteredVideo = null; }
 }

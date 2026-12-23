@@ -16,8 +16,8 @@ function harness() {
   const {world:context,run} = engine.start(world);
   Object.assign(context,{flushVideoFilterDraw(){}, cancelVideoFilterDraw(){}, expectHudPlacementResync(){}});
   // Exercise production request/controller functions; DOM rendering is covered by the browser fixture.
-  // The two views that listen here (engine-events.test.cjs).
-  context.announceEvent=name=>context[{remoteViewStale:'renderRemoteHud',remoteSourceOpened:'syncRemoteFullscreen'}[name]]();
+  // The listeners these tests reach (engine-events.test.cjs).
+  context.announceEvent=name=>context[{remoteViewStale:'renderRemoteHud',remoteSourceOpened:'syncRemoteFullscreen',remoteCommandFailed:'showToast'}[name]]();
   Object.assign(context,{buildRemoteSourceState:()=>context.inputState,publishRemoteSourceState(){},resetPopupToDefaultPosition(){},clampPopupToViewport(){}});
   context.renderRemoteHud=()=>{}; context.resetIdleTimer=()=>{};
   return {context,posts,calls,timers,cancelledFrames,run};

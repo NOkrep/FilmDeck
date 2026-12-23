@@ -121,7 +121,6 @@ export function selectMediaTrack(video, player, key) {
     return true;
   } catch (_) { return false; }
 }
-// END MEDIA TRACKS
 
 export function currentMediaTracks() {
   if (remotePresentation) return remotePresentation.mediaTracks || { source: 'none', audio: [], text: [] };

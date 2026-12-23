@@ -8,8 +8,8 @@ import { deepFindMediaElements, findVideoAndPlayer, isMediaInShadowDom } from '.
 import { mediaTrackSources } from '../features/media-tracks.js';
 import { ALL_ADAPTERS } from '../players/registry.js';
 import { readQualityDiagnostics } from '../quality/context.js';
+import { adapterHealthStatus } from '../quality/adapter.js';
 import { lastPingStatus, sourceMeter } from '../features/source-latency.js';
-import { adapterHealthStatus } from '../quality/watch.js';
 import { targetEnforcedPlaybackRate, trtRateGuards } from '../media/speed.js';
 import {
   audioContextInstance, audioGainNodeInstance, audioSourceElementMap, currentAudioMode, currentAudioVolumePercent

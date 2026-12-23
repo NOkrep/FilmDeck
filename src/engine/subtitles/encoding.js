@@ -92,4 +92,3 @@ export function decodeSubtitleBytes(bytes, hints = []) {
   }
   return best ? { text: best.text, encoding: best.encoding } : { text: decode('utf-8', false), encoding: 'utf-8' };
 }
-// END SUBTITLE ENCODING

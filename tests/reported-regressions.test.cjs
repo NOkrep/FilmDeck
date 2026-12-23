@@ -69,7 +69,7 @@ test('removed media releases cached targets, filters, quality context and detach
   const removed={isConnected:false},live={isConnected:true},restored=[];
   const select={__nokVideos:[removed]};
   const {world:context,run}=release.start({mediaDiscoveryCache:{candidates:[{video:removed},{video:live}]},
-    releaseDetachedAudioSources(){},setQualityWaiting(){},clearTimeout(){},pendingTimeoutTimer:null,
+    setQualityWaiting(){},clearTimeout(){},pendingTimeoutTimer:null,
     controlledVideo:removed,lastFilteredVideo:removed,GenericAdapter:{},
     document:{addEventListener(){},getElementById:()=>select},remoteSourceCandidates:[removed,live],remoteSourceQualities:[{}],
     cachedKickVolOwner:removed,cachedKickVolSetter:()=>{},cachedKickVolHook:{},

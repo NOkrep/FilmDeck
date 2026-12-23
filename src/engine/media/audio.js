@@ -100,7 +100,6 @@ function resumeOwnedAudioContext(ctx) {
   const task = ctx.resume().catch(() => {}).finally(() => audioResumeTasks.delete(ctx));
   audioResumeTasks.set(ctx, task);
 }
-// END AUDIO SOURCE LIFETIME
 
 export function initAudioGraphForVideo(video) {
   if (!video) return null;

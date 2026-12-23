@@ -1,14 +1,13 @@
 import { announceEvent } from '../core/events.js';
 import { setUiMarkup, setUiText } from '../ui/messages.js';
 import {
-  customSubtitleCues, setSubtitleRenderStatus, setSubtitleTiming, subtitleDrift, subtitleOffsetMs,
+  customSubtitleCues, setSubtitleRenderStatus, setSubtitleTiming, subtitleAppearance, subtitleDrift, subtitleOffsetMs,
   subtitleOverlayEnabled, subtitleSyncPoint
 } from './state.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { getActiveContainer, showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
-import { subtitleAppearance } from './parse-look.js';
 import {
   clampSubtitleOffset, findSubtitleLines, formatCueDelay, formatCueTime, parseSubtitleOffsetInput, subtitleClockAt,
   subtitleDriftAmount, subtitleDriftFrom, subtitleLineText, subtitleOffsetAt, subtitleOffsetText,

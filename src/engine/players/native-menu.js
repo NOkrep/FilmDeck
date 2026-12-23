@@ -46,4 +46,3 @@ export function applyNativeQualityMenu(item, video) {
   handle.node.click();
   return true; // Invocation only. Decoded dimensions are checked separately.
 }
-// END NATIVE QUALITY MENU

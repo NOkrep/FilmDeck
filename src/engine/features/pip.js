@@ -1,7 +1,7 @@
 import { setUiText } from '../ui/messages.js';
 import { applyUiTheme } from '../ui/themes.js';
-import { applyUiAccessibility } from '../ui/preferences.js';
 import { remoteControl, remotePresentation, remoteSourceSession } from '../frames/link.js';
+import { applyUiAccessibility } from '../ui/accessibility.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';

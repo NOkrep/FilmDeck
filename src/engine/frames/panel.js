@@ -1,23 +1,24 @@
 import { announceEvent } from '../core/events.js';
 import { setUiText, setUiWaiting } from '../ui/messages.js';
-import { adapterTip, setUiTipStop } from '../ui/tooltip.js';
-import { applyHudPreferences } from '../ui/preferences.js';
+import { clampPopupToViewport } from '../ui/viewport.js';
 import { resetIdleTimer } from '../ui/idle.js';
+import { adapterTip, setUiTipStop } from '../ui/tooltip.js';
 import { forceAdapter } from '../core/state.js';
-import { setSubtitleTiming, setSubtitleVisible } from '../subtitles/state.js';
+import { setSubtitleTiming, setSubtitleVisible, subtitleAppearance } from '../subtitles/state.js';
 import { remoteControl, remoteFullscreen, remotePresentation, remoteRequests, remoteSourceSession } from './link.js';
+import { applyHudPreferences } from '../ui/accessibility.js';
 import { publishRemoteSourceState, renderRemoteQualities, renderRemoteTargets, setHudCollapsed, syncLocalMediaHud } from './remote.js';
 import { getActiveContainer } from '../ui/fullscreen-toast.js';
 import { renderFrameLossNotice } from '../features/frame-loss.js';
-import { lastObservedResolution, setObservedResolution } from '../quality/watch.js';
 import { updatePipButtonsState } from '../features/pip.js';
 import { syncRemoteFilters, updateFilterUiBadges } from '../features/filters.js';
-import { subtitleAppearance, updateSubtitleAppearanceControls } from '../subtitles/parse-look.js';
+import { updateSubtitleAppearanceControls } from '../subtitles/parse-look.js';
 import { subtitleOffsetText, updateSubtitleExplanation } from '../subtitles/timing.js';
 import { updateSubtitleDriftControls } from '../subtitles/overlay.js';
 import { setTargetPlaybackRate } from '../media/speed.js';
 import { currentAudioMode, setAudioValues, syncAudioModeUi, updateVolumeSliderVisualGain } from '../media/audio.js';
-import { applyHudPlacement, clampPopupToViewport, expectHudPlacementResync, setNoVideoAlertVisible } from '../ui/placement.js';
+import { lastObservedResolution, setObservedResolution } from '../quality/watch.js';
+import { applyHudPlacement, expectHudPlacementResync, setNoVideoAlertVisible } from '../ui/placement.js';
 import { updateMediaTrackControls } from '../toolbar/tracks.js';
 import { buildPvcPopup } from '../panel/build.js';
 
@@ -86,4 +87,3 @@ export function syncRemoteFullscreen() {
   } else if (popup) { popup.style.display = 'none'; popup.classList.remove('pvc-in-fullscreen'); }
   publishRemoteSourceState();
 }
-// END FRAME PANEL
