@@ -1,19 +1,17 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const vm=require('node:vm');
-const source=require('./engine-source.cjs').engineSource();
+const engine=require('./engine.cjs').loadEngine('features/pip');
 function harness(){
   const elements=new Map(),timers=new Map(),logs=[],toasts=[];let next=0;
   const document={getElementById:id=>elements.get(id)||null,createElement:()=>({style:{},classList:{toggle(){}},setAttribute(){},
     append(...children){for(const child of children)if(child.id)elements.set(child.id,child);},addEventListener(){},remove(){elements.delete(this.id);}})};
   document.body={appendChild(node){elements.set(node.id,node);}};
   const video={readyState:4,isConnected:true,currentSrc:'blob:PRIVATE_SOURCE',ownerDocument:document,removeAttribute(){}};
-  const context=vm.createContext({document,video,selected:video,remotePresentation:null,remoteSourceSession:'session',navigator:{userAgent:'Firefox'},
+  const {world:context,run}=engine.start({document,video,selected:video,remotePresentation:null,remoteSourceSession:'session',navigator:{userAgent:'Firefox'},
     findVideoAndPlayer:()=>({video:context.selected}),showToast:text=>toasts.push(text),setUiText(el,text){if(el)el.textContent=text;},
-    applyUiTheme(){},applyUiAccessibility(){},publishRemoteSourceState(){},
+    applyUiTheme(){},applyUiAccessibility(){},
     addDiagnosticLog:(level,event,details)=>logs.push({level,event,details}),
     setTimeout:fn=>{timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
-  vm.runInContext(source.slice(source.indexOf('  function updatePipButtonsState'),source.indexOf('  const appliedVideoFilters')),context);
-  return {context,video,document,elements,timers,logs,toasts,run:code=>vm.runInContext(code,context)};
+  return {context,video,document,elements,timers,logs,toasts,run};
 }
 test('iframe activation rejection offers a source click and never retries automatically',async()=>{
   const h=harness();let calls=0;

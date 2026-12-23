@@ -5,18 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const source = require('./engine-source.cjs').engineSource();
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);
-}
-const code = section('  // SUBTITLE EXPLANATION', '  // END SUBTITLE EXPLANATION');
+const { loadEngine, partText, declarationText } = require('./engine.cjs');
+const engine = loadEngine('subtitles/timing'), adWatch = loadEngine('features/ads'), code = ['nextCueDelay', 'subtitleExplanation', 'subtitleFrameState', 'updateSubtitleExplanation'].map(declarationText).join('\n');
 function harness() {
   const nodes = new Map();
   const node = id => { if (!nodes.has(id)) nodes.set(id, { id, hidden: false, textContent: '' }); return nodes.get(id); };
-  const context = vm.createContext({ document: { getElementById: node }, setUiText(element, text) { element.textContent = text; }, customSubtitleCues: [], subtitleOffsetMs: 0, subtitleDrift: null, subtitleRenderStatus: 'not-loaded', remotePresentation: null });
-  vm.runInContext(code, context);
-  return { context, node, run: text => vm.runInContext(text, context) };
+  const { world: context, run } = engine.start({ document: { getElementById: node }, setUiText(element, text) { element.textContent = text; }, customSubtitleCues: [], subtitleOffsetMs: 0, subtitleDrift: null, subtitleRenderStatus: 'not-loaded', remotePresentation: null });
+  return { context, node, run };
 }
 const cues = [{ start: 10, end: 12 }, { start: 100, end: 102 }, { start: 3700, end: 3702 }];
 const delay = (h, time, list = cues) => { h.context.args = [list, time]; return h.run('nextCueDelay(...args)'); };
@@ -113,7 +108,7 @@ test('it never touches cue text, and adds no timer', () => {
 });
 
 test('every explanation exists in both languages', () => {
-  const messages = section('const UI_MESSAGES = {', '\n  };\n');
+  const messages = partText('ui/messages');
   for (const text of ['Altyazı gizli.', 'Video bulunamadı; altyazı video gelince görünür.', 'Video görünür alanda değil; altyazı video görününce çıkar.',
     'Altyazı tarayıcının kendi oynatıcı yüzeyinde gösteriliyor.', 'Video yükleniyor; altyazı video ilerleyince görünür.',
     'Bu dosyanın satırları bitti; video dosyadan uzun olabilir.', 'Şu an satır yok. Sıradaki satır {0} sonra.']) {
@@ -124,15 +119,15 @@ test('every explanation exists in both languages', () => {
 
 function watch(selection, cueList) {
   const timers = [], calls = [];
-  const context = vm.createContext({
+  const watched = adWatch.start({
     timers, calls, remotePresentation: null, customSubtitleCues: cueList,
     setTimeout: fn => timers.push(fn), findVideoAndPlayer: () => selection.current,
-    adLifecycle: { tick() {}, stop() {} }, loopEngine: { check() {} }, sourceMeter: { check() {} }, announceEvent() {}, hasSelectedAdMarker: () => false, checkFrameLoss() {}, frameLossPanelOpen: () => false,
+    loopEngine: { check() {} }, sourceMeter: { check() {} }, announceEvent() {}, checkFrameLoss() {}, frameLossPanelOpen: () => false,
     monitorVideoResolution: video => calls.push(['monitor', video.name]), renderCustomSubtitleCue: video => calls.push(['render', video?.name ?? null]),
     window: { addEventListener() {} }
   });
-  vm.runInContext(section('  let adWatchTimer', '  // END AD LIFECYCLE'), context);
-  vm.runInContext('startAdWatch()', context);
+  watched.world.hasSelectedAdMarker = () => false;
+  watched.run('startAdWatch()');
   return { calls, timers, fire() { timers.shift()(); } };
 }
 

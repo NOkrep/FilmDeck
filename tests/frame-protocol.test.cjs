@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { state, report, session, owner } = require('./frame-fixtures.cjs');
+const toolbar = require('./engine.cjs').loadEngine('toolbar/layout', 'ui/messages');
 const source = fs.readFileSync(path.join(__dirname, '..', 'frame-protocol.js'), 'utf8');
 const context = vm.createContext({}); vm.runInContext(source, context);
 const protocol = context.NOkFrameProtocol;
@@ -98,9 +99,9 @@ test('reply relay permits only fixed codes and validated diagnostic payloads', (
   for (const step of [-1000, -250, -50, 0, 50, 250, 1000]) assert.equal(protocol.cleanCommand({ name: 'subtitle-offset', value: step, owner, revision: 1 }).value, step);
   for (const step of [200, 5000, 0.5]) assert.equal(protocol.cleanCommand({ name: 'subtitle-offset', value: step, owner, revision: 1 }), null);
   // Every seek the toolbar offers must cross into an embedded player's frame: 5 s and 60 s steps were dropped there (v0.8.7.1).
-  const source = require('./engine-source.cjs').engineSource();
-  const steps = JSON.parse(/const TOOLBAR_SEEK_STEPS = (\[[\d,\s]+\]);/.exec(source)[1]);
-  const jumps = JSON.parse(/opts\('seek', (\[[-\d,\s]+\])/.exec(source)[1]);
+  const { run } = toolbar.start({ LOOP_QUICK_SECONDS: [] }), steps = run('TOOLBAR_SEEK_STEPS');
+  const jumps = [...run('toolbarMarkup()').matchAll(/data-pvc-seek="(-?\d+)"/g)].map(match => Number(match[1]));
+  assert.ok(jumps.length > 0);
   for (const step of [...steps.flatMap(value => [value, -value]), ...jumps, -10, 10, -30, 30]) assert.equal(protocol.cleanCommand({ name: 'seek', value: step, owner, revision: 1 })?.value, step, `seek ${step}`);
   for (const step of [0, 15, -61, 120, 0.5, '10']) assert.equal(protocol.cleanCommand({ name: 'seek', value: step, owner, revision: 1 }), null);
   assert.equal(protocol.cleanState({ ...state(), hudPreferences: { ...preferences, theme: 'x'.repeat(33) } }), null);

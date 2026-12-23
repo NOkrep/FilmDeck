@@ -1,14 +1,13 @@
 // The one owner of the subtitle values (src/engine/subtitles/state.js). An imported value cannot be written, so nobody else changes them.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const source = require('./engine-source.cjs').plainPart({text:fs.readFileSync(path.join(__dirname,'..','src/engine/subtitles/state.js'),'utf8').replace(/\r\n/g,'\n')});
+const engine = require('./engine.cjs').loadEngine('subtitles/state');
 
 function harness() {
-  const context = vm.createContext({}); vm.runInContext(source,context);
-  const read = () => JSON.parse(vm.runInContext(`JSON.stringify({cues:customSubtitleCues.length,offset:subtitleOffsetMs,drift:subtitleDrift,
-    point:subtitleSyncPoint,visible:subtitleOverlayEnabled,load:subtitleLoadStatus,render:subtitleRenderStatus})`,context));
-  return {run:code=>vm.runInContext(code,context),read};
+  const {run} = engine.start();
+  const read = () => JSON.parse(run(`JSON.stringify({cues:customSubtitleCues.length,offset:subtitleOffsetMs,drift:subtitleDrift,
+    point:subtitleSyncPoint,visible:subtitleOverlayEnabled,load:subtitleLoadStatus,render:subtitleRenderStatus})`));
+  return {run,read};
 }
 
 test('a loaded file is shown and starts without the shift, drift or sync point of the file before it',()=>{

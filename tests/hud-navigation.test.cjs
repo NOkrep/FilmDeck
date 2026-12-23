@@ -2,9 +2,8 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
-const source = require('./engine-source.cjs').engineSource();
-function section(from, to) { return source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))); }
+const { loadEngine } = require('./engine.cjs');
+const engine = loadEngine('ui/preferences', 'ui/themes', 'ui/idle', 'ui/messages', 'ui/tooltip');
 
 // Structural/event DOM model. This cannot prove CSS layout or screen-reader behaviour.
 class Element {
@@ -67,20 +66,15 @@ function harness(reducedMotion = false) {
   add('pvc-perms-btn', 'pvc-footer-btn', footer);
   add('pvc-section-loop', 'pvc-menu-section pvc-section-collapsed'); add('pvc-section-sources', 'pvc-menu-section pvc-section-collapsed');
   const timers = new Map(); let timerId = 0;
-  const context = vm.createContext({
-    remotePresentation: null, remoteSourceSession: null,
+  const { world: context, run } = engine.start({
+    remotePresentation: null,
     document: { activeElement: null, createElement: tag => new Element(tag),
       getElementById: id => id === popup.id ? popup : popup.querySelector('#' + id) },
     window: { matchMedia: () => ({ matches: reducedMotion }), postMessage() {} },
-    hotkeysEnabled: true, EXTENSION_VERSION: '0.7.7', popup,
-    clampPopupToViewport() {}, announceEvent() {}, idleDelaySeconds: 2, idleTimerStep1: null, idleTimerStep2: null,
+    EXTENSION_VERSION: '0.7.7', popup,
+    clampPopupToViewport() {}, announceEvent() {},
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; }, clearTimeout: id => timers.delete(id)
   });
-  vm.runInContext(section('  const UI_MESSAGES', '  // END UI LOCALIZATION')
-    + section('  // Palette facts', '  // Presentation preferences')
-    + section('  const hudAccessibility', '  // END HUD NAVIGATION')
-    + section('  function resetIdleTimer', '  // END IDLE PANEL'), context);
-  const run = code => vm.runInContext(code, context);
   run('setupHudNavigation(popup)');
   return { popup, slider, file, context, run, timers, find: id => popup.querySelector('#' + id) };
 }

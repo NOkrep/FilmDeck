@@ -1,14 +1,11 @@
 const {test} = require('node:test'), assert = require('node:assert/strict');
-const vm = require('node:vm');
-const source = require('./engine-source.cjs').engineSource();
-function section(a,b) {return source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));}
+const engine = require('./engine.cjs').loadEngine('players/libraries','players/kick');
 function harness() {
   const video={closest:()=>null}, window={}, applied=[];
   const levels=[{name:'source',height:1080,bitrate:5000000},{name:'low',height:480,bitrate:600000}];
   const ivs={getHTMLVideoElement:()=>video,getQualities:()=>levels.map(item=>({...item})),setQuality:q=>applied.push(q)};
-  const context=vm.createContext({video,window,ivs,globalCapturedIvsPlayer:null,HOSTNAME:'kick.com',document:{querySelector:()=>null},applied});
-  vm.runInContext(section('  function isIvsBoundToVideo','  function hookIvsInstance')+section('  const KickAdapter =','  const NowTvAdapter ='),context);
-  return {video,window,ivs,levels,applied,run:code=>vm.runInContext(code,context)};
+  const h=engine.start({video,window,ivs,HOSTNAME:'kick.com',document:{querySelector:()=>null,addEventListener(){}},applied});
+  return {video,window,ivs,levels,applied,run:h.run};
 }
 test('Kick does not invent qualities or borrow an unbound global IVS instance',()=>{
   const h=harness(); h.window.player={getHTMLVideoElement:()=>({}),getQualities:()=>h.levels};
@@ -17,7 +14,7 @@ test('Kick does not invent qualities or borrow an unbound global IVS instance',(
 });
 test('Kick keys real qualities by their values and applies the right rendition after SDK wrapper recreation/reordering',()=>{
   const h=harness(); h.video.__ivsPlayer=h.ivs;
-  h.run('const choices=KickAdapter.getQualities(video)');
+  h.run('choices=KickAdapter.getQualities(video)');
   h.levels.reverse();
   assert.equal(h.run('KickAdapter.applyQuality(choices.find(item=>item.height===480),video)'),true);
   assert.equal(h.applied[0].height,480);

@@ -1,19 +1,8 @@
 // node --test tests/diagnostics.test.cjs (yalnızca Node yerleşik modülleri)
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-
-const source = require('./engine-source.cjs').engineSource();
-function section(start, end) {
-  const from = source.indexOf(start);
-  const to = source.indexOf(end, from);
-  assert.ok(from >= 0 && to > from, 'Production source section must exist');
-  return source.slice(from, to);
-}
-const localization = section('  const UI_MESSAGES', '  // END UI LOCALIZATION');
-const diagnostics = section('  const DIAGNOSTIC_LOG_BUFFER', '  function getActiveContainer');
-const report = section('  function mediaTimingStatus', '  function showPermissionsGuideModal');
-const qualityContext = section('  const qualityControlState', '  // END QUALITY CONTEXT');
+const { loadEngine, partText, engineText } = require('./engine.cjs');
+const engine = loadEngine('report/log', 'report/payload', 'ui/dialogs', 'ui/messages', 'quality/context');
 
 class Element {
   constructor(id = '') { this.id = id; this.listeners = {}; this.children = {}; this.value = ''; this.checked = false; }
@@ -42,7 +31,7 @@ function harness(options = {}) {
   };
   const output = { writes: [], toasts: [], modal: null };
   const window = { ...options.globals }; window.top = window;
-  const context = vm.createContext({
+  const { run } = engine.start({
     performance: { now: () => options.now ?? 15000 },
     navigator: {
       language: 'tr',
@@ -66,7 +55,7 @@ function harness(options = {}) {
     deepFindMediaElements: () => video ? [{ video }] : [],
     detectDrmStatus: () => ({ isDrm: options.drm || false, keySystem: 'PRIVATE_DRM_STRING' }),
     ALL_ADAPTERS: [ { name: 'GenericAdapter', tier: 3 }, { name: 'KickAdapter', tier: 1 }, { name: 'TrtAdapter', tier: 1 }, { name: 'DashJsAdapter', tier: 2 } ],
-    currentActiveAdapterName: options.adapter || 'GenericAdapter',
+    selectedAdapter: options.adapter || 'GenericAdapter',
     userForcedAdapterName: options.forcedAdapter || '', trtRateGuards: new WeakMap(),
     adapterHealthStatus: 'healthy',
     cachedDiscoveredQualities: [{ id: 'private-id', label: 'PRIVATE_TITLE', height: 720 }],
@@ -83,10 +72,8 @@ function harness(options = {}) {
     GITHUB_REPO_URL: 'https://github.com/NOkrep/FilmDeck',
     fetch: () => { throw new Error('Report must not make network requests'); }
   });
-  vm.runInContext(localization + diagnostics + qualityContext + report, context);
-  const run = code => vm.runInContext(code, context);
   run(`qualityControlState.context = selectedVideo ? { video: selectedVideo, player: undefined,
-    source: selectedVideo.currentSrc || '', epoch: 0, adapter: ALL_ADAPTERS.find(item => item.name === currentActiveAdapterName) } : null;
+    source: selectedVideo.currentSrc || '', epoch: 0, adapter: ALL_ADAPTERS.find(item => item.name === selectedAdapter) } : null;
     qualityControlState.request = { height: 720, status: 'not-verified' };`);
   const payload = () => JSON.parse(run('JSON.stringify(buildDiagnosticPayload("USER_MANUAL_DIAGNOSTIC"))'));
   const open = () => { run('reportAnonymousError("USER_MANUAL_DIAGNOSTIC")'); return output.modal; };
@@ -411,6 +398,7 @@ test('DRM reporting does not initialize audio or export key-system free text', (
 });
 
 test('diagnostics do not wrap site console or expose network telemetry', () => {
-  assert.doesNotMatch(source, /console\.(warn|error)\s*=|hookConsoleForDiagnostics|sanitizeStreamUrl|collectNetworkTelemetry/);
+  const report = partText('report/payload') + partText('ui/dialogs');
+  assert.doesNotMatch(engineText(), /console\.(warn|error)\s*=|hookConsoleForDiagnostics|sanitizeStreamUrl|collectNetworkTelemetry/);
   assert.doesNotMatch(report, /getEntriesByType|\bfetch\(|currentTime|new Date/);
 });

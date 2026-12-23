@@ -2,9 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
-const vm = require('node:vm');
-const source = require('./engine-source.cjs').engineSource();
-const localization = source.slice(source.indexOf('  const UI_MESSAGES'), source.indexOf('  // END UI LOCALIZATION'));
+const { loadEngine, partText } = require('./engine.cjs');
+const engine = loadEngine('ui/messages');
+const panel = loadEngine('ui/messages', 'panel/build', 'panel/header', 'panel/status', 'panel/player', 'panel/settings', 'panel/subtitles', 'toolbar/layout');
+const dialogs = loadEngine('ui/messages', 'ui/dialogs');
 
 // DOM model for text/attributes only: deliberately makes no layout or browser claims.
 class Element {
@@ -44,11 +45,19 @@ function parseMarkup(markup) {
 }
 function harness(language = 'en-US', roots = {}) {
   const signals = [];
-  const context = vm.createContext({ navigator: { language }, document: { getElementById: id => roots[id] || null },
+  const { world: context, run } = engine.start({ navigator: { language }, document: { getElementById: id => roots[id] || null },
     window: { postMessage: message => signals.push(message) } });
-  vm.runInContext(localization, context);
-  return { context, signals, run: code => vm.runInContext(code, context) };
+  return { context, signals, run };
 }
+// What the panel or a dialog writes when it really opens; the rest of the opening is not needed.
+function openedMarkup(h, open) {
+  let written;
+  h.world.setUiMarkup = (_, markup) => { written = markup; throw new Error('written'); };
+  assert.throws(() => h.run(open), /written/);
+  return written;
+}
+const emptyPage = () => ({ getElementById: () => null, createElement: tag => new Element(tag.toUpperCase()) });
+const openPanel = () => panel.start({ EXTENSION_VERSION: '0.6.1', document: emptyPage(), subtitleAppearance: {}, LOOP_QUICK_SECONDS: [] });
 
 test('every browser language starts in English; Turkish remains an explicit choice', () => {
   for (const [language, expected] of [['tr-TR', 'en'], ['TR', 'en'], ['en-GB', 'en'], ['de-DE', 'en'], ['', 'en']]) {
@@ -85,8 +94,7 @@ test('panel percent values follow the language: %100 in Turkish, 100% in English
   h.run('setUiLanguage("tr", false)');
   assert.equal(h.run('uiText("%100")'), '%100'); assert.equal(h.run('uiPercent(105)'), '%105');
   // Panel markup keeps the Turkish source form; English is produced by localization only.
-  const markup = source.slice(source.indexOf('function toolbarMarkup()'), source.indexOf('  function toolbarPopoverAnchor'))
-    + source.slice(source.indexOf('  function panelHeaderMarkup()'), source.indexOf('  function buildPvcPopup()'));
+  const opened = openPanel(), markup = opened.run('toolbarMarkup()') + openedMarkup(opened, 'buildPvcPopup()');
   // Values that skip localization are written by uiPercent on every sync; their first placeholder does not count.
   const localized = (markup.match(/<[^<>]*>\d+%</g) || []).filter(tag => !tag.includes('data-pvc-i18n-skip'));
   assert.deepEqual(localized, [], 'no English-form percent text in localized panel markup');
@@ -140,12 +148,9 @@ test('dynamic labels retain their current source across repeated language switch
 });
 
 test('main panel English text and accessible names contain no untranslated Turkish words', () => {
-  const parts = source.slice(source.indexOf('  function panelHeaderMarkup()'), source.indexOf('  function buildPvcPopup()'));
-  const joined = source.match(/setUiMarkup\(popup, (panelHeaderMarkup\(\)[^;]*)\);/)[1];
-  const h = harness(); h.context.EXTENSION_VERSION = '0.6.1'; h.run(parts);
-  const markup = h.run(joined);
+  const h = openPanel(), markup = openedMarkup(h, 'buildPvcPopup()');
   assert.equal(markup.match(/class="pvc-menu-section/g).length, 7, 'every section of the panel is checked');
-  h.context.root = parseMarkup(markup); h.run('localizeUi(root)');
+  h.world.root = parseMarkup(markup); h.run('localizeUi(root)');
   const remaining = [];
   function inspect(node) {
     if (node.hasAttribute?.('data-pvc-i18n-skip')) return;
@@ -153,17 +158,17 @@ test('main panel English text and accessible names contain no untranslated Turki
     for (const value of Object.values(node.attributes || {})) if (/[çğıöşüÇĞİÖŞÜ]/.test(value)) remaining.push(value);
     for (const child of node.childNodes || []) inspect(child);
   }
-  inspect(h.context.root); assert.deepEqual(remaining, []);
+  inspect(h.world.root); assert.deepEqual(remaining, []);
 });
 
 test('all dialog templates translate privacy, deletion and shortcut explanations', () => {
-  const h = harness();
-  Object.assign(h.context, { EXTENSION_VERSION: '0.6.1', HOSTNAME: 'example.invalid', drm: { keySystem: 'Widevine' }, optionsHtml: '' });
-  const templates = [...source.matchAll(/setUiMarkup\(modal, (`[\s\S]*?`)\);/g)];
-  assert.equal(templates.length, 4);
-  for (const template of templates) {
-    h.context.root = parseMarkup(h.run(template[1])); h.run('localizeUi(root)');
-    assert.doesNotMatch(h.context.root.textContent, /[çğıöşüÇĞİÖŞÜ]/);
+  const page = { EXTENSION_VERSION: '0.6.1', GITHUB_REPO_URL: '', HOSTNAME: 'example.invalid', document: emptyPage(), remotePresentation: null, userForcedAdapterName: '',
+    DIAGNOSTIC_PLATFORMS: [], ALL_ADAPTERS: [], findVideoAndPlayer: () => ({ video: null, player: null }), detectDrmStatus: () => ({ keySystem: 'Widevine' }) };
+  const written = [...partText('ui/dialogs').matchAll(/setUiMarkup\(modal, `/g)], opened = ['showErrorModal({})', 'showPermissionsGuideModal()', 'showAdapterPickerModal()', 'showDrmInfoModal()'];
+  assert.equal(written.length, opened.length, 'every dialog is checked');
+  for (const open of opened) {
+    const h = dialogs.start({ ...page }); h.world.root = parseMarkup(openedMarkup(h, open)); h.run('localizeUi(root)');
+    assert.doesNotMatch(h.world.root.textContent, /[çğıöşüÇĞİÖŞÜ]/);
   }
 });
 

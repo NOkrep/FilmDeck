@@ -1,16 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const source = require('./engine-source.cjs').engineSource();
-const from = source.indexOf('  function simulateFullPointerClick');
-const to = source.indexOf('  const NowTvAdapter', from);
-assert.ok(from >= 0 && to > from);
+const engine = require('./engine.cjs').loadEngine('players/kick');
 
 function harness() {
   const timers = new Map(), logs = [], ivsRates = []; let id = 0;
   class Event { constructor(type, options) { this.type = type; Object.assign(this, options); } }
   const video = { playbackRate: 1, defaultPlaybackRate: 1, dispatchEvent() {} };
-  const context = vm.createContext({
+  const { world: context, run } = engine.start({
     HOSTNAME: 'kick.com', window: { location: { pathname: '/videos/sample' }, scrollX: 0, scrollY: 0, scrollTo() {} },
     document: { querySelector: () => null, querySelectorAll: () => [] },
     Event, MouseEvent: Event, PointerEvent: Event,
@@ -19,8 +15,6 @@ function harness() {
     addDiagnosticLog: (level, event, details) => logs.push({ level, event, details }),
     ivs: { setPlaybackRate: rate => ivsRates.push(rate) }
   });
-  vm.runInContext(source.slice(from, to), context);
-  const run = code => vm.runInContext(code, context);
   const flush = () => { const callbacks = [...timers.values()]; timers.clear(); callbacks.forEach(callback => callback()); };
   return { context, run, flush, timers, logs, ivsRates };
 }

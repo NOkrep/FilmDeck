@@ -2,20 +2,14 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText, declarationText, engineText } = require('./engine.cjs');
 const css = fs.readFileSync(path.join(root, 'injected.css'), 'utf8').replace(/\r\n/g, '\n');
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);
-}
-const code = section('  // UI TOOLTIP', '  // END UI TOOLTIP');
+const engine = loadEngine('ui/tooltip'), source = engineText();
 function harness() {
-  const context = vm.createContext({ writes: [], setUiAttribute(element, name, value) { context.writes.push(value); element.attributes[name] = value; } });
-  vm.runInContext(code, context);
-  return { context, run: text => vm.runInContext(text, context) };
+  const { world: context, run } = engine.start({ writes: [], setUiAttribute(element, name, value) { context.writes.push(value); element.attributes[name] = value; } });
+  return { context, run };
 }
 const element = () => ({ attributes: {}, removeAttribute(name) { delete this.attributes[name]; }, setAttribute(name, value) { this.attributes[name] = value; } });
 const viewport = { width: 1000, height: 700 };
@@ -79,7 +73,7 @@ test('a status gets a keyboard stop only while it has something to explain', () 
 });
 
 test('new tips exist in both languages and the three surfaces use them, not native titles', () => {
-  const messages = section('const UI_MESSAGES = {', '\n  };\n');
+  const messages = partText('ui/messages');
   const h = harness();
   for (const tip of [...Object.values(h.run('ADAPTER_TIER_TIPS')), ...Object.values(h.run('QUALITY_STATUS_TIPS'))]) assert.ok(messages.includes(`'${tip}':`), `no English for: ${tip}`);
   for (const pattern of [/setUiAttribute\(button, 'title'/, /setUiAttribute\(badge, 'title'/, /setUiAttribute\(btn, 'title'/]) assert.doesNotMatch(source, pattern);
@@ -87,7 +81,7 @@ test('new tips exist in both languages and the three surfaces use them, not nati
 });
 
 test('it is own code with no timer or listener left running while closed', () => {
-  const bind = section('  function bindTooltips(popup)', '\n  // END UI TOOLTIP');
+  const bind = declarationText('bindTooltips');
   assert.doesNotMatch(bind, /setInterval|requestAnimationFrame|localStorage|fetch\(|innerHTML|setUiMarkup/);
   assert.match(bind, /tip\.textContent = /, 'text only, never markup');
   assert.match(bind, /window\.addEventListener\('keydown', onKey, true\)/); assert.match(bind, /window\.removeEventListener\('keydown', onKey, true\)/);

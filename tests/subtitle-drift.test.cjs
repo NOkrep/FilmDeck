@@ -1,21 +1,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const vm = require('node:vm');
 
 // A subtitle file timed for another cut or frame rate slides further every minute; two sync points correct it.
 const root = path.join(__dirname, '..');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText, declarationText } = require('./engine.cjs');
 require(path.join(root, 'frame-protocol.js'));
 const protocol = globalThis.NOkFrameProtocol;
 const { state, report } = require('./frame-fixtures.cjs');
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);
-}
-const math = vm.createContext({});
-vm.runInContext(section('  // SUBTITLE EXPLANATION', '  // END SUBTITLE EXPLANATION'), math);
-const run = (text, values = {}) => { Object.assign(math, values); return vm.runInContext(text, math); };
+const timing = loadEngine('subtitles/timing'), eventLog = loadEngine('report/log'), messages = partText('ui/messages'), panels = partText('panel/subtitles') + partText('toolbar/layout');
+const run = (text, values = {}) => timing.start({ ...values }).run(text);
 
 test('without a correction the clock is the plain offset, both ways', () => {
   assert.equal(run('subtitleClockAt(2000, null, 100)'), 98);
@@ -87,23 +81,22 @@ test('a report shows the shift and the drift as plain numbers, and their events'
   assert.equal(clean.recentEvents.length, 4);
   assert.equal(protocol.cleanReport(report({ videoState: { ...videoState, subtitleOffsetMs: 'line' } })), null);
   assert.equal(protocol.cleanReport(report({ recentEvents: [{ ...events[0], details: { offsetMs: 9e9 } }] })), null);
-  const builder = section('  function buildDiagnosticPayload', '  function reportAnonymousError');
+  const builder = declarationText('buildDiagnosticPayload');
   assert.doesNotMatch(builder, /currentTime|subtitleSyncPoint|anchor/, 'no playback position, not even the sync points');
 });
 
 test('repeated − / + presses become one event holding the last value', () => {
   let now = 1000;
-  const log = vm.createContext({ performance: { now: () => now } });
-  vm.runInContext(section('  const DIAGNOSTIC_LOG_BUFFER = []', '  function addDiagnosticLog') + section('  function addDiagnosticLog', '\n  }\n') + '\n  }', log);
-  const add = (event, details) => { log.args = [event, details]; vm.runInContext('addDiagnosticLog("INFO", ...args)', log); };
+  const log = eventLog.start({ performance: { now: () => now } });
+  const add = (event, details) => { log.world.args = [event, details]; log.run('addDiagnosticLog("INFO", ...args)'); };
   add('SUBTITLE_OFFSET_CHANGED', { offsetMs: 100 }); now += 400;
   add('SUBTITLE_OFFSET_CHANGED', { offsetMs: 200 }); now += 400;
   add('SUBTITLE_OFFSET_CHANGED', { offsetMs: 300 });
-  let buffer = vm.runInContext('DIAGNOSTIC_LOG_BUFFER', log);
+  let buffer = log.run('DIAGNOSTIC_LOG_BUFFER');
   assert.equal(buffer.length, 1); assert.equal(buffer[0].details.offsetMs, 300);
   now += 6000; add('SUBTITLE_OFFSET_CHANGED', { offsetMs: 3300 });
   add('SEEK_REQUESTED', { delta: 10 }); add('SEEK_REQUESTED', { delta: 10 });
-  buffer = vm.runInContext('DIAGNOSTIC_LOG_BUFFER', log);
+  buffer = log.run('DIAGNOSTIC_LOG_BUFFER');
   assert.deepEqual(Array.from(buffer, item => item.event), ['SUBTITLE_OFFSET_CHANGED', 'SUBTITLE_OFFSET_CHANGED', 'SEEK_REQUESTED', 'SEEK_REQUESTED'], 'a later correction and other events stay separate');
 });
 
@@ -113,8 +106,8 @@ test('every new drift text has an English translation and both panels offer the 
     '1. nokta {0} anında kaydedildi. Altyazı kayınca − / + ile düzeltip 2. noktayı kaydedin.', 'Düzeltme açık: her 10 dakikada {0} sn',
     '1. nokta kaydedildi. Altyazı kayınca − / + ile düzeltip 2. noktayı kaydedin.', '2. nokta 1. noktadan en az 1 dakika uzakta olmalı.',
     'İki noktada kayma aynı; zamanla kayma yok.', 'Kayma çok hızlı; dosya bu videoya ait olmayabilir.', '💬 Kayma düzeltmesi açık: her 10 dakikada {0} sn']) {
-    assert.ok(source.includes(`'${key}':`), `${key} is translated`);
+    assert.ok(messages.includes(`'${key}':`), `${key} is translated`);
   }
-  assert.ok(source.indexOf("'Kayma {0} · zamanla düzeltiliyor':") < source.indexOf("'Kayma {0}':"), 'the longer pattern is matched first');
-  for (const id of ['pvc-sub-drift-mark', 'pvc-sub-drift-cancel', 'pvc-sub-drift-status', 'pvc-tb-sub-drift-mark', 'pvc-tb-sub-drift-cancel', 'pvc-tb-sub-drift-text']) assert.match(source, new RegExp(`id="${id}"`));
+  assert.ok(messages.indexOf("'Kayma {0} · zamanla düzeltiliyor':") < messages.indexOf("'Kayma {0}':"), 'the longer pattern is matched first');
+  for (const id of ['pvc-sub-drift-mark', 'pvc-sub-drift-cancel', 'pvc-sub-drift-status', 'pvc-tb-sub-drift-mark', 'pvc-tb-sub-drift-cancel', 'pvc-tb-sub-drift-text']) assert.match(panels, new RegExp(`id="${id}"`));
 });

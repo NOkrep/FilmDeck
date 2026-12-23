@@ -1,24 +1,19 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const vm = require('node:vm');
 
 // D-06: the video's own tracks. Real Hls.js, Video.js and <track> paths run in media-tracks-browser.cjs;
 // here the selection rules run against small fakes, including Shaka, which has no local runtime.
 const root = path.join(__dirname, '..');
-const source = require('./engine-source.cjs').engineSource();
+const { loadEngine, partText, declarationText } = require('./engine.cjs');
+const trackPart = loadEngine('features/media-tracks'), libraries = loadEngine('players/libraries');
 require(path.join(root, 'frame-protocol.js'));
 const protocol = globalThis.NOkFrameProtocol;
 const { state } = require('./frame-fixtures.cjs');
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);
-}
-function harness(libraries = {}) {
-  const context = vm.createContext({ uiLanguage: 'en', Intl, uiText: text => text.replace(/^Parça (\d+)$/, 'Track $1'),
-    findLibraryPlayer: (_video, kind) => libraries[kind] || null, findVideoJsPlayer: () => libraries.vjs || null, findJwPlayer: () => libraries.jw || null });
-  vm.runInContext(section('  // MEDIA TRACKS (D-06)', '  // END MEDIA TRACKS'), context);
-  return { context, run: (text, values = {}) => { Object.assign(context, values); return vm.runInContext(text, context); } };
+function harness(players = {}) {
+  const { world: context, run } = trackPart.start({ uiLanguage: 'en', Intl, uiText: text => text.replace(/^Parça (\d+)$/, 'Track $1'),
+    findLibraryPlayer: (_video, kind) => players[kind] || null, findVideoJsPlayer: () => players.vjs || null, findJwPlayer: () => players.jw || null });
+  return { context, run: (text, values = {}) => { Object.assign(context, values); return run(text); } };
 }
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -65,19 +60,18 @@ test('JW Player tracks come through its own API, before an Hls.js it may run ins
 });
 
 test('the JW instance is the one whose container holds this video', () => {
-  const finder = section('  // JW Player keeps its audio', '  function findYouTubePlayer');
   const make = (holds) => ({ getAudioTracks: () => [], getCaptionsList: () => [], getContainer: () => ({ contains: node => holds.includes(node) }) });
   const video = { closest: () => ({ id: 'player-1' }) }, other = {};
   const ours = make([video]), foreign = make([other]);
   const calls = [];
   const view = { jwplayer: id => { calls.push(id); return id === 'player-1' ? ours : foreign; } };
-  const context = vm.createContext({ window: view }); vm.runInContext(finder, context);
+  const findJwPlayer = libraries.start({ window: view, document: { addEventListener() {} } }).run('findJwPlayer');
   Object.assign(video, { ownerDocument: { defaultView: view } });
-  assert.equal(vm.runInContext('findJwPlayer', context)(video), ours);
+  assert.equal(findJwPlayer(video), ours);
   assert.deepEqual(calls, ['player-1', undefined]);
-  view.jwplayer = () => foreign; assert.equal(vm.runInContext('findJwPlayer', context)(video), null, 'another player\'s instance is not used');
-  view.jwplayer = undefined; assert.equal(vm.runInContext('findJwPlayer', context)(video), null);
-  view.jwplayer = () => { throw new Error('PRIVATE'); }; assert.equal(vm.runInContext('findJwPlayer', context)(video), null);
+  view.jwplayer = () => foreign; assert.equal(findJwPlayer(video), null, 'another player\'s instance is not used');
+  view.jwplayer = undefined; assert.equal(findJwPlayer(video), null);
+  view.jwplayer = () => { throw new Error('PRIVATE'); }; assert.equal(findJwPlayer(video), null);
 });
 
 test('a stale, foreign or malformed key changes nothing', () => {
@@ -162,15 +156,16 @@ test('the frame bridge carries the lists and one strict command; reports never s
   }
   const command = value => protocol.cleanCommand({ name: 'media-track', owner: 'b'.repeat(32), revision: 1, value });
   assert.equal(command('vjs:t:-1').value, 'vjs:t:-1'); assert.equal(command('hls:a:1000'), null); assert.equal(command({ key: 'hls:a:0' }), null);
-  assert.doesNotMatch(section('  function buildDiagnosticPayload', '  function reportAnonymousError'), /mediaTracks|readMediaTracks/);
+  assert.doesNotMatch(declarationText('buildDiagnosticPayload'), /mediaTracks|readMediaTracks/);
 });
 
 test('both layouts offer the choices and every new text is translated', () => {
+  const panels = partText('panel/subtitles') + partText('panel/player') + partText('toolbar/layout'), messages = partText('ui/messages');
   for (const id of ['pvc-tb-sub-tracks', 'pvc-tb-pop-subtracks', 'pvc-tb-subtracks-list', 'pvc-tb-audio-tracks', 'pvc-tb-audio-tracks-count', 'pvc-tb-pop-audiotracks', 'pvc-tb-audiotracks-card', 'pvc-tb-audiotracks-list', 'pvc-sub-tracks-select', 'pvc-audio-tracks-select']) {
-    assert.match(source, new RegExp(`id="${id}"`), id);
+    assert.match(panels, new RegExp(`id="${id}"`), id);
   }
   for (const key of ['Ses parçası', 'Videonun kendi altyazısı', 'Videonun altyazısı', 'Kapalı', 'Parça {0}', 'Oynatıcının sunduğu parçalar; yüklediğiniz dosyadan ayrıdır.',
-    'Ses parçası: {0}', 'Videonun altyazısı: {0}', 'Bu parça seçilemedi.', 'Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.']) assert.ok(source.includes(`'${key}':`), `${key} is translated`);
+    'Ses parçası: {0}', 'Videonun altyazısı: {0}', 'Bu parça seçilemedi.', 'Oynatıcının bildirdiği parçalar; FilmDeck yeni parça eklemez.']) assert.ok(messages.includes(`'${key}':`), `${key} is translated`);
   // The chip's word: "Ses" alone is Volume in the dictionary, so the audio chip names itself per language.
-  assert.match(source, /word\.textContent = uiLanguage === 'tr' \? 'Ses' : 'Audio'/);
+  assert.match(partText('toolbar/tracks'), /word\.textContent = uiLanguage === 'tr' \? 'Ses' : 'Audio'/);
 });

@@ -2,25 +2,25 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const {state,session,owner} = require('./frame-fixtures.cjs');
-const source = require('./engine-source.cjs').engineSource();
+const engine = require('./engine.cjs').loadEngine('ui/placement', 'frames/link', 'frames/remote', 'features/filters');
 function harness() {
   const posts = [], calls = [], timers = new Map(), cancelledFrames=[]; let next = 0;
-  const window = {postMessage: message => posts.push(message)}; window.top = window;
-  const context = vm.createContext({window, qualityWatchTimer:null, filterUpdateFrame:null, hudPlacement:null, expectHudPlacementResync(){}, document:{getElementById:()=>null,addEventListener(){}},
+  const window = {postMessage: message => posts.push(message), addEventListener(){}}; window.top = window;
+  const world = {window, qualityWatchTimer:null, document:{getElementById:()=>null,addEventListener(){}},
     setTimeout: callback => {timers.set(++next,callback);return next;}, clearTimeout:id=>timers.delete(id),
     cancelAnimationFrame:id=>cancelledFrames.push(id),
     currentHudPreferences:()=>({theme:'atlas',layout:'classic',keepVisible:false,textScale:100,highContrast:false,reduceMotion:false}), applyHudPreferences(){}, adoptMediaVolumeOutsideAds(){},
-    flushVideoFilterDraw(){}, cancelVideoFilterDraw(){}, clearPipActivationPrompt(){}, clearFrameLossOffer(){}, frameLossAnswered:false, showToast(){}, findVideoAndPlayer:()=>({video:{},player:null}), setSpeed:value=>{calls.push(value);return true;},
-    inputState:state(), session, owner, calls });
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'..','frame-protocol.js'),'utf8'),context);
-  const section=(from,to)=>{const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a,from);return source.slice(a,b);};
-  vm.runInContext(section('  function setHudPlacement','  let hudPlacementResyncUntil')+section('  // FRAME LINK','  // END FRAME PRESENTATION')+section('  function setVideoFilters','  // END REMOTE FILTERS'),context);
+    clearPipActivationPrompt(){}, clearFrameLossOffer(){}, showToast(){}, findVideoAndPlayer:()=>({video:{},player:null}), setSpeed:value=>{calls.push(value);return true;},
+    inputState:state(), session, owner, calls };
+  vm.createContext(world); vm.runInContext(fs.readFileSync(path.join(__dirname,'..','frame-protocol.js'),'utf8'),world);
+  const {world:context,run} = engine.start(world);
+  Object.assign(context,{flushVideoFilterDraw(){}, cancelVideoFilterDraw(){}, expectHudPlacementResync(){}});
   // Exercise production request/controller functions; DOM rendering is covered by the browser fixture.
   // The two views that listen here (engine-events.test.cjs).
   context.announceEvent=name=>context[{remoteViewStale:'renderRemoteHud',remoteSourceOpened:'syncRemoteFullscreen'}[name]]();
-  context.buildRemoteSourceState=()=>context.inputState; context.publishRemoteSourceState=()=>{};
-  context.renderRemoteHud=()=>{}; context.resetPopupToDefaultPosition=()=>{}; context.clampPopupToViewport=()=>{}; context.resetIdleTimer=()=>{};
-  return {context,posts,calls,timers,cancelledFrames,run:code=>vm.runInContext(code,context)};
+  Object.assign(context,{buildRemoteSourceState:()=>context.inputState,publishRemoteSourceState(){},resetPopupToDefaultPosition(){},clampPopupToViewport(){}});
+  context.renderRemoteHud=()=>{}; context.resetIdleTimer=()=>{};
+  return {context,posts,calls,timers,cancelledFrames,run};
 }
 test('source controller rejects stale owner or indexed inventory revision before invoking a setter',async()=>{
   const h=harness(); h.run('remoteSourceSession=session; remoteSourceOwner=owner');
@@ -205,7 +205,7 @@ test('panel preferences go to a new source and return only when no command is pe
   h.context.currentHudPreferences=()=>({theme:'nova',layout:'toolbar',keepVisible:true,textScale:100,highContrast:false,reduceMotion:false});
   h.context.applyHudPreferences=value=>applied.push(value.theme);
   const original=h.context.remoteControl;h.context.remoteControl=(name,value)=>{if(name==='hud-preferences')sent.push(value.theme);return original(name,value);};
-  h.run('renderRemoteHud=function(){const state=remotePresentation;if(remoteRequests.size===0)applyHudPreferences(state.hudPreferences);}');
+  h.context.renderRemoteHud=()=>{const state=h.context.remotePresentation;if(h.context.remoteRequests.size===0)h.context.applyHudPreferences(state.hudPreferences);};
   h.run('acceptRemoteState({session,state:inputState})');
   assert.deepEqual(sent,['nova'],'the presenting frame sends its choice to a new source');
   assert.deepEqual(applied,[],'an older source snapshot does not overwrite a pending choice');

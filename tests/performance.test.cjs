@@ -1,6 +1,5 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const vm = require('node:vm');
 const {filterWindowProblems}=require('./filter-window.cjs');
 
 test('filter measurement rejects mismatched or stalled windows but keeps genuine dropped frames',()=>{
@@ -13,11 +12,9 @@ test('filter measurement rejects mismatched or stalled windows but keeps genuine
   assert.deepEqual(filterWindowProblems({...sample,styleWrites:50},true,''),[]);
   assert.ok(filterWindowProblems(sample,true,'').includes('filter-not-applied'));
 });
-const source = require('./engine-source.cjs').engineSource();
-function section(from, to) {
-  const a = source.indexOf(from), b = source.indexOf(to, a);
-  assert.ok(a >= 0 && b > a); return source.slice(a, b);
-}
+const { loadEngine } = require('./engine.cjs');
+const picture = loadEngine('features/filters'), discovery = loadEngine('media/discovery'), selection = loadEngine('media/discovery', 'players/libraries'),
+  placement = loadEngine('ui/placement'), watch = loadEngine('quality/watch');
 function mediaStyle(value = '', priority = '') {
   const properties = new Map(value ? [['filter', { value, priority }]] : []), writes = [];
   return {
@@ -31,7 +28,7 @@ function mediaStyle(value = '', priority = '') {
 function filters(value = '', priority = '') {
   const frames = new Map(),timers=new Map(); let frameId = 0, discoveries = 0,timerId=0;
   const video = { style: mediaStyle(value, priority), isConnected: true };
-  const context = vm.createContext({ video, remotePresentation: null, videoFilterState: { brightness: 100, contrast: 100, saturate: 100, nightShield: false, invert: false },
+  const { world: context, run } = picture.start({ video, remotePresentation: null,
     clock: 0, performance: { now: () => context.clock }, mediaDiscoveryCache: { at: 0 }, controlledVideo: null,
     remoteSourceSession:null,remoteSourceOwner:null,qualityMediaEpochs:new WeakMap(),
     setTimeout(callback){timers.set(++timerId,callback);return timerId;},clearTimeout(id){timers.delete(id);},cancelAnimationFrame(id){frames.delete(id);},
@@ -40,8 +37,7 @@ function filters(value = '', priority = '') {
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId; },
     showToast() {}, setUiText() {}
   });
-  vm.runInContext(section('  const appliedVideoFilters', '  function parseTimecodeToSeconds'), context);
-  return { video, context, frames,timers, run: code => vm.runInContext(code, context), get discoveries() { return discoveries; },
+  return { video, context, frames,timers, run, get discoveries() { return discoveries; },
     flush() { const pending = [...frames.values()]; frames.clear(); pending.forEach(fn => fn()); } };
 }
 
@@ -163,12 +159,9 @@ test('continuous filter changes reuse a weak target; media invalidation, selecti
 
 test('candidate cache expires, invalidates on media events and immediately replaces a detached video', () => {
   let now = 0, scans = 0; const events = {}, video = { isConnected: true };
-  const context = vm.createContext({ performance: { now: () => now },
-    deepFindMediaElements: () => { scans++; return [{ video }]; },
-    document: { addEventListener(type, callback) { events[type] = callback; } }
-  });
-  vm.runInContext(section('  let mediaDiscoveryCache', '  // END MEDIA DISCOVERY CACHE'), context);
-  const run = () => vm.runInContext('getMediaCandidates()', context);
+  const h = discovery.start({ performance: { now: () => now }, document: { addEventListener(type, callback) { events[type] = callback; } } });
+  h.world.deepFindMediaElements = () => { scans++; return [{ video }]; };
+  const run = () => h.run('getMediaCandidates()');
   run(); run(); assert.equal(scans, 1);
   now = 1001; run(); assert.equal(scans, 2);
   events.playing(); run(); assert.equal(scans, 3);
@@ -177,14 +170,12 @@ test('candidate cache expires, invalidates on media events and immediately repla
 
 test('discovery observer ignores HUD and filter style changes, but invalidates a replaced media node', () => {
   let observer, scans = 0; const events = [];
-  const context = vm.createContext({ performance: { now: () => 0 },
-    announceEvent: name => events.push(name), releaseDetachedMediaState() {},
-    deepFindMediaElements: () => { scans++; return []; },
+  const h = discovery.start({ performance: { now: () => 0 }, announceEvent: name => events.push(name),
     MutationObserver: class { constructor(callback) { observer = callback; } observe(_target, options) { assert.equal(options.attributes, undefined); } },
     document: { documentElement: {}, addEventListener() {} }
   });
-  vm.runInContext(section('  let mediaDiscoveryCache', '  // END MEDIA DISCOVERY CACHE'), context);
-  const run = () => vm.runInContext('getMediaCandidates()', context);
+  Object.assign(h.world, { deepFindMediaElements: () => { scans++; return []; }, releaseDetachedMediaState() {} });
+  const run = () => h.run('getMediaCandidates()');
   run();
   observer([{ target: { nodeType: 1, id: 'pvc-theme-name' }, addedNodes: [{}], removedNodes: [] }]); run();
   assert.equal(scans, 1);
@@ -199,22 +190,20 @@ test('discovery observer ignores HUD and filter style changes, but invalidates a
 test('normal-mode viewport clamp preserves horizontal placement instead of locking to the right rail', () => {
   const style = mediaStyle();
   const popup = { style, getBoundingClientRect: () => ({ left: 100, top: 60, width: 320, height: 200 }) };
-  const context = vm.createContext({ popup, window: { innerWidth: 1200, innerHeight: 800, addEventListener() {} }, document: {} });
-  vm.runInContext(section('  const SNAP_THRESHOLD', '  function makeDraggable'), context);
-  vm.runInContext('clampPopupToViewport(popup)', context);
+  const { run } = placement.start({ popup, window: { innerWidth: 1200, innerHeight: 800, addEventListener() {} }, document: {} });
+  run('clampPopupToViewport(popup)');
   assert.equal(style.getPropertyValue('left'), '100px'); assert.equal(style.getPropertyValue('right'), 'auto');
 });
 
 test('explicit video target survives a higher-scoring sibling and releases a detached or absent target', () => {
   const main = { isConnected: true }, preview = { isConnected: true };
   const candidates = [{ video: main }, { video: preview }];
-  const context = vm.createContext({ controlledVideo: main, getMediaCandidates: () => candidates,
-    scoreVideoCandidate: video => video === preview ? 300 : 100, detectDrmStatus() {},
+  const { world: context, run } = discovery.start({ document: { addEventListener() {} }, controlledVideo: main, detectDrmStatus() {},
     findLibraryPlayer: () => null, findVideoJsPlayer: () => null, findYouTubePlayer:()=>null,
-    HOSTNAME: 'example.invalid', globalCapturedIvsPlayer: null, activeDrmState: { isDrm: false }, isMediaInShadowDom: false
+    HOSTNAME: 'example.invalid', globalCapturedIvsPlayer: null, activeDrmState: { isDrm: false }
   });
-  vm.runInContext(section('  function findVideoAndPlayer()', '  let smoothSwitchInterval'), context);
-  const selected = () => vm.runInContext('findVideoAndPlayer().video', context);
+  Object.assign(context, { getMediaCandidates: () => candidates, scoreVideoCandidate: video => video === preview ? 300 : 100 });
+  const selected = () => run('findVideoAndPlayer().video');
   assert.equal(selected(), main);
   main.isConnected = false; assert.equal(selected(), preview);
   assert.equal(context.controlledVideo, null);
@@ -225,14 +214,14 @@ test('explicit video target survives a higher-scoring sibling and releases a det
 test('quality polling performs no discovery while idle-hidden and terminates when the HUD is closed', () => {
   const timers = new Map(); let timerId = 0, discoveries = 0, updates = 0, hidden = true;
   const popup = { style: { display: 'block' }, classList: { contains: () => hidden } };
-  const context = vm.createContext({ remotePresentation: null, remoteSourceSession: null, qualityWatchTimer: null, qualityControlState: { context: null, request: null },
+  const h = watch.start({ remotePresentation: null, remoteSourceSession: null, qualityControlState: { context: null, request: null },
     document: { hidden: false, getElementById: () => popup },
-    findVideoAndPlayer() { discoveries++; return { video: null }; }, monitorVideoResolution() {},
-    renderDynamicQualityButtons() { updates++; }, updateRealtimeResolutionBadge() {}, updateVideoTargetControls() {},
+    findVideoAndPlayer() { discoveries++; return { video: null }; },
+    renderDynamicQualityButtons() { updates++; },
     setTimeout(callback) { timers.set(++timerId, callback); return timerId; }, clearTimeout: id => timers.delete(id)
   });
-  vm.runInContext(section('  function startQualityWatch()', '  function updateVideoTargetControls'), context);
-  vm.runInContext('startQualityWatch()', context);
+  Object.assign(h.world, { monitorVideoResolution() {}, updateRealtimeResolutionBadge() {}, updateVideoTargetControls() {} });
+  h.run('startQualityWatch()');
   const flush = () => { const next = [...timers.values()]; timers.clear(); next.forEach(fn => fn()); };
   flush(); flush(); assert.equal(discoveries, 0); assert.equal(updates, 0);
   hidden = false; flush(); assert.equal(discoveries, 1); assert.equal(updates, 1);
@@ -242,26 +231,26 @@ test('quality polling performs no discovery while idle-hidden and terminates whe
 test('closed HUD with a completed quality request skips timeupdate scans; pending quality and captions keep working',()=>{
   const listeners={};let scans=0,captions=0;
   const video={addEventListener:(type,callback)=>{listeners[type]=callback;}};
-  const context=vm.createContext({video,document:{getElementById:()=>({style:{display:'none'}})},
+  const {world:context,run}=watch.start({video,document:{getElementById:()=>({style:{display:'none'}})},
     qualityControlState:{request:{status:'confirmed'}},customSubtitleCues:[],remoteSourceSession:null,
     currentAudioVolumePercent:100,currentAudioMode:'stereo',pendingQualityLabel:'',lastObservedResolution:'',
     findVideoAndPlayer(){scans++;return {video};},updateQualityVerification(){},
-    updateRealtimeResolutionBadge(){},renderDynamicQualityButtons(){},applyVideoFiltersToElement(){},
+    renderDynamicQualityButtons(){},applyVideoFiltersToElement(){},
     renderCustomSubtitleCue(){captions++;}});
-  vm.runInContext(section('  function monitorVideoResolution','  function updatePipButtonsState'),context);
-  vm.runInContext('monitorVideoResolution(video)',context);scans=0;
+  context.updateRealtimeResolutionBadge=()=>{};
+  run('monitorVideoResolution(video)');scans=0;
   for(let i=0;i<100;i++)listeners.timeupdate();assert.equal(scans,0);
   context.qualityControlState.request.status='pending';listeners.timeupdate();assert.equal(scans,1);
   context.qualityControlState.request.status='confirmed';context.customSubtitleCues.push({});listeners.timeupdate();assert.equal(scans,2);assert.equal(captions,2);
 });
 test('inactive iframe presentation suspends discovery/publication and resumes when active or fullscreen', () => {
   const timers = new Map(); let next=0, discoveries=0, publications=0, fullscreen=false;
-  const context = vm.createContext({remotePresentation:null,remoteSourceSession:'session',remoteSourceActive:false,qualityWatchTimer:null,
+  const {world:context,run} = watch.start({remotePresentation:null,remoteSourceSession:'session',remoteSourceActive:false,
     qualityControlState:{context:null,request:null},document:{hidden:false},remoteFullscreen:()=>fullscreen,
-    findVideoAndPlayer(){discoveries++;return {video:null};},monitorVideoResolution(){},announceEvent(name){assert.equal(name,'frameStateChanged');publications++;},
+    findVideoAndPlayer(){discoveries++;return {video:null};},announceEvent(name){assert.equal(name,'frameStateChanged');publications++;},
     setTimeout(fn){timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
-  vm.runInContext(section('  function startQualityWatch()', '  function updateVideoTargetControls'),context);
-  vm.runInContext('startQualityWatch()',context);
+  context.monitorVideoResolution=()=>{};
+  run('startQualityWatch()');
   const tick=()=>{const callbacks=[...timers.values()];timers.clear();callbacks.forEach(fn=>fn());};
   tick();tick();assert.equal(discoveries,0);assert.equal(publications,0);
   context.remoteSourceActive=true;tick();assert.equal(discoveries,1);assert.equal(publications,1);
@@ -270,10 +259,9 @@ test('inactive iframe presentation suspends discovery/publication and resumes wh
 });
 test('selection rejects a stale IVS attachment before reporting a player or building quality context', () => {
   const video = {isConnected:true,__ivsPlayer:{getHTMLVideoElement:()=>({})}};
-  const context = vm.createContext({controlledVideo:null,getMediaCandidates:()=>[{video}],scoreVideoCandidate:()=>100,
-    detectDrmStatus(){},findLibraryPlayer:()=>null,findVideoJsPlayer:()=>null,findYouTubePlayer:()=>null,
-    HOSTNAME:'example.invalid',globalCapturedIvsPlayer:null,activeDrmState:{isDrm:false},isMediaInShadowDom:false});
-  vm.runInContext(section('  function isIvsBoundToVideo','  function ivsQualityKey')+section('  function findVideoAndPlayer()', '  let smoothSwitchInterval'),context);
-  assert.equal(vm.runInContext('findVideoAndPlayer().player',context),null);
-  assert.equal(vm.runInContext('findVideoAndPlayer().playerType',context),'native-html5');
+  const {world,run} = selection.start({document:{addEventListener(){},getElementById:()=>null,querySelector:()=>null},window:{},
+    detectDrmStatus(){},HOSTNAME:'example.invalid',activeDrmState:{isDrm:false}});
+  Object.assign(world,{getMediaCandidates:()=>[{video}],scoreVideoCandidate:()=>100});
+  assert.equal(run('findVideoAndPlayer().player'),null);
+  assert.equal(run('findVideoAndPlayer().playerType'),'native-html5');
 });

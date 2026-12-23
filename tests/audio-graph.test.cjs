@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const vm=require('node:vm');
-const source=require('./engine-source.cjs').engineSource();
+const {loadEngine}=require('./engine.cjs');
+const audio=loadEngine('media/audio'),watch=loadEngine('quality/watch');
 function harness(){
   let contexts=0,sources=0,routes=0;
   const nodes=[];
@@ -12,11 +12,11 @@ function harness(){
     createGain(){return Object.assign(node('gain'),{gain:{value:1,setValueAtTime(value){this.value=value;}}});}createChannelSplitter(){return node('splitter');}createChannelMerger(){return node('merger');}
   }
   const video={readyState:4,isConnected:true};
-  const context=vm.createContext({video,document:{},window:{AudioContext},currentAudioVolumePercent:100,currentAudioMode:'stereo',
+  const h=audio.start({video,document:{},FinalizationRegistry,WeakRef,window:{AudioContext},currentAudioVolumePercent:100,currentAudioMode:'stereo',
     audioContextInstance:null,audioGainNodeInstance:null,audioSplitterNodeInstance:null,audioMergerNodeInstance:null,
     audioSourceElementMap:new WeakMap(),detectDrmStatus:video=>({isDrm:!!video.drm}),addDiagnosticLog(){},findVideoAndPlayer:()=>({video:context.video})});
-  vm.runInContext(source.slice(source.indexOf('  // AUDIO SOURCE LIFETIME'),source.indexOf('  function updateVolumeSliderVisualGain')),context);
-  return {video,context,nodes,run:code=>vm.runInContext(code,context),counts:()=>({contexts,sources,routes})};
+  const context=h.world;
+  return {video,context,nodes,run:h.run,counts:()=>({contexts,sources,routes})};
 }
 test('native stereo volume never creates an AudioContext or binds a media element',()=>{
   const h=harness();for(const volume of [0,15,40,100]){h.context.currentAudioVolumePercent=volume;assert.equal(h.run('initAudioGraphForVideo(video)'),null);}
@@ -38,13 +38,13 @@ test('explicit audio-less capability and DRM skip the graph even for boost/mono 
 test('metadata replay initializes boost only for the currently selected media owner',()=>{
   const calls=[],makeVideo=()=>({listeners:{},addEventListener(type,fn){this.listeners[type]=fn;}});
   const first=makeVideo(),second=makeVideo();let selected=first;
-  const context=vm.createContext({first,second,currentAudioVolumePercent:200,currentAudioMode:'stereo',
+  const h=watch.start({first,second,currentAudioVolumePercent:200,currentAudioMode:'stereo',
     findVideoAndPlayer:()=>({video:selected}),initAudioGraphForVideo:video=>calls.push(video),
-    updateRealtimeResolutionBadge(){},renderDynamicQualityButtons(){},applyVideoFiltersToElement(){}});
-  vm.runInContext(source.slice(source.indexOf('  function monitorVideoResolution'),source.indexOf('  function updatePipButtonsState')),context);
-  vm.runInContext('monitorVideoResolution(first)',context);assert.deepEqual(calls,[first]);
+    renderDynamicQualityButtons(){},applyVideoFiltersToElement(){}});
+  h.world.updateRealtimeResolutionBadge=()=>{};
+  h.run('monitorVideoResolution(first)');assert.deepEqual(calls,[first]);
   selected=second;first.listeners.loadedmetadata();assert.deepEqual(calls,[first]);
-  vm.runInContext('monitorVideoResolution(second)',context);assert.deepEqual(calls,[first,second]);
+  h.run('monitorVideoResolution(second)');assert.deepEqual(calls,[first,second]);
 });
 
 test('changing the controlled player gives the old connected player a native route, never the new shared boost',()=>{

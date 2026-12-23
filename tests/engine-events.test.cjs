@@ -1,24 +1,20 @@
 // Engine events (src/engine/core/events.js) and the one table that says who listens (src/engine/core/event-listeners.js).
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const path=require('node:path'),vm=require('node:vm');
-const {engineParts}=require('../scripts/build-engine.cjs'),{plainPart}=require('./engine-source.cjs');
+const path=require('node:path');
+const {engineParts}=require('../scripts/build-engine.cjs'),{loadEngine}=require('./engine.cjs');
 const parts=engineParts(path.resolve(__dirname,'..'));
-const part=name=>plainPart(parts.find(item=>item.name===`src/engine/${name}.js`));
+const events=loadEngine('core/events'),table=loadEngine('core/events','core/event-listeners');
 
-function bus(extra={}) {
-  const context=vm.createContext(extra);vm.runInContext(part('core/events'),context);
-  return {context,run:code=>vm.runInContext(code,context)};
-}
+const bus=()=>events.start();
 // The real table with every refresh function replaced by a recorder.
 function wired(state={}) {
   const calls=[],record=name=>(...details)=>{calls.push(details.length&&details[0]!==undefined?[name,details[0]]:name);};
   const names=['updateLoopControls','publishRemoteSourceState','updateSourceControls','publishSourcesSoon','updateCollapsedSummaryBar','renderRemoteLoop','scheduleToolbarSync','applyToolbarLayout','redrawSubtitleLine',
     'syncRemoteFullscreen','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource','invalidateQualityVideo','renderDynamicQualityButtons','renderRemoteHud','renderRemoteQualities','renderRemoteTargets',
     'updateMediaTrackControls','redrawMediaTrackControls','placeToastUnderToolbar'];
-  const {context,run}=bus({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
-  run(part('core/event-listeners'));
-  return (name,detail)=>{calls.length=0;context.detail=detail;run(`announceEvent('${name}', detail)`);return [...calls];};
+  const {world,run}=table.start({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
+  return (name,detail)=>{calls.length=0;world.detail=detail;run(`announceEvent('${name}', detail)`);return [...calls];};
 }
 
 test('every announced event is known, and every known event has an announcer and a listener',()=>{
@@ -28,10 +24,10 @@ test('every announced event is known, and every known event has an announcer and
   assert.deepEqual([...used('onEngineEvent')].sort(),[...known].sort());
 });
 test('listeners run at once, in order, with the detail; a mistyped name and a failing listener are not hidden',()=>{
-  const {context,run}=bus({calls:[]});
+  const {world,run}=bus();world.calls=[];
   run("onEngineEvent('loopChanged', value => calls.push(['first', value]), value => calls.push(['second', value])); onEngineEvent('loopChanged', () => { throw new Error('broken'); }); ");
   assert.throws(()=>run("announceEvent('loopChanged', 7)"),/broken/);
-  assert.deepEqual(context.calls.map(item=>[...item]),[['first',7],['second',7]]);
+  assert.deepEqual(world.calls.map(item=>[...item]),[['first',7],['second',7]]);
   assert.throws(()=>run("announceEvent('loopChnaged')"),/Unknown engine event: loopChnaged/);
   assert.throws(()=>run("onEngineEvent('loopChnaged', () => {})"),/Unknown engine event: loopChnaged/);
 });
