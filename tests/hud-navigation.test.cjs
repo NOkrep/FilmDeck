@@ -192,7 +192,7 @@ test('normal and high-contrast palette text and selected-tab pairs retain at lea
   };
   for (const block of palettes) {
     const colors = Object.fromEntries([...block[1].matchAll(/--pvc-([\w-]+):\s*(#[\da-f]{6})/g)].map(m => [m[1], m[2]]));
-    for (const [a, b] of [['text', 'bg'], ['muted', 'elevated'], ['accent-ink', 'elevated'], ['bg', 'accent']]) {
+    for (const [a, b] of [['text', 'bg'], ['muted', 'elevated'], ['accent-ink', 'elevated'], ['accent-ink', 'accent-fill'], ['bg', 'accent']]) {
       const x = luminance(colors[a]), y = luminance(colors[b]);
       assert.ok((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 4.5, `${a} on ${b}`);
     }
@@ -216,6 +216,11 @@ test('all 20 inspected palettes are available, grouped consistently with next/pr
       }
     }
     assert.ok(h.run('uiColorContrast(palette["accent-on"], palette.accent)') >= 4.5, theme.id);
+    // The fill behind "on" and "chosen" controls: visible, and readable with every coloured text that stands on it.
+    assert.notEqual(theme.colors['accent-fill'], theme.colors.bg, theme.id);
+    for (const ink of ['text', 'accent-ink', 'success', 'warning']) {
+      assert.ok(h.run(`uiColorContrast(palette['${ink}'], palette['accent-fill'])`) >= 4.5, `${theme.id}: ${ink}/accent-fill`);
+    }
   }
 });
 

@@ -89,6 +89,10 @@ try{
   // Seek step: popover choice, wheel stepping and the arrows' label.
   await driver.pointerClick(page,'#pvc-tb-seek-step');
   await until(driver,page,visible,'seek popover opens','pvc-tb-pop-seek');
+  // Rewind, step and forward are one control: all of it looks open, and the popover lines up with it.
+  assert.deepEqual(await driver.evaluate(page,()=>{const frame=document.getElementById('pvc-tb-seek');return [frame.classList.contains('pvc-tb-open'),document.getElementById('pvc-tb-seek-step').getAttribute('aria-expanded'),getComputedStyle(frame).backgroundImage.startsWith('linear-gradient'),getComputedStyle(frame,'::after').boxShadow.includes('inset')];}),[true,'true',true,true],'the whole seek control looks open');
+  assert.match(await driver.evaluate(page,()=>getComputedStyle(document.getElementById('pvc-tb-seek-step')).boxShadow),/inset/,'the step keeps its own outline inside it');
+  assert.ok(await driver.evaluate(page,()=>Math.abs(document.getElementById('pvc-tb-pop-seek').getBoundingClientRect().left-document.getElementById('pvc-tb-seek').getBoundingClientRect().left)<2),'its popover starts at the left end of the control');
   await driver.pointerClick(page,'[data-pvc-step="30"]');
   await until(driver,page,()=>document.getElementById('pvc-tb-seek-val').textContent==='30s','step 30s');
   await driver.evaluate(page,wheel,'pvc-tb-seek-step',-100);
@@ -96,6 +100,7 @@ try{
   assert.match(await driver.evaluate(page,()=>document.getElementById('pvc-tb-seek-fwd').getAttribute('data-pvc-tip')),/60/,'arrow hint follows the step');
   await driver.press(page,'Escape');
   await until(driver,page,()=>!document.getElementById('pvc-tb-pop-seek').getClientRects().length,'Escape closes the popover');
+  assert.deepEqual(await driver.evaluate(page,()=>[document.activeElement.id,document.getElementById('pvc-tb-seek').classList.contains('pvc-tb-open')]),['pvc-tb-seek-step',false],'focus returns to the step and the control looks closed');
 
   // Quality and the playing strip mirror the classic panel's state.
   await until(driver,page,()=>/Playing \d+×\d+/.test(document.getElementById('pvc-tb-playing').textContent),'playing resolution shown');
@@ -109,6 +114,13 @@ try{
   assert.equal(await driver.evaluate(page,()=>[...document.querySelectorAll('#pvc-toolbar .pvc-tb-bar [data-pvc-popover]')].every(button=>button.querySelectorAll(':scope > svg').length<=1)),true,'no arrow icons on the bar buttons (status marks such as the DRM shield sit in their own spans)');
   await driver.pointerClick(page,'#pvc-tb-target-btn');
   await until(driver,page,visible,'our own target list opens','pvc-tb-target-list');
+  // Whatever is open looks the same: the button on the bar and the list button inside the popover.
+  const openLook=id=>{const node=document.getElementById(id),style=getComputedStyle(node),line=getComputedStyle(node,'::after');return {fill:style.backgroundImage.startsWith('linear-gradient'),line:line.content!=='none'&&/inset/.test(line.boxShadow)&&line.width,color:style.color};};
+  const chipLook=await driver.evaluate(page,openLook,'pvc-tb-quality'),listLook=await driver.evaluate(page,openLook,'pvc-tb-target-btn');
+  assert.ok(chipLook.fill&&chipLook.line,'the open button has its fill and line');
+  assert.ok(listLook.fill&&listLook.line,'the open list button has the same fill and line');
+  // The colour fades in over 150 ms, so wait for it instead of reading it on the way.
+  await until(driver,page,()=>getComputedStyle(document.getElementById('pvc-tb-target-btn')).color===getComputedStyle(document.getElementById('pvc-tb-quality')).color,'and the same text colour');
   await driver.press(page,'Escape');
 
   // Transient states (16 Nov): play/pause and the DRM shield in the Playing strip, the retry mark, the frame-loss strip.

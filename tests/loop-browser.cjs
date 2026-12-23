@@ -59,6 +59,7 @@ try{
   await driver.evaluate(page,()=>document.querySelector('video').play());
   await driver.pointerClick(page,'#pvc-tb-loop-arrow');
   await until(driver,page,visible,'the arrow opens the loop popover','pvc-tb-pop-loop');
+  assert.deepEqual(await driver.evaluate(page,()=>{const frame=document.getElementById('pvc-tb-loop');return [frame.classList.contains('pvc-tb-open'),document.getElementById('pvc-tb-loop-arrow').getAttribute('aria-expanded'),getComputedStyle(frame).backgroundImage.startsWith('linear-gradient'),getComputedStyle(frame,'::after').boxShadow.includes('inset')];}),[true,'true',true,true],'the whole loop control looks open');
   await until(driver,page,()=>/^3 s · repeated [1-9]\d*×$/.test(document.getElementById('pvc-tb-loop-summary').textContent),'B wraps back to A and the footer counts it',15000);
   // The chip stays near the approved 158 px; the bar and the popover stay on screen.
   const geometry=await driver.evaluate(page,()=>{const box=id=>document.getElementById(id).getBoundingClientRect(),bar=box('pvc-toolbar'),pop=box('pvc-tb-pop-loop');
