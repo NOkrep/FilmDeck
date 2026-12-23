@@ -61,4 +61,3 @@ export function bindMediaTrackControls(root) {
     });
   }
 }
-// END TRACK CONTROLS

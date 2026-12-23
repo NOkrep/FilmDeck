@@ -1,14 +1,15 @@
 import { localizeUi, setUiAttribute, setUiMarkup, uiLanguage } from '../ui/messages.js';
-import { bindTooltips } from '../ui/tooltip.js';
-import { setupHudNavigation } from '../ui/preferences.js';
+import { clampPopupToViewport } from '../ui/viewport.js';
 import { resetIdleTimer } from '../ui/idle.js';
+import { bindTooltips } from '../ui/tooltip.js';
 import { remotePresentation } from '../frames/link.js';
 import { syncLocalMediaHud } from '../frames/remote.js';
 import { getActiveContainer } from '../ui/fullscreen-toast.js';
-import { startQualityWatch, updateCollapsedSummaryBar } from '../quality/watch.js';
+import { updateCollapsedSummaryBar } from '../quality/summary-bar.js';
 import { updateSubtitleAppearanceControls } from '../subtitles/parse-look.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
-import { clampPopupToViewport, makeDraggable } from '../ui/placement.js';
+import { startQualityWatch } from '../quality/watch.js';
+import { makeDraggable } from '../ui/placement.js';
 import { applyToolbarLayout } from '../toolbar/layout.js';
 import { bindMediaTrackControls, redrawMediaTrackControls } from '../toolbar/tracks.js';
 import { setupCompactToolbar } from '../toolbar/setup.js';
@@ -17,6 +18,7 @@ import { panelStatusMarkup, setupPanelStatus } from './status.js';
 import { panelPlayerMarkup, setupPanelPlayer } from './player.js';
 import { panelSubtitlesMarkup, setupPanelSubtitles } from './subtitles.js';
 import { panelFiltersMarkup, panelSettingsMarkup, setupPanelFilters, setupPanelFooter } from './settings.js';
+import { setupHudNavigation } from './navigation.js';
 
 // Builds the panel from its parts. A part has a markup function and a setup function that wires its controls;
 // a new control belongs in the part that shows it, not here.

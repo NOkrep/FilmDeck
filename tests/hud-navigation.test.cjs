@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loadEngine } = require('./engine.cjs');
-const engine = loadEngine('ui/preferences', 'ui/themes', 'ui/idle', 'ui/messages', 'ui/tooltip');
+const engine = loadEngine('panel/navigation', 'ui/preferences', 'ui/accessibility', 'ui/switches', 'ui/themes', 'ui/idle', 'ui/messages', 'ui/tooltip');
 
 // Structural/event DOM model. This cannot prove CSS layout or screen-reader behaviour.
 class Element {

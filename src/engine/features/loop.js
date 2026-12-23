@@ -156,4 +156,3 @@ export function loopFrameState(video) {
     clock: clamp(view.clock), notice: view.notice, noticeId: view.noticeId };
 }
 window.addEventListener('pagehide', () => loopEngine.stop());
-// END LOOP ENGINE

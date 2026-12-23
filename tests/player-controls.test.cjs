@@ -5,7 +5,7 @@ const { join } = require('node:path');
 const vm = require('node:vm');
 const { loadEngine, partText } = require('./engine.cjs');
 const controls = ['ui/tooltip', 'ui/messages', 'subtitles/state', 'subtitles/parse-look', 'subtitles/timing', 'subtitles/overlay', 'players/libraries', 'players/native-menu',
-  'players/now-trt', 'players/videojs', 'players/hls-youtube', 'players/shaka-dash-generic', 'players/registry', 'quality/context', 'quality/watch', 'quality/control',
+  'players/now-trt', 'players/videojs', 'players/hls-youtube', 'players/shaka-dash-generic', 'players/registry', 'quality/context', 'quality/summary-bar', 'quality/adapter', 'quality/watch', 'quality/control',
   'report/log', 'media/speed', 'features/source-latency'];
 const engine = loadEngine(...controls), withPuhu = loadEngine(...controls, 'players/puhu');
 const content = readFileSync(join(__dirname, '..', 'content.js'), 'utf8');
@@ -37,7 +37,7 @@ function harness(host = 'example.invalid', puhu = false) {
     announceEvent() {},
     ...(puhu ? {} : { PuhuTvAdapter: dummy('PuhuTvAdapter') }), KickAdapter: dummy('KickAdapter'),
     requestPuhuSmilLevel() {}, setActiveAdapterName: name => { context.currentActiveAdapterName = name; },
-    lastCapturedTrtStreamUrl: '',
+    requestTrtQualitySuffix: suffix => { context.targetTrtQualitySuffix = suffix; }, lastCapturedTrtStreamUrl: '',
     userForcedAdapterName: '', currentActiveAdapterName: 'GenericAdapter',
     fetch: async (url, options) => { requests.push({ url, options }); return { ok: true }; }
   });

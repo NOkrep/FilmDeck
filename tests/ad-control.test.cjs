@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadEngine, partText } = require('./engine.cjs');
-const ads = loadEngine('features/ads', 'players/videojs', 'players/libraries'), watch = loadEngine('features/ads');
+const ads = loadEngine('features/ads', 'players/videojs', 'players/libraries'), watch = loadEngine('features/page-watch', 'features/ads');
 function harness(players = {}, world = {}) {
   const logs = [], calls = [];
   const video = { isConnected: true, ended: false, playbackRate: 2, defaultPlaybackRate: 2, muted: false, volume: .35, currentSrc: 'content', srcObject: null };

@@ -1,10 +1,11 @@
 import { announceEvent } from '../core/events.js';
 import { setUiText } from '../ui/messages.js';
-import { hudAccessibility, refreshUiAccessibility, syncHudPreferences } from '../ui/preferences.js';
+import { clampPopupToViewport } from '../ui/viewport.js';
+import { hudAccessibility } from '../ui/preferences.js';
 import { remoteControl, remoteIdentityToken, remotePresentation, remoteSourceSession } from '../frames/link.js';
+import { refreshUiAccessibility, syncHudPreferences } from '../ui/accessibility.js';
 import { adLifecycle } from './ads.js';
 import { resetVideoFilters, videoFilterState } from './filters.js';
-import { clampPopupToViewport } from '../ui/placement.js';
 
 // FRAME LOSS WATCH: reads only the selected video's frame counters, on the ad watch's existing tick.
 // It asks once and changes nothing by itself. Stays in RAM and never enters diagnostics.
@@ -95,4 +96,3 @@ export function answerFrameLoss(accept) {
   else announceEvent('frameStateChanged');
   renderFrameLossNotice();
 }
-// END FRAME LOSS WATCH

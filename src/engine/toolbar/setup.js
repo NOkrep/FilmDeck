@@ -1,27 +1,30 @@
 import { EXTENSION_VERSION, FILMDECK_LOGO_URL } from '../core/intro.js';
 import { localizeUi, setUiAttribute, setUiLanguage, setUiMarkup, setUiText, uiLanguage, uiPercent } from '../ui/messages.js';
+import { clampPopupToViewport, EDGE_MARGIN, visibleViewport } from '../ui/viewport.js';
+import { hotkeysEnabled, hudAccessibility, hudLayout, toolbarShown } from '../ui/preferences.js';
+import { resetIdleTimer } from '../ui/idle.js';
 import { currentUiThemeId, setUiTheme, UI_THEMES } from '../ui/themes.js';
 import { setUiTip } from '../ui/tooltip.js';
 import {
-  buildSwitchRow, hotkeysEnabled, hudAccessibility, hudLayout, setHotkeysEnabled, syncHudPreferences, toolbarShown
-} from '../ui/preferences.js';
-import { resetIdleTimer } from '../ui/idle.js';
-import { customSubtitleCues, subtitleDrift, subtitleOffsetMs, subtitleOverlayEnabled } from '../subtitles/state.js';
+  customSubtitleCues, subtitleAppearance, subtitleDrift, subtitleOffsetMs, subtitleOverlayEnabled
+} from '../subtitles/state.js';
 import { remotePresentation } from '../frames/link.js';
+import { syncHudPreferences } from '../ui/accessibility.js';
+import { buildSwitchRow, setHotkeysEnabled } from '../ui/switches.js';
 import { controlledVideo, findVideoAndPlayer } from '../media/discovery.js';
-import { lastObservedResolution } from '../quality/watch.js';
 import { togglePictureInPicture } from '../features/pip.js';
 import { scheduleVideoFilterUpdate, videoFilterState } from '../features/filters.js';
-import { setSubtitleAppearance, subtitleAppearance } from '../subtitles/parse-look.js';
+import { setSubtitleAppearance } from '../subtitles/parse-look.js';
 import { subtitleOffsetText } from '../subtitles/timing.js';
 import { bindSubtitleLinePicker, bindSubtitleOffsetInput, shiftSubtitleSync } from '../subtitles/overlay.js';
 import { setSpeed } from '../media/speed.js';
 import { seekBy, setAudioMode, setAudioVolume, togglePlayback, updateVolumeSliderVisualGain } from '../media/audio.js';
+import { lastObservedResolution } from '../quality/watch.js';
 import { showDrmInfoModal } from '../ui/dialogs.js';
-import { clampPopupToViewport, EDGE_MARGIN, makeDraggable, visibleViewport } from '../ui/placement.js';
+import { makeDraggable } from '../ui/placement.js';
 import {
   applyToolbarLayout, bindToolbarList, closeToolbarPopover, fillToolbarList, formatToolbarRate, hideToolbarBubbleNow,
-  markToolbarList, openToolbarPopover, paintToolbarRange, placeToolbarPopover, rememberToolbarWidth,
+  holdToolbarBrand, markToolbarList, openToolbarPopover, paintToolbarRange, placeToolbarPopover, rememberToolbarWidth,
   scheduleEasyReadRangePaint, scheduleToolbarSync, setHudLayout, setToolbarGroup, showToolbarBubble, TOOLBAR_A11Y,
   TOOLBAR_DRM_MARKS, TOOLBAR_FILTERS, TOOLBAR_GROUP_IDS, TOOLBAR_SEEK_STEPS, TOOLBAR_SUBTITLE_STEPS,
   toolbarBubbleTimer, toolbarFitsViewport, toolbarGroup, toolbarGroupAfter, toolbarMarkup, toolbarOpenPopover,
@@ -31,7 +34,7 @@ import { bindLoopBar, loopCommand, updateLoopControls } from './loop.js';
 import { currentSourceView, sourceCommand, updateSourceControls } from './sources.js';
 import { updateMediaTrackControls } from './tracks.js';
 
-export let toolbarSeekStep = 10, toolbarSubtitleStep = 100, toolbarBrandHeld = false;
+export let toolbarSeekStep = 10, toolbarSubtitleStep = 100;
 const toolbarState = { speed: 1, volume: 100 };
 export function syncToolbar() {
   const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
@@ -272,9 +275,9 @@ export function setupCompactToolbar(popup) {
   });
   brand.addEventListener('mousedown', event => {
     if (event.button !== 0) return;
-    toolbarBrandHeld = true; hideToolbarBubbleNow(); closeToolbarPopover();
+    holdToolbarBrand(true); hideToolbarBubbleNow(); closeToolbarPopover();
     // After the drop the bubble waits for the next hover, so it does not pop up under the released pointer.
-    window.addEventListener('mouseup', () => setTimeout(() => { toolbarBrandHeld = false; updateToolbarSide(); placeToolbarPopover(); }, 0), { capture: true, once: true });
+    window.addEventListener('mouseup', () => setTimeout(() => { holdToolbarBrand(false); updateToolbarSide(); placeToolbarPopover(); }, 0), { capture: true, once: true });
   });
   const bubble = byId('pvc-tb-bubble');
   bubble.addEventListener('mouseenter', () => clearTimeout(toolbarBubbleTimer));

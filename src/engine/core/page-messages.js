@@ -1,12 +1,12 @@
 import { setUiLanguage } from '../ui/messages.js';
+import { isFullscreenMode } from '../ui/viewport.js';
 import { frameProtocol, remoteSourceSession, setRemoteAncestorFullscreen } from '../frames/link.js';
 import { acceptRemoteReply, acceptRemoteState, clearRemoteSession, executeRemoteCommand, startRemoteSource } from '../frames/remote.js';
 import { deepFindMediaElements, findVideoAndPlayer, invalidateMediaDiscovery } from '../media/discovery.js';
-import { armPage } from '../features/ads.js';
-import { startQualityWatch, updateRealtimeResolutionBadge } from '../quality/watch.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
+import { startQualityWatch, updateRealtimeResolutionBadge } from '../quality/watch.js';
+import { armPage } from '../features/page-watch.js';
 import { setDiagnosticPagePlatform } from '../report/payload.js';
-import { isFullscreenMode } from '../ui/placement.js';
 import { buildPvcPopup } from '../panel/build.js';
 import { syncRemoteFullscreen } from '../frames/panel.js';
 import { showPvcPopup, togglePvcPopup } from './boot.js';

@@ -173,4 +173,3 @@ export function bindTooltips(popup) {
     if (isOpen() && opener === event.target && !opener.matches(':hover')) close();
   });
 }
-// END UI TOOLTIP

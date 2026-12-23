@@ -1,5 +1,5 @@
-import { showToast } from '../ui/fullscreen-toast.js';
-import { isFullscreenMode } from '../ui/placement.js';
+import { announceEvent } from '../core/events.js';
+import { isFullscreenMode } from '../ui/viewport.js';
 
 // FRAME LINK: which frame presents which, and the commands between them. The top panel presents a player that lives in
 // a frame ("presentation"); that frame is the "source". Every part may read these values; only this part changes them.
@@ -48,14 +48,13 @@ export function resetFrameLink(retire) {
 export function remoteControl(name, value) {
   if (!frameProtocol || !remotePresentation || !remotePresentationSession) return Promise.resolve({ ok: false, code: 'stale' });
   const command = frameProtocol.cleanCommand({ name, value, owner: remotePresentation.owner, revision: remotePresentation.revision });
-  if (!command) { showToast('Gömülü oynatıcı bu isteği desteklemiyor.'); return Promise.resolve({ ok: false, code: 'unsupported' }); }
+  if (!command) { announceEvent('remoteCommandFailed', 'Gömülü oynatıcı bu isteği desteklemiyor.'); return Promise.resolve({ ok: false, code: 'unsupported' }); }
   const id = remoteRequestId = (remoteRequestId + 1) % 2147483647, session = remotePresentationSession;
   return new Promise(resolve => {
     const timer = setTimeout(() => {
-      remoteRequests.delete(id); showToast('Gömülü oynatıcı yanıt vermedi.'); resolve({ ok: false, code: 'timeout' });
+      remoteRequests.delete(id); announceEvent('remoteCommandFailed', 'Gömülü oynatıcı yanıt vermedi.'); resolve({ ok: false, code: 'timeout' });
     }, name === 'report' ? 10000 : 5000);
     remoteRequests.set(id, { owner: command.owner, session, name, resolve, timer });
     window.postMessage({ type: 'PVC_REMOTE_COMMAND', payload: { session, id, command } }, '*');
   });
 }
-// END FRAME LINK

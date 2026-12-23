@@ -1,23 +1,16 @@
 import { announceEvent } from '../core/events.js';
 import { setUiMarkup, setUiText, setUiWaiting } from '../ui/messages.js';
-import { adapterTip, setUiTipStop } from '../ui/tooltip.js';
-import { currentActiveAdapterName, setActiveAdapterName, userForcedAdapterName } from '../core/state.js';
 import { customSubtitleCues } from '../subtitles/state.js';
 import { postHudSignal, remoteFullscreen, remotePresentation, remoteSourceActive, remoteSourceSession } from '../frames/link.js';
-import { activeDrmState, updateDrmHudBadge } from '../media/drm.js';
+import { updateDrmHudBadge } from '../media/drm.js';
 import { controlledVideo, findVideoAndPlayer, getMediaCandidates } from '../media/discovery.js';
-import { getNativeQualityMenuOptions } from '../players/native-menu.js';
-import { GenericAdapter } from '../players/shaka-dash-generic.js';
-import { ALL_ADAPTERS } from '../players/registry.js';
-import {
-  cachedDiscoveredQualities, getQualitySourceKey, observeQualityVideo, pendingQualityLabel, qualityChoiceBindings,
-  qualityControlState, qualityMediaEpochs, readVideoJsPlaylistMapping, resetQualityContext, setDiscoveredQualities
-} from './context.js';
+import { pendingQualityLabel, qualityControlState } from './context.js';
+import { updateCollapsedSummaryBar } from './summary-bar.js';
+import { getActiveAdapter, updateAdapterHudBadge } from './adapter.js';
 import { adLifecycle, adoptMediaVolumeOutsideAds } from '../features/ads.js';
 import { updatePipButtonsState } from '../features/pip.js';
 import { applyVideoFiltersToElement } from '../features/filters.js';
 import { renderCustomSubtitleCue } from '../subtitles/overlay.js';
-import { targetEnforcedPlaybackRate } from '../media/speed.js';
 import { currentAudioMode, currentAudioVolumePercent, initAudioGraphForVideo } from '../media/audio.js';
 import { renderDynamicQualityButtons, updateQualityVerification } from './control.js';
 import { setNoVideoAlertVisible } from '../ui/placement.js';
@@ -25,7 +18,6 @@ import { setNoVideoAlertVisible } from '../ui/placement.js';
 export let qualityWatchTimer = null;
 export let lastObservedResolution = 'Ölçülüyor...';
 export function setObservedResolution(text) { lastObservedResolution = text; }
-export let adapterHealthStatus = 'healthy';
 let localVideoSeen = false, localSearchAfterLoss = false;
 export function forgetLocalVideoSearch() { localVideoSeen = false; localSearchAfterLoss = false; }
 export function startQualityWatch() {
@@ -81,122 +73,6 @@ export function updateVideoTargetControls() {
   }
   const index = candidates.findIndex(item => item.video === controlledVideo);
   select.value = index >= 0 ? String(index) : 'auto';
-}
-
-function probeAdapterHealth(adapter, video, player) {
-  if (!adapter) return false;
-  try {
-    if (!video && adapter.tier !== 3) return false;
-    if (typeof adapter.getQualities === 'function') {
-      const qList = adapter.getQualities(video, player);
-      if (!Array.isArray(qList)) return false;
-    }
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-function resolveCascadeAdapter(video, player) {
-  if (!video) {
-    setActiveAdapterName(GenericAdapter.name);
-    adapterHealthStatus = 'failed';
-    updateAdapterHudBadge(GenericAdapter);
-    return GenericAdapter;
-  }
-  if (userForcedAdapterName) {
-    const forced = ALL_ADAPTERS.find(a => a.name === userForcedAdapterName);
-    if (forced && forced.matches(video, player) && probeAdapterHealth(forced, video, player)) {
-      setActiveAdapterName(forced.name);
-      adapterHealthStatus = 'healthy';
-      updateAdapterHudBadge(forced);
-      return forced;
-    }
-  }
-
-  for (const tierLevel of [1, 2]) {
-    const tierAdapters = ALL_ADAPTERS.filter(a => a.tier === tierLevel);
-    for (const a of tierAdapters) {
-      if (a.matches(video, player) && probeAdapterHealth(a, video, player)) {
-        setActiveAdapterName(a.name);
-        adapterHealthStatus = 'healthy';
-        updateAdapterHudBadge(a);
-        return a;
-      }
-    }
-  }
-
-  setActiveAdapterName(GenericAdapter.name);
-  adapterHealthStatus = video ? 'healthy' : 'failed';
-  updateAdapterHudBadge(GenericAdapter);
-  return GenericAdapter;
-}
-
-export function getActiveAdapter(video, player) {
-  const adapter = resolveCascadeAdapter(video, player);
-  resetQualityContext(video, player, adapter);
-  return adapter;
-}
-
-function updateAdapterHudBadge(adapter) {
-  const badge = document.getElementById('pvc-active-adapter-badge');
-  if (badge && adapter) {
-    const tierTag = adapter.tier ? `Tier ${adapter.tier}` : 'Tier 3';
-    setUiText(badge, `${adapter.name} (${tierTag})`);
-    setUiTipStop(badge, adapterTip(adapter.name));
-  }
-  updateCollapsedSummaryBar();
-}
-
-export function discoverStreamQualities(selection = findVideoAndPlayer()) {
-  const { video, player } = selection;
-  observeQualityVideo(video);
-  const adapter = getActiveAdapter(video, player);
-
-  setDiscoveredQualities([]);
-  if (video && typeof adapter.getQualities === 'function') {
-    try {
-      const found = adapter.getQualities(video, player);
-      if (found && found.length > 0) {
-        setDiscoveredQualities(found);
-      }
-    } catch (e) {}
-  }
-
-  if (video && adapter !== GenericAdapter) {
-    const menu = getNativeQualityMenuOptions(video);
-    const menuHeights = new Set(menu.map(item => item.height));
-    // Keep separately declared source menu choices even if this HLS manifest exposes one level.
-    setDiscoveredQualities([...menu, ...cachedDiscoveredQualities.filter(item => !menuHeights.has(item.height)
-      && !(menu.length > 0 && item.resolutionSource === 'observed-video'))]);
-  }
-  for (const option of cachedDiscoveredQualities) qualityChoiceBindings.set(option, {
-    video, player, source: getQualitySourceKey(video, player), epoch: qualityMediaEpochs.get(video) || 0, generation: qualityControlState.generation
-  });
-  qualityControlState.playlistMapping = ['VideoJsAdapter', 'PuhuTvAdapter'].includes(adapter.name)
-    ? readVideoJsPlaylistMapping(video, player) : 'unknown';
-  return cachedDiscoveredQualities;
-}
-
-// =========================================================================
-// 📊 KÜÇÜLTÜLMÜŞ (MINI-PILL) DETAYLI BİLGİ BARI GÜNCELLEYİCİSİ (MADDE 6)
-// =========================================================================
-export function updateCollapsedSummaryBar() {
-  if (remotePresentation) { announceEvent('remoteViewStale'); return; }
-  const miniRes = document.getElementById('pvc-mini-res-val');
-  const miniSpeed = document.getElementById('pvc-mini-speed-val');
-  const miniVol = document.getElementById('pvc-mini-vol-val');
-  const miniAdapter = document.getElementById('pvc-mini-adapter-val');
-
-  const { video } = findVideoAndPlayer();
-  const shortRes = (video && video.videoHeight > 0) ? `${video.videoHeight}p` : '---';
-  if (miniRes) setUiText(miniRes, `${shortRes}`);
-  if (miniSpeed) setUiText(miniSpeed, `${targetEnforcedPlaybackRate}x`);
-  if (miniVol) setUiText(miniVol, `%${currentAudioVolumePercent} (${currentAudioMode === 'mono' ? 'M' : 'S'})`);
-  if (miniAdapter) {
-    setUiText(miniAdapter, currentActiveAdapterName.replace('Adapter', ''));
-    const miniDrm = document.getElementById('pvc-mini-drm-icon'); if (miniDrm) miniDrm.style.display = activeDrmState.isDrm ? 'inline-flex' : 'none';
-  }
 }
 
 // An open top panel that loses its video on a page transition must look in frames again;

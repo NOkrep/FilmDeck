@@ -2,7 +2,6 @@ import { setUiMarkup } from '../ui/messages.js';
 import { findVideoJsPlayer } from '../players/libraries.js';
 import { diagnosticNumber } from '../report/log.js';
 import { GenericAdapter } from '../players/shaka-dash-generic.js';
-import { pendingTimeoutTimer } from './control.js';
 
 export let activeForcedQualityId = '';
 export let activeForcedQualityLabel = '';
@@ -16,6 +15,9 @@ export const qualityControlState = { context: null, request: null, generation: 0
 export const qualityMediaEpochs = new WeakMap();
 const qualityObservedVideos = new WeakSet();
 export const qualityChoiceBindings = new WeakMap();
+let pendingTimeoutTimer = null; // Ends the wait for a requested quality.
+export function stopQualityWait() { clearTimeout(pendingTimeoutTimer); }
+export function startQualityWait(expire) { stopQualityWait(); pendingTimeoutTimer = setTimeout(expire, 12000); }
 export function getQualitySourceKey(video, player) {
   return typeof player?.url === 'string' ? player.url : video?.currentSrc || video?.src || '';
 }
@@ -33,7 +35,7 @@ export function qualityContextMatches(video, player, context = qualityControlSta
 }
 export function resetQualityContext(video, player, adapter) {
   if (qualityContextMatches(video, player) && qualityControlState.context.adapter === adapter) return;
-  clearTimeout(pendingTimeoutTimer);
+  stopQualityWait();
   const pending = qualityControlState.request;
   const expectedSwitch = video && pending?.video === video && ['native-menu', 'vjs-resolution-switcher'].includes(pending.qualityApi)
     && performance.now() - pending.started < 12000 && ['pending', 'rendition-confirmed'].includes(pending.status);
@@ -81,4 +83,3 @@ export function readQualityDiagnostics(video, player) {
     cachedCount: current ? cachedDiscoveredQualities.length : 0,
     menuCount: current ? cachedDiscoveredQualities.filter(item => item.qualityApi === 'native-menu').length : 0 };
 }
-// END QUALITY CONTEXT

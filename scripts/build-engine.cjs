@@ -24,9 +24,9 @@ function engineFiles(root) {
 const isPart = file => file.name !== ENTRY && !file.name.startsWith(SHELL);
 const engineParts = root => engineFiles(root).filter(isPart);
 
-// Returns the code, the load order and the import circles. Any other remark of Rollup stops the build.
+// Returns the code and the load order. Any remark of Rollup stops the build, for example two parts that import each other.
 async function bundleEngine(files) {
-  const texts = new Map(files.map(file => [file.name, file.text])), circles = [];
+  const texts = new Map(files.map(file => [file.name, file.text]));
   const bundle = await rollup({
     input:ENTRY, treeshake:false,
     plugins:[{
@@ -34,17 +34,14 @@ async function bundleEngine(files) {
       resolveId:(id, importer) => { const name = importer ? path.posix.join(path.posix.dirname(importer), id) : id; return texts.has(name) ? name : null; },
       load:id => texts.get(id) ?? null
     }],
-    onLog(level, log) {
-      if (log.code === 'CIRCULAR_DEPENDENCY') circles.push(log.ids.map(id => id.slice(SOURCE.length + 1)));
-      else if (level === 'warn') throw Error(log.message);
-    }
+    onLog(level, log) { if (level === 'warn') throw Error(log.message); }
   });
   try {
     const {output} = await bundle.generate({
       format:'iife', strict:false, indent:'  ',
       banner:NOTE + texts.get(`${SHELL}banner.js`), intro:texts.get(`${SHELL}guard.js`)
     });
-    return {code:output[0].code, order:Object.keys(output[0].modules).filter(name => name !== ENTRY), circles};
+    return {code:output[0].code, order:Object.keys(output[0].modules).filter(name => name !== ENTRY)};
   } finally { await bundle.close(); }
 }
 const buildEngine = async root => (await bundleEngine(engineFiles(root))).code;

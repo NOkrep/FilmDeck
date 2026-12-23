@@ -1,7 +1,7 @@
 import { setUiAttribute, setUiMarkup, setUiText } from './messages.js';
-import { hudAccessibility, syncHudPreferences } from './preferences.js';
+import { clampPopupToViewport } from './viewport.js';
+import { hudAccessibility } from './preferences.js';
 import { resetIdleTimer } from './idle.js';
-import { clampPopupToViewport } from './placement.js';
 
 // Palette facts inspected on sevengrid.app, 2026-10-19. No site scripts/assets are bundled.
 // id, family, scheme, background, surface, elevated, border, text, muted, action
@@ -102,7 +102,8 @@ export function setUiTheme(id) {
   if (popup) { resetIdleTimer(popup); clampPopupToViewport(popup); }
   return true;
 }
-export function createThemePicker(settings, popup) {
+// onChoice runs after the user picked a theme.
+export function createThemePicker(settings, popup, onChoice) {
   const details = document.createElement('details'); details.id = 'pvc-themes'; details.className = 'pvc-themes';
   const summary = document.createElement('summary');
   const title = document.createElement('span'); setUiText(title, 'Temalar'); summary.appendChild(title);
@@ -118,7 +119,7 @@ export function createThemePicker(settings, popup) {
     select.appendChild(group);
   }
   label.appendChild(select); details.appendChild(label);
-  select.addEventListener('change', e => { e.stopPropagation(); setUiTheme(select.value); syncHudPreferences(); });
+  select.addEventListener('change', e => { e.stopPropagation(); setUiTheme(select.value); onChoice(); });
   const controls = document.createElement('div'); controls.className = 'pvc-theme-controls';
   for (const [delta, text] of [[-1, 'Önceki'], [1, 'Sonraki']]) {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'pvc-action-btn';
@@ -126,7 +127,7 @@ export function createThemePicker(settings, popup) {
     button.addEventListener('click', e => {
       e.stopPropagation(); const index = UI_THEMES.findIndex(theme => theme.id === currentUiThemeId);
       setUiTheme(UI_THEMES[(index + delta + UI_THEMES.length) % UI_THEMES.length].id);
-      syncHudPreferences();
+      onChoice();
     }); controls.appendChild(button);
   }
   const position = document.createElement('span'); position.id = 'pvc-theme-position'; position.setAttribute('aria-live', 'polite'); controls.appendChild(position);
@@ -142,7 +143,6 @@ export function createThemePicker(settings, popup) {
   details.addEventListener('toggle', () => { resetIdleTimer(popup); clampPopupToViewport(popup); });
   updateThemeControls();
 }
-// END UI THEMES
 
 // Adapted from a user-selected MIT component; see THIRD_PARTY_NOTICES.md.
 export function decorateUiComponents(root) {
@@ -154,4 +154,3 @@ export function decorateUiComponents(root) {
     checkbox.after(visual);
   }
 }
-// END UI COMPONENTS

@@ -1,5 +1,6 @@
 import { EXTENSION_VERSION } from './intro.js';
 import { setUiText } from '../ui/messages.js';
+import { clampPopupToViewport, isFullscreenMode } from '../ui/viewport.js';
 import { resetIdleTimer } from '../ui/idle.js';
 import { frameProtocol, postHudSignal, remotePresentation, remoteSourceSession } from '../frames/link.js';
 import { clearRemoteSession } from '../frames/remote.js';
@@ -7,11 +8,11 @@ import { showToast, syncFullscreenElements } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { adLifecycle, adoptMediaVolumeOutsideAds } from '../features/ads.js';
 import { clearFrameLossOffer } from '../features/frame-loss.js';
-import { forgetLocalVideoSearch, monitorVideoResolution, startQualityWatch, updateRealtimeResolutionBadge } from '../quality/watch.js';
 import { targetEnforcedPlaybackRate } from '../media/speed.js';
 import { initAudioGraphForVideo } from '../media/audio.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
-import { clampPopupToViewport, isFullscreenMode, resetPopupToDefaultPosition } from '../ui/placement.js';
+import { forgetLocalVideoSearch, monitorVideoResolution, startQualityWatch, updateRealtimeResolutionBadge } from '../quality/watch.js';
+import { resetPopupToDefaultPosition } from '../ui/placement.js';
 import { buildPvcPopup } from '../panel/build.js';
 
 // The one way to show the panel, for both a first click (PVC_OPEN_POPUP) and a toggle. It reads the media's own

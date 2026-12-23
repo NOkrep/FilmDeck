@@ -20,4 +20,5 @@ export function setSubtitleTiming({ offset = subtitleOffsetMs, drift = subtitleD
 export function resetSubtitleTiming() { setSubtitleTiming({ offset: 0, drift: null, syncPoint: null }); }
 export function setSubtitleVisible(on) { subtitleOverlayEnabled = on; }
 export function setSubtitleRenderStatus(status) { subtitleRenderStatus = status; }
-// END SUBTITLE STATE
+// How the line looks. setSubtitleAppearance in subtitles/parse-look checks and applies one value.
+export const subtitleAppearance = { fontSize: 20, bottom: 8, background: 82, color: 'white' };

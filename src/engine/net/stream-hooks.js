@@ -1,7 +1,6 @@
-import { targetPuhuSmilLevel } from '../core/state.js';
+import { targetNowBvrBandwidth, targetPuhuSmilLevel, targetTrtQualitySuffix } from '../core/state.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { activeDrmState } from '../media/drm.js';
-import { targetNowBvrBandwidth, targetTrtQualitySuffix } from '../players/now-trt.js';
 
 export let lastCapturedDygApiUrl = '';
 // =========================================================================

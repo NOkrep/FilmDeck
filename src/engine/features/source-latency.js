@@ -267,7 +267,6 @@ export const sourceMeter = createSourceMeter({
   changed: () => announceEvent('sourcesChanged')
 });
 window.addEventListener('pagehide', () => sourceMeter.stop());
-// END SOURCE LATENCY
 
 export let lastPingStatus = 'not-tested';
 // Manuel ölçüm: yalnızca HEAD, kimlik bilgisi/referrer yok, GET fallback yok. Yalnız kullanıcı isteğiyle çağrılır.

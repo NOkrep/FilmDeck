@@ -4,10 +4,10 @@ import { remoteControl, remotePresentation } from '../frames/link.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer, setControlledVideo } from '../media/discovery.js';
 import { answerFrameLoss } from '../features/frame-loss.js';
+import { renderDynamicQualityButtons } from '../quality/control.js';
 import {
   lastObservedResolution, monitorVideoResolution, updateRealtimeResolutionBadge, updateVideoTargetControls
 } from '../quality/watch.js';
-import { renderDynamicQualityButtons } from '../quality/control.js';
 import { reportAnonymousError, showAdapterPickerModal, showDrmInfoModal } from '../ui/dialogs.js';
 
 // Rows above the sections: resolution, adapter, video target, DRM, frame loss, no video.

@@ -9,9 +9,13 @@ const engineListeners = new Map([
   'frameStateChanged',    // Something the top panel shows about a player in a frame.
   'remoteStateShown',     // The top panel has drawn a frame's state; the detail is that state.
   'remoteSourceOpened',   // The top panel now presents this frame's player.
+  'remoteCommandFailed',  // The player's frame refused a command or did not answer; the detail is the text for the user.
   'remoteViewStale', 'remoteQualitiesStale', 'remoteTargetsStale', // What the top panel shows of a frame may be out of date.
   'hotkeysChanged', 'subtitleDriftChanged',
+  'toolbarStale',         // The toolbar may show old values.
+  'sharedControlsMoved',  // The loop or source controls moved between the toolbar and Easy-read.
   'layoutChanged',        // The other frame chose the toolbar or Easy-read.
+  'qualityChosen',        // The user picked a quality in the panel's list.
   'mediaTracksStale',     // The player may list other audio or subtitle tracks than the panel shows.
   'mediaTrackChosen',
   'toastCreated',         // The detail is the message element, not yet on the page.
@@ -26,4 +30,3 @@ function engineListenersOf(name) {
 }
 export function onEngineEvent(name, ...listeners) { engineListenersOf(name).push(...listeners); }
 export function announceEvent(name, detail) { for (const listener of engineListenersOf(name)) listener(detail); }
-// END ENGINE EVENTS

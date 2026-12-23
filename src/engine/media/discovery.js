@@ -5,7 +5,6 @@ import {
 } from '../players/libraries.js';
 import { activeDrmState, detectDrmStatus } from './drm.js';
 import { releaseDetachedKickHandlers } from '../players/kick.js';
-import { releaseDetachedAudioSources } from './audio.js';
 
 export let isMediaInShadowDom = false;
 // =========================================================================
@@ -97,11 +96,9 @@ if (typeof MutationObserver === 'function') {
 }
 document.addEventListener('playing', invalidateMediaDiscovery, true);
 document.addEventListener('loadedmetadata', invalidateMediaDiscovery, true);
-// END MEDIA DISCOVERY CACHE
 
-// Higher parts let go of a removed video on 'pageMediaChanged'.
+// The other parts let go of a removed video on 'pageMediaChanged'.
 function releaseDetachedMediaState() {
-  releaseDetachedAudioSources();
   mediaDiscoveryCache.candidates = mediaDiscoveryCache.candidates.filter(item => item.video.isConnected !== false);
   if (controlledVideo?.isConnected === false) controlledVideo = null;
   const select = document.getElementById('pvc-video-target');

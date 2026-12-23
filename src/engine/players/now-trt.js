@@ -1,4 +1,4 @@
-import { HOSTNAME } from '../core/state.js';
+import { HOSTNAME, requestNowBvrBandwidth, requestTrtQualitySuffix } from '../core/state.js';
 import { lastCapturedTrtStreamUrl } from '../net/stream-hooks.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { detectDrmStatus } from '../media/drm.js';
@@ -6,9 +6,6 @@ import { HlsJsAdapter } from './hls-youtube.js';
 import { VideoJsAdapter } from './videojs.js';
 import { ShakaPlayerAdapter } from './shaka-dash-generic.js';
 
-// Read by the request hook in net/stream-hooks.
-export let targetNowBvrBandwidth = null;
-export let targetTrtQualitySuffix = null;
 export const NowTvAdapter = {
   name: 'NowTvAdapter',
   matches(video) {
@@ -23,7 +20,7 @@ export const NowTvAdapter = {
     ];
   },
   applyQuality(targetItem) {
-    targetNowBvrBandwidth = targetItem.isBoost ? (targetItem.bitrate || 12000000) : null;
+    requestNowBvrBandwidth(targetItem.isBoost ? (targetItem.bitrate || 12000000) : null);
     showToast(`Now TV: ${targetItem.label}`);
     return true;
   }
@@ -62,12 +59,12 @@ export const TrtAdapter = {
     const providers = { shaka_: ShakaPlayerAdapter, hls_: HlsJsAdapter, vjs_: VideoJsAdapter };
     for (const [prefix, adapter] of Object.entries(providers)) {
       if (String(targetItem.id).startsWith(prefix)) {
-        targetTrtQualitySuffix = null;
+        requestTrtQualitySuffix(null);
         return adapter.applyQuality(targetItem, video, player);
       }
     }
     if (!this.getQualities(video, player).some(item => item.id === targetItem.id)) return false;
-    if (targetItem.suffix) targetTrtQualitySuffix = targetItem.suffix;
+    if (targetItem.suffix) requestTrtQualitySuffix(targetItem.suffix);
     if (video && video.currentTime > 0) {
       try { video.currentTime = Math.max(0, video.currentTime + 0.001); } catch (e) {}
     }

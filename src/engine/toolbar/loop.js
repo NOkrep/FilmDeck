@@ -1,6 +1,6 @@
 import { setUiText } from '../ui/messages.js';
-import { setUiTip } from '../ui/tooltip.js';
 import { toolbarShown } from '../ui/preferences.js';
+import { setUiTip } from '../ui/tooltip.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
@@ -10,6 +10,7 @@ import { closeToolbarPopover, easyReadShown, toolbarOpenPopover } from './layout
 // LOOP CONTROLS (Y4): the chip after Seek and its popover. The frame that owns the video runs the engine;
 // a presenting top panel only sends commands and shows the frame's numbers.
 let loopDrag = null, remoteLoopNotice = { owner: '', id: 0 };
+// A moved handle loses its pointer, so its release would never arrive.
 export function dropLoopDrag() { loopDrag = null; }
 export function loopCommand(op, value = 0) {
   if (remotePresentation) { remoteControl('loop', { op, value }); return; }
@@ -120,4 +121,3 @@ export function bindLoopBar(bar) {
     });
   }
 }
-// END LOOP CONTROLS

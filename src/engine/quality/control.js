@@ -15,11 +15,10 @@ import { KickAdapter } from '../players/kick.js';
 import { refreshVideoJsBufferedQuality } from '../players/videojs.js';
 import {
   activeForcedQualityId, activeForcedQualityLabel, getQualitySourceKey, qualityChoiceBindings, qualityContextMatches,
-  qualityControlState, qualityMediaEpochs, setForcedQuality, setPendingQualityLabel
+  qualityControlState, qualityMediaEpochs, setForcedQuality, setPendingQualityLabel, startQualityWait, stopQualityWait
 } from './context.js';
-import { discoverStreamQualities, getActiveAdapter, updateRealtimeResolutionBadge } from './watch.js';
+import { discoverStreamQualities, getActiveAdapter } from './adapter.js';
 
-export let pendingTimeoutTimer = null;
 // =========================================================================
 // ⌨️ İZOLE KLAVYE KISAYOLLARI MOTORU (STATELESS KEYBINDINGS - MADDE 1)
 // =========================================================================
@@ -46,7 +45,7 @@ export function requestQuality(chosen, video, player) {
     return false;
   }
   chosen = liveChoice;
-  clearTimeout(pendingTimeoutTimer); setPendingQualityLabel('');
+  stopQualityWait(); setPendingQualityLabel('');
   addDiagnosticLog('INFO', 'QUALITY_REQUESTED', { height: chosen.height });
   qualityControlState.request = { video, id: chosen.id, height: chosen.height || 0, choice: chosen,
     qualityApi: chosen.qualityApi || '', status: 'pending', started: performance.now(), decodedMatch: false, renditionMatch: null };
@@ -63,12 +62,11 @@ export function requestQuality(chosen, video, player) {
   }
   setForcedQuality(chosen.id, chosen.label);
   setPendingQualityLabel(chosen.label);
-  clearTimeout(pendingTimeoutTimer);
   const request = qualityControlState.request;
-  pendingTimeoutTimer = setTimeout(() => {
+  startQualityWait(() => {
     if (qualityControlState.request !== request) return;
     updateQualityVerification(video, findVideoAndPlayer().player, true);
-  }, 12000);
+  });
   updateQualityVerification(video, player);
   return true;
 }
@@ -119,7 +117,7 @@ export function updateQualityVerification(video, player, expired = false) {
     : expired || performance.now() - request.started >= 12000 ? 'timed-out'
     : rendition === true ? 'rendition-confirmed' : 'pending';
   if (request.status === 'confirmed' || request.status === 'decoded-match' || request.status === 'timed-out') {
-    setPendingQualityLabel(''); clearTimeout(pendingTimeoutTimer);
+    setPendingQualityLabel(''); stopQualityWait();
   }
   updateQualityStatusText(video);
 }
@@ -221,7 +219,7 @@ export function renderDynamicQualityButtons() {
       const { video, player } = findVideoAndPlayer();
       requestQuality(q, video, player);
       renderDynamicQualityButtons();
-      updateRealtimeResolutionBadge();
+      announceEvent('qualityChosen');
     };
 
     container.appendChild(btn);

@@ -1,15 +1,16 @@
 import { EXTENSION_VERSION } from '../core/intro.js';
 import { localizeUi, setUiMarkup, setUiText, uiIcon, uiLabel, uiLanguage, uiText } from './messages.js';
 import { decorateUiComponents } from './themes.js';
-import { applyUiAccessibility } from './preferences.js';
 import { forceAdapter, GITHUB_REPO_URL, HOSTNAME, userForcedAdapterName } from '../core/state.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
+import { applyUiAccessibility } from './accessibility.js';
 import { getActiveContainer, showToast } from './fullscreen-toast.js';
 import { detectDrmStatus } from '../media/drm.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { ALL_ADAPTERS } from '../players/registry.js';
-import { getActiveAdapter, updateRealtimeResolutionBadge } from '../quality/watch.js';
+import { getActiveAdapter } from '../quality/adapter.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
+import { updateRealtimeResolutionBadge } from '../quality/watch.js';
 import {
   buildDiagnosticPayload, DIAGNOSTIC_PLATFORMS, diagnosticChoice, diagnosticPagePlatform, diagnosticPlatform
 } from '../report/payload.js';

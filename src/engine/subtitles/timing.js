@@ -100,7 +100,6 @@ export function updateSubtitleExplanation(video) {
   if (text) setUiText(line, text);
   line.hidden = !text;
 }
-// END SUBTITLE EXPLANATION
 
 // SUBTITLE LINES: "now this line" reads cue text, so it lives apart from the explanation, which never does.
 // Lines are shown only in the panel; they never reach a report, a tooltip or the frame bridge state.
@@ -125,4 +124,3 @@ export function findSubtitleLines(cues, query, clock, limit = 40) {
   const start = Math.max(0, Math.min(index - 5, cues.length - 10));
   return cues.slice(start, start + 10);
 }
-// END SUBTITLE LINES

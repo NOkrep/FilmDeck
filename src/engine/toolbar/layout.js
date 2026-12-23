@@ -1,20 +1,20 @@
+import { announceEvent } from '../core/events.js';
 import { setUiMarkup, setUiText, uiIcon, uiLabel, uiText, uiWaiting } from '../ui/messages.js';
+import { clampPopupToViewport, EDGE_MARGIN, visibleViewport } from '../ui/viewport.js';
+import { chooseHudLayout, hudLayout, setToolbarShown, toolbarShown } from '../ui/preferences.js';
+import { resetIdleTimer } from '../ui/idle.js';
 import { UI_ROOT_IDS } from '../ui/themes.js';
 import { setUiTip } from '../ui/tooltip.js';
-import {
-  applyUiAccessibility, chooseHudLayout, hudLayout, setToolbarShown, syncHudPreferences, toolbarShown,
-  updateTextScaleControls
-} from '../ui/preferences.js';
-import { resetIdleTimer } from '../ui/idle.js';
+import { applyUiAccessibility, syncHudPreferences, updateTextScaleControls } from '../ui/accessibility.js';
 import { hudCollapsed } from '../frames/remote.js';
 import { LOOP_QUICK_SECONDS } from '../features/loop.js';
 import { renderSubtitleLines } from '../subtitles/overlay.js';
-import { clampPopupToViewport, EDGE_MARGIN, visibleViewport } from '../ui/placement.js';
-import { dropLoopDrag } from './loop.js';
-import { syncToolbar, toolbarBrandHeld } from './setup.js';
 
 export let toolbarGroup = 'player', toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
 export let toolbarOpenPopover = null; // { panel, anchor } of the open popover
+// While the name is held or dragged, its bubble stays closed.
+let toolbarBrandHeld = false;
+export function holdToolbarBrand(held) { toolbarBrandHeld = held; }
 export function rememberToolbarWidth(width) { toolbarWidthCache = width; }
 // =========================================================================
 // COMPACT TOOLBAR (preview, TOOLBAR_REDESIGN.md). It lives inside the panel root, so placement,
@@ -22,7 +22,6 @@ export function rememberToolbarWidth(width) { toolbarWidthCache = width; }
 // Controls call the same functions as the classic panel; shown values are read back from the
 // classic panel, which stays the one place where state is rendered.
 // =========================================================================
-// BEGIN TOOLBAR GEOMETRY
 export const TOOLBAR_SEEK_STEPS = [5, 10, 30, 60];
 export const TOOLBAR_SUBTITLE_STEPS = [50, 100, 250, 500, 1000];
 const TOOLBAR_FIT_HYSTERESIS = 48;
@@ -47,7 +46,6 @@ export function toolbarGroupAfter(groups, current, direction) {
   const index = Math.max(0, groups.indexOf(current));
   return groups[(index + direction + groups.length) % groups.length];
 }
-// END TOOLBAR GEOMETRY
 
 export const TOOLBAR_GROUP_IDS = ['player', 'subtitles', 'settings', 'accessibility'];
 // Shown while the stream is DRM-protected: the strip's shield plus a shield on each control DRM limits.
@@ -264,7 +262,7 @@ function visibleToolbarStrip() {
 }
 export function scheduleToolbarSync() {
   if (toolbarSyncFrame) return;
-  toolbarSyncFrame = requestAnimationFrame(() => { toolbarSyncFrame = 0; syncToolbar(); });
+  toolbarSyncFrame = requestAnimationFrame(() => { toolbarSyncFrame = 0; announceEvent('toolbarStale'); });
 }
 export function updateToolbarSide() {
   const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
@@ -340,7 +338,7 @@ export function openToolbarPopover(name) {
   toolbarOpenPopover = { panel, anchor };
   panel.hidden = false; anchor.setAttribute('aria-expanded', 'true'); toolbarPopoverFrame(anchor).classList.add('pvc-tb-open');
   if (name === 'subtiming') renderSubtitleLines(document.getElementById('pvc-tb-sub-lines'), document.getElementById('pvc-tb-sub-line-search')?.value || '');
-  syncToolbar(); placeToolbarPopover();
+  announceEvent('toolbarStale'); placeToolbarPopover();
   document.addEventListener('pointerdown', onToolbarOutsidePointer, true);
 }
 export function showToolbarBubble(show) {
@@ -406,8 +404,8 @@ function placeSharedControls(inToolbar) {
     if (!panel || !host) continue;
     const nodes = [...(inToolbar ? host : panel).children].filter(node => !node.classList.contains('pvc-tb-help-title'));
     if (!nodes.length) continue;
-    dropLoopDrag(); // A moved handle loses its pointer, so its release would never arrive.
     (inToolbar ? panel : host).append(...nodes);
+    announceEvent('sharedControlsMoved');
   }
 }
 // Whether the user can see these controls now: an open popover, or an open section of a visible Easy-read panel.
@@ -452,7 +450,7 @@ export function applyToolbarLayout() {
   updateTextScaleControls();
   if (popup.style.display !== 'none') clampPopupToViewport(popup);
   if (show) {
-    syncToolbar(); updateToolbarSide(); placeToolbarPopover();
+    announceEvent('toolbarStale'); updateToolbarSide(); placeToolbarPopover();
     // A toast shown just before the switch (e.g. "FilmDeck active") moves under the bar too.
     const toast = document.getElementById('pvc-quick-toast');
     if (toast) placeToastUnderToolbar(toast);

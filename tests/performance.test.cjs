@@ -14,7 +14,7 @@ test('filter measurement rejects mismatched or stalled windows but keeps genuine
 });
 const { loadEngine } = require('./engine.cjs');
 const picture = loadEngine('features/filters'), discovery = loadEngine('media/discovery'), selection = loadEngine('media/discovery', 'players/libraries'),
-  placement = loadEngine('ui/placement'), watch = loadEngine('quality/watch');
+  viewport = loadEngine('ui/viewport'), watch = loadEngine('quality/watch');
 function mediaStyle(value = '', priority = '') {
   const properties = new Map(value ? [['filter', { value, priority }]] : []), writes = [];
   return {
@@ -190,7 +190,7 @@ test('discovery observer ignores HUD and filter style changes, but invalidates a
 test('normal-mode viewport clamp preserves horizontal placement instead of locking to the right rail', () => {
   const style = mediaStyle();
   const popup = { style, getBoundingClientRect: () => ({ left: 100, top: 60, width: 320, height: 200 }) };
-  const { run } = placement.start({ popup, window: { innerWidth: 1200, innerHeight: 800, addEventListener() {} }, document: {} });
+  const { run } = viewport.start({ popup, window: { innerWidth: 1200, innerHeight: 800, addEventListener() {} }, document: {} });
   run('clampPopupToViewport(popup)');
   assert.equal(style.getPropertyValue('left'), '100px'); assert.equal(style.getPropertyValue('right'), 'auto');
 });

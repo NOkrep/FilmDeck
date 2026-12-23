@@ -1,12 +1,12 @@
 import { EXTENSION_VERSION, FILMDECK_LOGO_URL, NOK_LOGO_URL } from '../core/intro.js';
 import { localizeUi, setUiLanguage, setUiMarkup, uiIcon, uiLabel, uiLanguage } from '../ui/messages.js';
+import { clampPopupToViewport } from '../ui/viewport.js';
 import { resetIdleTimer } from '../ui/idle.js';
 import { postHudSignal, remoteControl, remotePresentation, remoteSourceSession } from '../frames/link.js';
 import { clearRemoteSession, hudCollapsed, publishRemoteSourceState, setHudCollapsed } from '../frames/remote.js';
-import { updateRealtimeResolutionBadge } from '../quality/watch.js';
 import { togglePictureInPicture } from '../features/pip.js';
 import { seekBy, togglePlayback } from '../media/audio.js';
-import { clampPopupToViewport } from '../ui/placement.js';
+import { updateRealtimeResolutionBadge } from '../quality/watch.js';
 
 // Panel header: brand, language row and the summary bar of the collapsed panel.
 export function panelHeaderMarkup() {
