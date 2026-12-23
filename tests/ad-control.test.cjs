@@ -1,8 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
-const source = readFileSync(require('node:path').join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 function section(from, to) { return source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))); }
 function harness(extra = {}) {
   const logs = [], calls = [];

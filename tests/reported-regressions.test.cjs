@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'..','injected.js'),'utf8');
+const vm=require('node:vm');
+const source=require('./engine-source.cjs').engineSource();
 function section(from,to){const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a);return source.slice(a,b);}
 
 test('initial open continues iframe discovery when the local video has no metadata',()=>{

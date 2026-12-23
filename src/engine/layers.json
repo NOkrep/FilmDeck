@@ -7,9 +7,15 @@
     {"about":"Quality, ads, loop, sources, tracks, PiP, filters, subtitles","parts":["quality/*","features/*","subtitles/*"]},
     {"about":"Players in other frames, report text","parts":["frames/remote","report/payload"]},
     {"about":"Toolbar and dialogs","parts":["toolbar/*","ui/dialogs"]},
-    {"about":"Panel, keyboard shortcuts, opening and closing","parts":["panel/*","frames/panel","core/hotkeys","core/page-messages","core/event-listeners","core/boot"]}
+    {"about":"Panel, keyboard shortcuts, opening and closing","parts":["panel/*","frames/panel","core/hotkeys","core/page-messages","core/event-listeners","core/boot","core/ready"]}
   ],
-  "localNames": {"players/videojs": ["sourceLabel"]},
-  "upwardLinks": {},
-  "outsideWrites": {}
+  "browserNames": [
+    "AbortController", "Array", "ArrayBuffer", "Boolean", "Date", "Error", "Event", "FileReader", "FinalizationRegistry",
+    "HTMLMediaElement", "Infinity", "Intl", "JSON", "Map", "Math", "MouseEvent", "MutationObserver", "NaN",
+    "Number", "Object", "PointerEvent", "Promise", "RegExp", "Request", "Set", "String", "TextDecoder", "URL",
+    "Uint8Array", "WeakMap", "WeakRef", "WeakSet", "XMLHttpRequest", "cancelAnimationFrame", "clearInterval",
+    "clearTimeout", "console", "document", "encodeURIComponent", "fetch", "getComputedStyle", "globalThis",
+    "location", "navigator", "parseFloat", "parseInt", "performance", "requestAnimationFrame", "setInterval",
+    "setTimeout", "undefined", "window"
+  ]
 }

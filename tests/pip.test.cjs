@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'..','injected.js'),'utf8');
+const vm=require('node:vm');
+const source=require('./engine-source.cjs').engineSource();
 function harness(){
   const elements=new Map(),timers=new Map(),logs=[],toasts=[];let next=0;
   const document={getElementById:id=>elements.get(id)||null,createElement:()=>({style:{},classList:{toggle(){}},setAttribute(){},

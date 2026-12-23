@@ -1,12 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
 // Subtitle files saved in an old regional code page must read as the same words, not as "Ä±" or "þ".
-const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'injected.js'), 'utf8').replace(/\r\n/g, '\n');
+const source = require('./engine-source.cjs').engineSource();
 const from = source.indexOf('  // SUBTITLE ENCODING'), to = source.indexOf('  // END SUBTITLE ENCODING', from);
 assert.ok(from >= 0 && to > from, 'subtitle encoding section');
 const context = vm.createContext({ TextDecoder, Uint8Array, Set });

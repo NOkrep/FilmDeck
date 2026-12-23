@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const {spawnSync}=require('node:child_process');
-const {checkExtension,versionParts} = require('../scripts/check-extension.cjs');
+const {checkEngine,checkExtension,versionParts} = require('../scripts/check-extension.cjs');
 const {setVersion} = require('../scripts/set-version.cjs');
 const root = path.resolve(__dirname,'..');
 
@@ -89,14 +89,14 @@ test('private and generated paths cannot enter tracked source',()=>{
   for(const file of ['PRIVATE_TEST_NOTES.md','SITE_COMPATIBILITY.md','LOCAL_AGENT_PROCEDURE.md','tests/artifacts/heap.json','dist/package.zip','.env','keys/example.key'])
     assert.throws(()=>checkExtension(root,{trackedFiles:[file]}),/Private or generated/);
 });
-test('version command synchronizes current metadata while preserving Firefox identity',t=>{
+test('version command synchronizes current metadata while preserving Firefox identity',async t=>{
   const dir=fixture(t),identity=JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).browser_specific_settings;
-  setVersion(dir,'0.7.8.1');assert.equal(checkExtension(dir,{tag:'v0.7.8.1'}).version,'0.7.8.1');
+  await setVersion(dir,'0.7.8.1');await checkEngine(dir);assert.equal(checkExtension(dir,{tag:'v0.7.8.1'}).version,'0.7.8.1');
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))).browser_specific_settings,identity);
 });
-test('version command validates all inputs and markers before writing',t=>{
+test('version command validates all inputs and markers before writing',async t=>{
   const dir=fixture(t),file=path.join(dir,'manifest.json'),original=fs.readFileSync(file,'utf8');
-  assert.throws(()=>setVersion(dir,'0.07.8'));assert.equal(fs.readFileSync(file,'utf8'),original);
+  await assert.rejects(setVersion(dir,'0.07.8'));assert.equal(fs.readFileSync(file,'utf8'),original);
   fs.writeFileSync(path.join(dir,'README.md'),'Missing marker');
-  assert.throws(()=>setVersion(dir,'0.7.8'),/nothing written/);assert.equal(fs.readFileSync(file,'utf8'),original);
+  await assert.rejects(setVersion(dir,'0.7.8'),/nothing written/);assert.equal(fs.readFileSync(file,'utf8'),original);
 });

@@ -1,11 +1,9 @@
 // node --test tests/diagnostics.test.cjs (yalnızca Node yerleşik modülleri)
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
 const vm = require('node:vm');
 
-const source = readFileSync(join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 function section(start, end) {
   const from = source.indexOf(start);
   const to = source.indexOf(end, from);

@@ -62,7 +62,7 @@ async function start() {
   if(scale!==1)prefs['layout.css.devPixelsPerPx']=scale.toFixed(1);
   fs.writeFileSync(path.join(profile,'user.js'),Object.entries(prefs).map(([key,value])=>`user_pref(${JSON.stringify(key)},${JSON.stringify(value)});`).join('\n'));
   processHandle=spawn(browserPath,['--headless','--width','1280','--height','800','--no-remote','--new-instance','--profile',profile,'--remote-debugging-port','0','about:blank'],
-    {windowsHide:true,stdio:['ignore','pipe','pipe']});
+    {windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,MOZ_CRASHREPORTER_NO_REPORT:'1'}});
   const endpoint = await new Promise((resolve,reject)=>{
     let output='';const timer=setTimeout(()=>reject(new Error('Firefox BiDi startup timeout: '+output.slice(-2000))),20000);
     processHandle.once('error',error=>{clearTimeout(timer);reject(error);});

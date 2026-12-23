@@ -2,9 +2,9 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const path=require('node:path'),vm=require('node:vm');
-const {engineParts}=require('../scripts/build-engine.cjs');
+const {engineParts}=require('../scripts/build-engine.cjs'),{plainPart}=require('./engine-source.cjs');
 const parts=engineParts(path.resolve(__dirname,'..'));
-const part=name=>parts.find(item=>item.name===`src/engine/${name}.js`).text;
+const part=name=>plainPart(parts.find(item=>item.name===`src/engine/${name}.js`));
 
 function bus(extra={}) {
   const context=vm.createContext(extra);vm.runInContext(part('core/events'),context);

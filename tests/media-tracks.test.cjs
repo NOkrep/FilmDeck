@@ -1,13 +1,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 // D-06: the video's own tracks. Real Hls.js, Video.js and <track> paths run in media-tracks-browser.cjs;
 // here the selection rules run against small fakes, including Shaka, which has no local runtime.
 const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'injected.js'), 'utf8').replace(/\r\n/g, '\n');
+const source = require('./engine-source.cjs').engineSource();
 require(path.join(root, 'frame-protocol.js'));
 const protocol = globalThis.NOkFrameProtocol;
 const { state } = require('./frame-fixtures.cjs');

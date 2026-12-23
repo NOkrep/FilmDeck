@@ -1,6 +1,12 @@
-  // Sections of the settings tab: filters, sources, and the footer below them.
-  function panelFiltersMarkup() {
-    return `
+import { uiIcon, uiLabel } from '../ui/messages.js';
+import { resetIdleTimer } from '../ui/idle.js';
+import { showToast } from '../ui/fullscreen-toast.js';
+import { resetVideoFilters, scheduleVideoFilterUpdate, videoFilterState } from '../features/filters.js';
+import { reportAnonymousError, showPermissionsGuideModal } from '../ui/dialogs.js';
+
+// Sections of the settings tab: filters, sources, and the footer below them.
+export function panelFiltersMarkup() {
+  return `
       <!-- 4. BÖLÜM: Görüntü Filtreleri & Gece Kalkanı (Madde 3) -->
       <div class="pvc-menu-section pvc-section-collapsed" id="pvc-section-filters">
         <div class="pvc-section-header" data-target="pvc-content-filters">
@@ -32,10 +38,10 @@
         </div>
       </div>
 `;
-  }
+}
 
-  function panelSettingsMarkup() {
-    return `
+export function panelSettingsMarkup() {
+  return `
       <div class="pvc-menu-section pvc-section-collapsed" id="pvc-section-sources">
         <div class="pvc-section-header" id="pvc-hdr-sources" data-target="pvc-content-sources">
           <div class="pvc-section-title-wrap">
@@ -57,58 +63,57 @@
         <span id="pvc-footer-brand-text" class="pvc-menu-title">NOk</span>
       </div>
     `;
-  }
+}
 
-  function setupPanelFilters(popup) {
-    const bindFilterSlider = (id, key) => {
-      const el = popup.querySelector(id);
-      if (!el) return;
-      el.addEventListener('input', (e) => {
-        e.stopPropagation();
-        resetIdleTimer(popup);
-        videoFilterState[key] = parseInt(e.target.value, 10);
-        scheduleVideoFilterUpdate();
-      });
-      el.addEventListener('dblclick', (e) => {
-        e.stopPropagation();
-        videoFilterState[key] = 100;
-        scheduleVideoFilterUpdate();
-        showToast('Filtre %100 değerine sıfırlandı');
-      });
-    };
-    bindFilterSlider('#pvc-filter-brightness', 'brightness');
-    bindFilterSlider('#pvc-filter-contrast', 'contrast');
-    bindFilterSlider('#pvc-filter-saturate', 'saturate');
-
-    popup.querySelector('#pvc-btn-night-shield').onclick = (e) => {
+export function setupPanelFilters(popup) {
+  const bindFilterSlider = (id, key) => {
+    const el = popup.querySelector(id);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
       e.stopPropagation();
-      videoFilterState.nightShield = !videoFilterState.nightShield;
+      resetIdleTimer(popup);
+      videoFilterState[key] = parseInt(e.target.value, 10);
       scheduleVideoFilterUpdate();
-      showToast(videoFilterState.nightShield ? 'Gece Kalkanı Aktif' : 'Gece Kalkanı Kapatıldı');
-    };
-
-    popup.querySelector('#pvc-btn-invert-color').onclick = (e) => {
+    });
+    el.addEventListener('dblclick', (e) => {
       e.stopPropagation();
-      videoFilterState.invert = !videoFilterState.invert;
+      videoFilterState[key] = 100;
       scheduleVideoFilterUpdate();
-      showToast(videoFilterState.invert ? 'Ters Renk Modu Aktif' : 'Ters Renk Kapatıldı');
-    };
+      showToast('Filtre %100 değerine sıfırlandı');
+    });
+  };
+  bindFilterSlider('#pvc-filter-brightness', 'brightness');
+  bindFilterSlider('#pvc-filter-contrast', 'contrast');
+  bindFilterSlider('#pvc-filter-saturate', 'saturate');
 
-    popup.querySelector('#pvc-btn-reset-filters').onclick = (e) => {
-      e.stopPropagation();
-      resetVideoFilters();
-    };
-  }
+  popup.querySelector('#pvc-btn-night-shield').onclick = (e) => {
+    e.stopPropagation();
+    videoFilterState.nightShield = !videoFilterState.nightShield;
+    scheduleVideoFilterUpdate();
+    showToast(videoFilterState.nightShield ? 'Gece Kalkanı Aktif' : 'Gece Kalkanı Kapatıldı');
+  };
 
-  function setupPanelFooter(popup) {
-    popup.querySelector('#pvc-perms-btn').onclick = (e) => {
-      e.stopPropagation();
-      showPermissionsGuideModal();
-    };
+  popup.querySelector('#pvc-btn-invert-color').onclick = (e) => {
+    e.stopPropagation();
+    videoFilterState.invert = !videoFilterState.invert;
+    scheduleVideoFilterUpdate();
+    showToast(videoFilterState.invert ? 'Ters Renk Modu Aktif' : 'Ters Renk Kapatıldı');
+  };
 
-    popup.querySelector('#pvc-report-err-btn').onclick = (e) => {
-      e.stopPropagation();
-      reportAnonymousError('USER_MANUAL_DIAGNOSTIC');
-    };
-  }
+  popup.querySelector('#pvc-btn-reset-filters').onclick = (e) => {
+    e.stopPropagation();
+    resetVideoFilters();
+  };
+}
 
+export function setupPanelFooter(popup) {
+  popup.querySelector('#pvc-perms-btn').onclick = (e) => {
+    e.stopPropagation();
+    showPermissionsGuideModal();
+  };
+
+  popup.querySelector('#pvc-report-err-btn').onclick = (e) => {
+    e.stopPropagation();
+    reportAnonymousError('USER_MANUAL_DIAGNOSTIC');
+  };
+}

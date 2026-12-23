@@ -1,8 +1,8 @@
-// The one owner of the subtitle values (src/engine/subtitles/state.js). scripts/check-engine-layers.cjs keeps others from writing them.
+// The one owner of the subtitle values (src/engine/subtitles/state.js). An imported value cannot be written, so nobody else changes them.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname,'..','src/engine/subtitles/state.js'),'utf8');
+const source = require('./engine-source.cjs').plainPart({text:fs.readFileSync(path.join(__dirname,'..','src/engine/subtitles/state.js'),'utf8').replace(/\r\n/g,'\n')});
 
 function harness() {
   const context = vm.createContext({}); vm.runInContext(source,context);

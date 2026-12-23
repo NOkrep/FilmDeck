@@ -91,8 +91,9 @@ async function createDriver(engine,executablePath,packages,options={}){
     `user_pref("widget.windows.window_occlusion_tracking.enabled",${options.occlusionTracking===true});`].join('\n'));
   // Mozilla's documented switch is process-local; only this isolated test gets it.
   const size=options.viewport?['--width',String(options.viewport.width),'--height',String(options.viewport.height)]:[];
+  // A crashed test Firefox must not open Mozilla's crash window: its restart button leaves a blank test browser on the user's screen.
   const child=spawn(executablePath,[...(!options.visible?['--headless']:[]),'--no-remote','--new-instance','--profile',profile,'--remote-debugging-port','0',...size,'about:blank'],
-    {windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,...(options.memoryControls||options.toolbarControls?{MOZ_REMOTE_ALLOW_SYSTEM_ACCESS:'1'}:{})}});
+    {windowsHide:true,stdio:['ignore','pipe','pipe'],env:{...process.env,MOZ_CRASHREPORTER_NO_REPORT:'1',...(options.memoryControls||options.toolbarControls?{MOZ_REMOTE_ALLOW_SYSTEM_ACCESS:'1'}:{})}});
   // Both pipes are drained for the whole run. Measured 23 Nov: Firefox writes only 1–3.5 KB to stdout per test,
   // so pipe back-pressure did not cause the 21 Nov session.subscribe hang; draining stays as a guard.
   child.stdout.resume();

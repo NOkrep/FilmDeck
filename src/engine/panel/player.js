@@ -1,6 +1,12 @@
-  // Sections of the player tab: speed, loop, audio, quality.
-  function panelPlayerMarkup() {
-    return `
+import { uiIcon, uiLabel, uiWaiting } from '../ui/messages.js';
+import { resetIdleTimer } from '../ui/idle.js';
+import { setSpeed } from '../media/speed.js';
+import { currentAudioVolumePercent, seekBy, setAudioMode, setAudioVolume, updateVolumeSliderVisualGain } from '../media/audio.js';
+import { retryPuhuSource } from '../quality/control.js';
+
+// Sections of the player tab: speed, loop, audio, quality.
+export function panelPlayerMarkup() {
+  return `
       <!-- 1. BÖLÜM: Oynatma Hızı & Sarma -->
       <div class="pvc-menu-section" id="pvc-section-speed">
         <div class="pvc-section-header" data-target="pvc-content-speed">
@@ -92,59 +98,58 @@
         </div>
       </div>
 `;
-  }
+}
 
-  function setupPanelPlayer(popup) {
-    // Hız Slider + Çift Tıkla Sıfırlama (Madde 8)
-    const speedSlider = popup.querySelector('#pvc-speed-slider');
-    speedSlider.addEventListener('input', (e) => {
+export function setupPanelPlayer(popup) {
+  // Hız Slider + Çift Tıkla Sıfırlama (Madde 8)
+  const speedSlider = popup.querySelector('#pvc-speed-slider');
+  speedSlider.addEventListener('input', (e) => {
+    e.stopPropagation();
+    resetIdleTimer(popup);
+    setSpeed(parseFloat(e.target.value));
+  });
+  speedSlider.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    setSpeed(1.0);
+  });
+
+  popup.querySelectorAll('.pvc-chip-btn[data-speed]').forEach(btn => {
+    btn.onclick = (e) => {
       e.stopPropagation();
       resetIdleTimer(popup);
-      setSpeed(parseFloat(e.target.value));
-    });
-    speedSlider.addEventListener('dblclick', (e) => {
-      e.stopPropagation();
-      setSpeed(1.0);
-    });
+      setSpeed(parseFloat(btn.getAttribute('data-speed')));
+    };
+  });
 
-    popup.querySelectorAll('.pvc-chip-btn[data-speed]').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        resetIdleTimer(popup);
-        setSpeed(parseFloat(btn.getAttribute('data-speed')));
-      };
-    });
+  // Sarma Butonları
+  popup.querySelector('#pvc-seek-m30').onclick = (e) => { e.stopPropagation(); seekBy(-30); };
+  popup.querySelector('#pvc-seek-m10').onclick = (e) => { e.stopPropagation(); seekBy(-10); };
+  popup.querySelector('#pvc-seek-p10').onclick = (e) => { e.stopPropagation(); seekBy(10); };
+  popup.querySelector('#pvc-seek-p30').onclick = (e) => { e.stopPropagation(); seekBy(30); };
 
-    // Sarma Butonları
-    popup.querySelector('#pvc-seek-m30').onclick = (e) => { e.stopPropagation(); seekBy(-30); };
-    popup.querySelector('#pvc-seek-m10').onclick = (e) => { e.stopPropagation(); seekBy(-10); };
-    popup.querySelector('#pvc-seek-p10').onclick = (e) => { e.stopPropagation(); seekBy(10); };
-    popup.querySelector('#pvc-seek-p30').onclick = (e) => { e.stopPropagation(); seekBy(30); };
+  // Ses Slider (%0 - %300) + Görsel Renk Geçişi + Çift Tıkla Sıfırlama (Madde 8)
+  const volumeSlider = popup.querySelector('#pvc-volume-slider');
+  updateVolumeSliderVisualGain(volumeSlider, currentAudioVolumePercent);
+  volumeSlider.addEventListener('input', (e) => {
+    e.stopPropagation();
+    resetIdleTimer(popup);
+    setAudioVolume(parseInt(e.target.value, 10));
+  });
+  volumeSlider.addEventListener('dblclick', (e) => {
+    e.stopPropagation();
+    setAudioVolume(100);
+  });
 
-    // Ses Slider (%0 - %300) + Görsel Renk Geçişi + Çift Tıkla Sıfırlama (Madde 8)
-    const volumeSlider = popup.querySelector('#pvc-volume-slider');
-    updateVolumeSliderVisualGain(volumeSlider, currentAudioVolumePercent);
-    volumeSlider.addEventListener('input', (e) => {
+  popup.querySelectorAll('.pvc-vol-preset-btn').forEach(btn => {
+    btn.onclick = (e) => {
       e.stopPropagation();
       resetIdleTimer(popup);
-      setAudioVolume(parseInt(e.target.value, 10));
-    });
-    volumeSlider.addEventListener('dblclick', (e) => {
-      e.stopPropagation();
-      setAudioVolume(100);
-    });
+      setAudioVolume(parseInt(btn.getAttribute('data-vol'), 10));
+    };
+  });
 
-    popup.querySelectorAll('.pvc-vol-preset-btn').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        resetIdleTimer(popup);
-        setAudioVolume(parseInt(btn.getAttribute('data-vol'), 10));
-      };
-    });
+  popup.querySelector('#pvc-audio-stereo-btn').onclick = (e) => { e.stopPropagation(); setAudioMode('stereo'); };
+  popup.querySelector('#pvc-audio-mono-btn').onclick = (e) => { e.stopPropagation(); setAudioMode('mono'); };
 
-    popup.querySelector('#pvc-audio-stereo-btn').onclick = (e) => { e.stopPropagation(); setAudioMode('stereo'); };
-    popup.querySelector('#pvc-audio-mono-btn').onclick = (e) => { e.stopPropagation(); setAudioMode('mono'); };
-
-    popup.querySelector('#pvc-puhu-retry-source-btn').onclick = retryPuhuSource;
-  }
-
+  popup.querySelector('#pvc-puhu-retry-source-btn').onclick = retryPuhuSource;
+}

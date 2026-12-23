@@ -1,12 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 // Large shifts (a file that joins two episodes): type the shift, or pick the line heard now.
 const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'injected.js'), 'utf8').replace(/\r\n/g, '\n');
+const source = require('./engine-source.cjs').engineSource();
 require(path.join(root, 'frame-protocol.js'));
 const protocol = globalThis.NOkFrameProtocol;
 const { state, report } = require('./frame-fixtures.cjs');

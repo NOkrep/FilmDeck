@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
-const source = readFileSync(join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 const localization = source.slice(source.indexOf('  const UI_MESSAGES'), source.indexOf('  // END UI LOCALIZATION'));
 
 // DOM model for text/attributes only: deliberately makes no layout or browser claims.

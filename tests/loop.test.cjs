@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const source = readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 const protocolSource = readFileSync(path.join(__dirname, '..', 'frame-protocol.js'), 'utf8');
 function section(from, to) {
   const start = source.indexOf(from);

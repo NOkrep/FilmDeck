@@ -1,11 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 
 // The toolbar's placement and stepping rules are pure; the browser test covers the DOM and real input.
-const source = fs.readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 const start = source.indexOf('// BEGIN TOOLBAR GEOMETRY'), end = source.indexOf('// END TOOLBAR GEOMETRY');
 assert.ok(start > 0 && end > start, 'geometry section is marked');
 const context = {};
