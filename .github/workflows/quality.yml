@@ -9,7 +9,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: quality-${{ github.workflow }}-${{ github.ref }}
+  # The event is part of the name: a pull request run that starts after the merge reports refs/heads/main as its ref
+  # and would otherwise cancel the run of main itself.
+  group: quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
