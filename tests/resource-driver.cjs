@@ -146,7 +146,7 @@ async function createDriver(engine,executablePath,packages,options={}){
         const chromeWindow=windows.find(item=>item.url.startsWith('chrome://browser/'));
         if(!chromeWindow)throw Error('Firefox test chrome context missing');
         const clicked=await evaluate(chromeWindow.context,()=>{
-          const id='nok-video-controller_nokrep_local-browser-action';
+          const id='_filmdeck_nokrep-browser-action';
           const widget=document.getElementById(id);
           if(widget){
             const button=widget.querySelector('.unified-extensions-item-action-button')||widget;
@@ -157,7 +157,7 @@ async function createDriver(engine,executablePath,packages,options={}){
         if(!clicked){
           for(let i=0;i<30;i++){
             if(await evaluate(chromeWindow.context,()=>{
-              const item=document.querySelector('[data-extensionid="nok-video-controller@nokrep.local"]');
+              const item=document.querySelector('[data-extensionid="@filmdeck.nokrep"]');
               const button=item?.querySelector('.unified-extensions-item-action-button');
               if(!button)return false;button.click();return true;
             }))return;

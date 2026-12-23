@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FilmDeck by NOk",
-  "version": "0.8.15",
+  "version": "0.8.15.1",
   "default_locale": "en",
   "description": "__MSG_extensionDescription__",
   "author": "NOkrep",
@@ -74,7 +74,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "nok-video-controller@nokrep.local",
+      "id": "@filmdeck.nokrep",
       "strict_min_version": "121.0"
     }
   }

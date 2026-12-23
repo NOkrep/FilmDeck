@@ -40,7 +40,7 @@ function checkExtension(root, {tag, baseVersion, trackedFiles = []} = {}) {
   }
   if (JSON.stringify([...(manifest.permissions || [])].sort()) !== JSON.stringify(['activeTab', 'scripting'])) throw Error('Unexpected extension permissions.');
   if (manifest.host_permissions?.length !== 0) throw Error('Host permissions must stay empty.');
-  if (manifest.browser_specific_settings?.gecko?.id !== 'nok-video-controller@nokrep.local') throw Error('Stable Firefox extension ID changed.');
+  if (manifest.browser_specific_settings?.gecko?.id !== '@filmdeck.nokrep') throw Error('Stable Firefox extension ID changed.');
 
   const payload = new Set(['manifest.json']);
   const include = name => {
