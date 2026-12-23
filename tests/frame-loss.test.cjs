@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'injected.js'), 'utf8').replace(/\r\n/g, '\n');
+const source = require('./engine-source.cjs').engineSource();
 const css = fs.readFileSync(path.join(root, 'injected.css'), 'utf8').replace(/\r\n/g, '\n');
 function section(from, to) {
   const a = source.indexOf(from), b = source.indexOf(to, a);

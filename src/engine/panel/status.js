@@ -1,6 +1,18 @@
-  // Rows above the sections: resolution, adapter, video target, DRM, frame loss, no video.
-  function panelStatusMarkup() {
-    return `
+import { uiIcon, uiLabel, uiWaiting } from '../ui/messages.js';
+import { resetIdleTimer } from '../ui/idle.js';
+import { remoteControl, remotePresentation } from '../frames/link.js';
+import { showToast } from '../ui/fullscreen-toast.js';
+import { findVideoAndPlayer, setControlledVideo } from '../media/discovery.js';
+import { answerFrameLoss } from '../features/frame-loss.js';
+import {
+  lastObservedResolution, monitorVideoResolution, updateRealtimeResolutionBadge, updateVideoTargetControls
+} from '../quality/watch.js';
+import { renderDynamicQualityButtons } from '../quality/control.js';
+import { reportAnonymousError, showAdapterPickerModal, showDrmInfoModal } from '../ui/dialogs.js';
+
+// Rows above the sections: resolution, adapter, video target, DRM, frame loss, no video.
+export function panelStatusMarkup() {
+  return `
       <!-- Canlı Render Çözünürlüğü Rozeti -->
       <div id="pvc-realtime-res-container" class="pvc-info-bar" title="Oynatıcıda o an işlenen video piksel boyutu">
         ${uiWaiting('pvc-res-wait')}<span id="pvc-realtime-res-badge" class="pvc-info-value" aria-live="polite">
@@ -44,57 +56,56 @@
         </div>
       </div>
 `;
-  }
+}
 
-  function setupPanelStatus(popup) {
-    const videoTarget = popup.querySelector('#pvc-video-target');
-    videoTarget.addEventListener('change', e => {
-      e.stopPropagation();
-      if (remotePresentation) { remoteControl('target', videoTarget.value === 'auto' ? -1 : Number(videoTarget.value)); return; }
-      const candidate = videoTarget.__nokVideos?.[Number(videoTarget.value)];
-      setControlledVideo(videoTarget.value !== 'auto' && candidate?.isConnected !== false ? candidate || null : null);
-      renderDynamicQualityButtons(); updateRealtimeResolutionBadge(); resetIdleTimer(popup);
-    });
-    updateVideoTargetControls();
+export function setupPanelStatus(popup) {
+  const videoTarget = popup.querySelector('#pvc-video-target');
+  videoTarget.addEventListener('change', e => {
+    e.stopPropagation();
+    if (remotePresentation) { remoteControl('target', videoTarget.value === 'auto' ? -1 : Number(videoTarget.value)); return; }
+    const candidate = videoTarget.__nokVideos?.[Number(videoTarget.value)];
+    setControlledVideo(videoTarget.value !== 'auto' && candidate?.isConnected !== false ? candidate || null : null);
+    renderDynamicQualityButtons(); updateRealtimeResolutionBadge(); resetIdleTimer(popup);
+  });
+  updateVideoTargetControls();
 
-    popup.querySelector('#pvc-refresh-res-btn').onclick = (e) => {
-      e.stopPropagation();
-      if (remotePresentation) { remoteControl('refresh'); return; }
+  popup.querySelector('#pvc-refresh-res-btn').onclick = (e) => {
+    e.stopPropagation();
+    if (remotePresentation) { remoteControl('refresh'); return; }
+    updateRealtimeResolutionBadge();
+    renderDynamicQualityButtons();
+    showToast(`Güncellendi: ${lastObservedResolution}`);
+  };
+
+  popup.querySelector('#pvc-change-adapter-btn').onclick = (e) => {
+    e.stopPropagation();
+    showAdapterPickerModal();
+  };
+
+  popup.querySelector('#pvc-drm-status-badge').onclick = (e) => {
+    e.stopPropagation();
+    showDrmInfoModal();
+  };
+
+  popup.querySelector('#pvc-rescan-btn').onclick = (e) => {
+    e.stopPropagation();
+    if (remotePresentation) { remoteControl('refresh'); return; }
+    const { video } = findVideoAndPlayer();
+    if (video) {
+      monitorVideoResolution(video);
       updateRealtimeResolutionBadge();
       renderDynamicQualityButtons();
-      showToast(`Güncellendi: ${lastObservedResolution}`);
-    };
+      showToast('Video başarıyla yakalandı!');
+    } else {
+      showToast('Video henüz bulunamadı');
+    }
+  };
 
-    popup.querySelector('#pvc-change-adapter-btn').onclick = (e) => {
-      e.stopPropagation();
-      showAdapterPickerModal();
-    };
+  popup.querySelector('#pvc-quick-report-btn').onclick = (e) => {
+    e.stopPropagation();
+    reportAnonymousError('NO_VIDEO_FOUND');
+  };
 
-    popup.querySelector('#pvc-drm-status-badge').onclick = (e) => {
-      e.stopPropagation();
-      showDrmInfoModal();
-    };
-
-    popup.querySelector('#pvc-rescan-btn').onclick = (e) => {
-      e.stopPropagation();
-      if (remotePresentation) { remoteControl('refresh'); return; }
-      const { video } = findVideoAndPlayer();
-      if (video) {
-        monitorVideoResolution(video);
-        updateRealtimeResolutionBadge();
-        renderDynamicQualityButtons();
-        showToast('Video başarıyla yakalandı!');
-      } else {
-        showToast('Video henüz bulunamadı');
-      }
-    };
-
-    popup.querySelector('#pvc-quick-report-btn').onclick = (e) => {
-      e.stopPropagation();
-      reportAnonymousError('NO_VIDEO_FOUND');
-    };
-
-    popup.querySelector('#pvc-frame-loss-yes').onclick = (e) => { e.stopPropagation(); answerFrameLoss(true); };
-    popup.querySelector('#pvc-frame-loss-no').onclick = (e) => { e.stopPropagation(); answerFrameLoss(false); };
-  }
-
+  popup.querySelector('#pvc-frame-loss-yes').onclick = (e) => { e.stopPropagation(); answerFrameLoss(true); };
+  popup.querySelector('#pvc-frame-loss-no').onclick = (e) => { e.stopPropagation(); answerFrameLoss(false); };
+}

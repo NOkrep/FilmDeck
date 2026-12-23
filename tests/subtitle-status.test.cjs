@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'injected.js'), 'utf8').replace(/\r\n/g, '\n');
+const source = require('./engine-source.cjs').engineSource();
 function section(from, to) {
   const a = source.indexOf(from), b = source.indexOf(to, a);
   assert.ok(a >= 0 && b > a, `missing section ${from}`); return source.slice(a, b);

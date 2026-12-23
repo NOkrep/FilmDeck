@@ -1,54 +1,69 @@
-  let toolbarGroup = 'player', toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
-  let toolbarOpenPopover = null; // { panel, anchor } of the open popover
-  function rememberToolbarWidth(width) { toolbarWidthCache = width; }
-  // =========================================================================
-  // COMPACT TOOLBAR (preview, TOOLBAR_REDESIGN.md). It lives inside the panel root, so placement,
-  // dragging, idle fading, themes and the embedded-player bridge stay shared with the classic panel.
-  // Controls call the same functions as the classic panel; shown values are read back from the
-  // classic panel, which stays the one place where state is rendered.
-  // =========================================================================
-  // BEGIN TOOLBAR GEOMETRY
-  const TOOLBAR_SEEK_STEPS = [5, 10, 30, 60];
-  const TOOLBAR_SUBTITLE_STEPS = [50, 100, 250, 500, 1000];
-  const TOOLBAR_FIT_HYSTERESIS = 48;
-  // Upper half of the screen: popovers open below the bar; lower half: above it.
-  function toolbarOpensBelow(rect, viewportHeight) { return rect.top + rect.height / 2 < viewportHeight / 2; }
-  // A wider return threshold keeps a window at the limit from flipping between layouts.
-  function toolbarFitsViewport(toolbarWidth, viewportWidth, showingToolbar, margin) {
-    if (!(toolbarWidth > 0)) return true;
-    const room = viewportWidth - 2 * margin;
-    return showingToolbar ? toolbarWidth <= room : toolbarWidth + TOOLBAR_FIT_HYSTERESIS <= room;
-  }
-  function toolbarPopoverLeft(anchorLeft, popoverWidth, rootLeft, viewportWidth, margin) {
-    const left = Math.max(margin, Math.min(anchorLeft, viewportWidth - popoverWidth - margin));
-    return Math.round(left - rootLeft);
-  }
-  function toolbarStepAfter(steps, current, direction, fallback = steps[0]) {
-    const index = steps.indexOf(current);
-    const start = index < 0 ? Math.max(0, steps.indexOf(fallback)) : index;
-    return steps[Math.max(0, Math.min(steps.length - 1, start + direction))];
-  }
-  function toolbarGroupAfter(groups, current, direction) {
-    const index = Math.max(0, groups.indexOf(current));
-    return groups[(index + direction + groups.length) % groups.length];
-  }
-  // END TOOLBAR GEOMETRY
+import { setUiMarkup, setUiText, uiIcon, uiLabel, uiText, uiWaiting } from '../ui/messages.js';
+import { UI_ROOT_IDS } from '../ui/themes.js';
+import { setUiTip } from '../ui/tooltip.js';
+import {
+  applyUiAccessibility, chooseHudLayout, hudLayout, setToolbarShown, syncHudPreferences, toolbarShown,
+  updateTextScaleControls
+} from '../ui/preferences.js';
+import { resetIdleTimer } from '../ui/idle.js';
+import { hudCollapsed } from '../frames/remote.js';
+import { LOOP_QUICK_SECONDS } from '../features/loop.js';
+import { renderSubtitleLines } from '../subtitles/overlay.js';
+import { clampPopupToViewport, EDGE_MARGIN, visibleViewport } from '../ui/placement.js';
+import { dropLoopDrag } from './loop.js';
+import { syncToolbar, toolbarBrandHeld } from './setup.js';
 
-  const TOOLBAR_GROUP_IDS = ['player', 'subtitles', 'settings', 'accessibility'];
-  // Shown while the stream is DRM-protected: the strip's shield plus a shield on each control DRM limits.
-  // A control that becomes limited later gets its own mark here.
-  const TOOLBAR_DRM_MARKS = ['pvc-tb-drm', 'pvc-tb-volume-limit'];
-  // Accessibility switches: key, label, icon, tooltip. "easyRead" is the classic panel itself (TOOLBAR_REDESIGN.md).
-  const TOOLBAR_A11Y = [['keepVisible', 'Açık tut', 'pin', 'Araç çubuğu izlerken solmadan ekranda kalır'],
-    ['easyRead', 'Kolay okunur düzen', 'typeface', 'Klasik paneli gösterir; araç çubuğuna oradaki Erişilebilirlik bölümünden dönülür'],
-    ['highContrast', 'Yüksek kontrast', 'contrast', 'Tema renklerini geçici olarak yüksek kontrastlı renklerle değiştirir'],
-    ['reduceMotion', 'Hareketi azalt', 'wave', 'Panel animasyonlarını kapatır']];
-  // Same ranges as the classic Picture filters: key, label, icon, min, max, step.
-  const TOOLBAR_FILTERS = [['brightness', 'Parlaklık', 'sun', 50, 150, 5], ['contrast', 'Kontrast', 'contrast', 50, 150, 5], ['saturate', 'Doygunluk', 'palette', 0, 200, 10]];
-  const TOOLBAR_GROUP_INFO = { player: ['Oynatıcı', 'video'], subtitles: ['Altyazı', 'subtitles'], settings: ['Ayarlar', 'sliders'], accessibility: ['Erişilebilirlik', 'access'] };
-  function toolbarMarkup() {
-    const opts = (attribute, values, label) => values.map(value => `<button type="button" class="pvc-tb-opt" data-pvc-${attribute}="${value}">${label(value)}</button>`).join('');
-    return `
+export let toolbarGroup = 'player', toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
+export let toolbarOpenPopover = null; // { panel, anchor } of the open popover
+export function rememberToolbarWidth(width) { toolbarWidthCache = width; }
+// =========================================================================
+// COMPACT TOOLBAR (preview, TOOLBAR_REDESIGN.md). It lives inside the panel root, so placement,
+// dragging, idle fading, themes and the embedded-player bridge stay shared with the classic panel.
+// Controls call the same functions as the classic panel; shown values are read back from the
+// classic panel, which stays the one place where state is rendered.
+// =========================================================================
+// BEGIN TOOLBAR GEOMETRY
+export const TOOLBAR_SEEK_STEPS = [5, 10, 30, 60];
+export const TOOLBAR_SUBTITLE_STEPS = [50, 100, 250, 500, 1000];
+const TOOLBAR_FIT_HYSTERESIS = 48;
+// Upper half of the screen: popovers open below the bar; lower half: above it.
+function toolbarOpensBelow(rect, viewportHeight) { return rect.top + rect.height / 2 < viewportHeight / 2; }
+// A wider return threshold keeps a window at the limit from flipping between layouts.
+export function toolbarFitsViewport(toolbarWidth, viewportWidth, showingToolbar, margin) {
+  if (!(toolbarWidth > 0)) return true;
+  const room = viewportWidth - 2 * margin;
+  return showingToolbar ? toolbarWidth <= room : toolbarWidth + TOOLBAR_FIT_HYSTERESIS <= room;
+}
+function toolbarPopoverLeft(anchorLeft, popoverWidth, rootLeft, viewportWidth, margin) {
+  const left = Math.max(margin, Math.min(anchorLeft, viewportWidth - popoverWidth - margin));
+  return Math.round(left - rootLeft);
+}
+export function toolbarStepAfter(steps, current, direction, fallback = steps[0]) {
+  const index = steps.indexOf(current);
+  const start = index < 0 ? Math.max(0, steps.indexOf(fallback)) : index;
+  return steps[Math.max(0, Math.min(steps.length - 1, start + direction))];
+}
+export function toolbarGroupAfter(groups, current, direction) {
+  const index = Math.max(0, groups.indexOf(current));
+  return groups[(index + direction + groups.length) % groups.length];
+}
+// END TOOLBAR GEOMETRY
+
+export const TOOLBAR_GROUP_IDS = ['player', 'subtitles', 'settings', 'accessibility'];
+// Shown while the stream is DRM-protected: the strip's shield plus a shield on each control DRM limits.
+// A control that becomes limited later gets its own mark here.
+export const TOOLBAR_DRM_MARKS = ['pvc-tb-drm', 'pvc-tb-volume-limit'];
+// Accessibility switches: key, label, icon, tooltip. "easyRead" is the classic panel itself (TOOLBAR_REDESIGN.md).
+export const TOOLBAR_A11Y = [['keepVisible', 'Açık tut', 'pin', 'Araç çubuğu izlerken solmadan ekranda kalır'],
+  ['easyRead', 'Kolay okunur düzen', 'typeface', 'Klasik paneli gösterir; araç çubuğuna oradaki Erişilebilirlik bölümünden dönülür'],
+  ['highContrast', 'Yüksek kontrast', 'contrast', 'Tema renklerini geçici olarak yüksek kontrastlı renklerle değiştirir'],
+  ['reduceMotion', 'Hareketi azalt', 'wave', 'Panel animasyonlarını kapatır']];
+// Same ranges as the classic Picture filters: key, label, icon, min, max, step.
+export const TOOLBAR_FILTERS = [['brightness', 'Parlaklık', 'sun', 50, 150, 5], ['contrast', 'Kontrast', 'contrast', 50, 150, 5], ['saturate', 'Doygunluk', 'palette', 0, 200, 10]];
+const TOOLBAR_GROUP_INFO = { player: ['Oynatıcı', 'video'], subtitles: ['Altyazı', 'subtitles'], settings: ['Ayarlar', 'sliders'], accessibility: ['Erişilebilirlik', 'access'] };
+export function toolbarMarkup() {
+  const opts = (attribute, values, label) => values.map(value => `<button type="button" class="pvc-tb-opt" data-pvc-${attribute}="${value}">${label(value)}</button>`).join('');
+  return `
       <div class="pvc-tb-bar">
         <div id="pvc-tb-brand" class="pvc-tb-brand" aria-label="FilmDeck: taşımak için sürükleyin"><span id="pvc-tb-brand-text">FilmDeck</span></div>
         <div id="pvc-tb-bubble" class="pvc-tb-bubble" hidden><button type="button" id="pvc-tb-close" class="pvc-tb-close" aria-label="FilmDeck'i kapat">${uiIcon('close')}</button></div>
@@ -220,314 +235,313 @@
       <div id="pvc-tb-pop-groups" class="pvc-tb-popover pvc-tb-grouplist" aria-label="Gruplar" hidden>
         ${TOOLBAR_GROUP_IDS.map(id => `<button type="button" class="pvc-tb-group-item" data-pvc-goto="${id}">${uiIcon(TOOLBAR_GROUP_INFO[id][1])}<span>${TOOLBAR_GROUP_INFO[id][0]}</span></button>`).join('')}
       </div>`;
-  }
+}
 
-  function toolbarPopoverAnchor(name) {
-    return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', loop: 'pvc-tb-loop-arrow', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
-      subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme', sources: 'pvc-tb-sources' }[name]);
+function toolbarPopoverAnchor(name) {
+  return document.getElementById({ speed: 'pvc-tb-speed', seek: 'pvc-tb-seek-step', loop: 'pvc-tb-loop-arrow', volume: 'pvc-tb-volume', audiotracks: 'pvc-tb-audio-tracks', quality: 'pvc-tb-quality', groups: 'pvc-tb-mode',
+    subtiming: 'pvc-tb-sub-step', sublook: 'pvc-tb-sub-look', subtracks: 'pvc-tb-sub-tracks', language: 'pvc-tb-lang', picture: 'pvc-tb-picture', theme: 'pvc-tb-theme', sources: 'pvc-tb-sources' }[name]);
+}
+// A button that is one part of a control (rewind, step and forward; the loop control) opens its popover for the whole
+// control: the control gets the open look and the popover lines up with it. Focus and aria-expanded stay on the button.
+function toolbarPopoverFrame(anchor) { return anchor.closest('.pvc-tb-seek, .pvc-tb-loop') || anchor; }
+// One strip at a time under the bar: a pending alert (no video found, then the frame-loss question) takes
+// the place of the group's own strip until it is resolved, in every group. Alerts mirror the classic panel.
+export function updateToolbarStrips() {
+  const toolbar = document.getElementById('pvc-toolbar');
+  if (!toolbar) return;
+  const waiting = document.getElementById('pvc-no-video-alert')?.style.display === 'block';
+  const frameLoss = !waiting && document.getElementById('pvc-frame-loss-notice')?.style.display === 'block';
+  const alert = waiting ? 'pvc-tb-waiting-strip' : frameLoss ? 'pvc-tb-frameloss-strip' : null;
+  let changed = false;
+  for (const strip of toolbar.querySelectorAll('.pvc-tb-strip')) {
+    const show = alert ? strip.id === alert : strip.getAttribute('data-pvc-strip') === toolbarGroup;
+    if (strip.hidden === show) { strip.hidden = !show; changed = true; }
   }
-  // A button that is one part of a control (rewind, step and forward; the loop control) opens its popover for the whole
-  // control: the control gets the open look and the popover lines up with it. Focus and aria-expanded stay on the button.
-  function toolbarPopoverFrame(anchor) { return anchor.closest('.pvc-tb-seek, .pvc-tb-loop') || anchor; }
-  // One strip at a time under the bar: a pending alert (no video found, then the frame-loss question) takes
-  // the place of the group's own strip until it is resolved, in every group. Alerts mirror the classic panel.
-  function updateToolbarStrips() {
-    const toolbar = document.getElementById('pvc-toolbar');
-    if (!toolbar) return;
-    const waiting = document.getElementById('pvc-no-video-alert')?.style.display === 'block';
-    const frameLoss = !waiting && document.getElementById('pvc-frame-loss-notice')?.style.display === 'block';
-    const alert = waiting ? 'pvc-tb-waiting-strip' : frameLoss ? 'pvc-tb-frameloss-strip' : null;
-    let changed = false;
-    for (const strip of toolbar.querySelectorAll('.pvc-tb-strip')) {
-      const show = alert ? strip.id === alert : strip.getAttribute('data-pvc-strip') === toolbarGroup;
-      if (strip.hidden === show) { strip.hidden = !show; changed = true; }
-    }
-    if (changed) { updateToolbarSide(); placeToolbarPopover(); }
-  }
-  function visibleToolbarStrip() {
-    return [...(document.getElementById('pvc-toolbar')?.querySelectorAll('.pvc-tb-strip') || [])].find(node => !node.hidden) || null;
-  }
-  function scheduleToolbarSync() {
-    if (toolbarSyncFrame) return;
-    toolbarSyncFrame = requestAnimationFrame(() => { toolbarSyncFrame = 0; syncToolbar(); });
-  }
-  function updateToolbarSide() {
-    const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
-    if (!popup || !toolbar || !toolbarShown) return;
-    const below = toolbarOpensBelow(popup.getBoundingClientRect(), visibleViewport().height);
-    toolbar.classList.toggle('pvc-tb-above', !below);
-    const bar = toolbar.querySelector('.pvc-tb-bar'), strip = visibleToolbarStrip();
-    const gap = 8, barHeight = bar.offsetHeight;
-    const set = (node, offset) => {
-      node.style.setProperty(below ? 'top' : 'bottom', `${offset}px`, 'important');
-      node.style.setProperty(below ? 'bottom' : 'top', 'auto', 'important');
-    };
-    for (const node of toolbar.querySelectorAll('.pvc-tb-strip')) set(node, barHeight + gap);
-    const popoverOffset = barHeight + gap + (strip ? strip.offsetHeight + gap : 0);
-    for (const panel of toolbar.querySelectorAll('.pvc-tb-popover')) set(panel, panel.id === 'pvc-tb-pop-groups' ? barHeight + gap : popoverOffset);
-    // Help stays open while Settings is shown, aligned to the bar's right end; the group list covers that
-    // spot for a moment, so Help steps aside while the list is open.
-    const help = document.getElementById('pvc-tb-pop-help');
-    if (help) {
-      help.hidden = toolbarGroup !== 'settings' || toolbarOpenPopover?.panel.id === 'pvc-tb-pop-groups';
-      if (!help.hidden) {
-        const root = toolbar.getBoundingClientRect(), barRight = bar.getBoundingClientRect().right;
-        const viewportWidth = visibleViewport().width;
-        help.style.setProperty('left', `${toolbarPopoverLeft(barRight - help.offsetWidth, help.offsetWidth, root.left, viewportWidth, EDGE_MARGIN)}px`, 'important');
-      }
-    }
-  }
-  function placeToolbarPopover() {
-    if (!toolbarOpenPopover) return;
-    updateToolbarSide();
-    const { panel, anchor } = toolbarOpenPopover;
-    const root = document.getElementById('pvc-toolbar').getBoundingClientRect(), at = toolbarPopoverFrame(anchor).getBoundingClientRect();
-    const viewportWidth = visibleViewport().width;
-    let start = panel.id === 'pvc-tb-pop-groups' ? at.right - panel.offsetWidth : at.left;
-    // In Settings the open popover sits beside Help instead of covering it (TOOLBAR_REDESIGN.md).
-    const help = document.getElementById('pvc-tb-pop-help');
-    if (help && !help.hidden && panel !== help) {
-      const helpLeft = help.getBoundingClientRect().left;
-      if (start + panel.offsetWidth > helpLeft - 8) start = Math.max(EDGE_MARGIN, helpLeft - 8 - panel.offsetWidth);
-    }
-    const left = toolbarPopoverLeft(start, panel.offsetWidth, root.left, viewportWidth, EDGE_MARGIN);
-    panel.style.setProperty('left', `${left}px`, 'important');
-    // B3 link: an accent line on the popover's edge, under (or over) the button that opened it, from the button's left end
-    // like the line on the button itself.
-    if (panel.id === 'pvc-tb-pop-groups') { panel.removeAttribute('data-pvc-linked'); return; }
-    const linkWidth = Math.max(16, Math.min(at.width - 16, 72)), corner = 16;
-    const linkLeft = Math.max(corner, Math.min(at.left - root.left - left + Math.min(8, (at.width - linkWidth) / 2), panel.offsetWidth - corner - linkWidth));
-    panel.style.setProperty('--pvc-tb-link-left', `${Math.round(linkLeft)}px`);
-    panel.style.setProperty('--pvc-tb-link-width', `${Math.round(linkWidth)}px`);
-    panel.setAttribute('data-pvc-linked', '');
-  }
-  function closeToolbarPopover(returnFocus = false) {
-    if (!toolbarOpenPopover) return;
-    const { panel, anchor } = toolbarOpenPopover;
-    toolbarOpenPopover = null;
-    panel.hidden = true; anchor.setAttribute('aria-expanded', 'false'); toolbarPopoverFrame(anchor).classList.remove('pvc-tb-open');
-    panel.querySelectorAll('.pvc-tb-listbox').forEach(list => { list.hidden = true; });
-    panel.querySelectorAll('[aria-haspopup="listbox"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
-    document.removeEventListener('pointerdown', onToolbarOutsidePointer, true);
-    if (panel.id === 'pvc-tb-pop-groups') updateToolbarSide(); // Brings Help back in Settings.
-    if (returnFocus) anchor.focus();
-  }
-  function onToolbarOutsidePointer(event) {
-    const popup = document.getElementById('pvc-controller-popup');
-    if (!popup?.contains(event.target)) closeToolbarPopover();
-  }
-  // Only one popover at a time, so they never push each other around (TOOLBAR_REDESIGN.md).
-  function openToolbarPopover(name) {
-    const panel = document.getElementById(`pvc-tb-pop-${name}`), anchor = toolbarPopoverAnchor(name);
-    if (!panel || !anchor) return;
-    if (toolbarOpenPopover?.panel === panel) { closeToolbarPopover(); return; }
-    closeToolbarPopover();
-    toolbarOpenPopover = { panel, anchor };
-    panel.hidden = false; anchor.setAttribute('aria-expanded', 'true'); toolbarPopoverFrame(anchor).classList.add('pvc-tb-open');
-    if (name === 'subtiming') renderSubtitleLines(document.getElementById('pvc-tb-sub-lines'), document.getElementById('pvc-tb-sub-line-search')?.value || '');
-    syncToolbar(); placeToolbarPopover();
-    document.addEventListener('pointerdown', onToolbarOutsidePointer, true);
-  }
-  function showToolbarBubble(show) {
-    const bubble = document.getElementById('pvc-tb-bubble');
-    if (!bubble) return;
-    clearTimeout(toolbarBubbleTimer);
-    if (!show) { toolbarBubbleTimer = setTimeout(() => { bubble.hidden = true; }, 220); return; }
-    // While the name is held or dragged the bar can lag behind the pointer (edge snap, window edge), so the
-    // pointer may leave and re-enter the name; that must not bring the bubble back mid-drag.
-    const popup = document.getElementById('pvc-controller-popup');
-    if (toolbarBrandHeld || popup?.classList.contains('pvc-dragging')) { bubble.hidden = true; return; }
-    bubble.hidden = false;
-    // Opens to the left of the bar; without room there it sits above or below the name instead.
-    const noRoom = popup.getBoundingClientRect().left < bubble.offsetWidth + 8 + EDGE_MARGIN;
-    bubble.classList.toggle('pvc-tb-bubble-stack', noRoom);
-  }
-  function hideToolbarBubbleNow() {
-    clearTimeout(toolbarBubbleTimer);
-    const bubble = document.getElementById('pvc-tb-bubble'); if (bubble) bubble.hidden = true;
-  }
-  function setToolbarGroup(id) {
-    if (!TOOLBAR_GROUP_IDS.includes(id)) return;
-    toolbarGroup = id;
-    const toolbar = document.getElementById('pvc-toolbar'), popup = document.getElementById('pvc-controller-popup');
-    if (!toolbar) return;
-    // The group button stays where it is: the bar grows or shrinks to the left (TOOLBAR_REDESIGN.md).
-    const before = toolbarShown && popup && popup.style.display !== 'none' ? popup.getBoundingClientRect() : null;
-    if (toolbarOpenPopover?.panel.id !== 'pvc-tb-pop-groups') closeToolbarPopover();
-    for (const group of toolbar.querySelectorAll('[data-pvc-group]')) group.hidden = group.getAttribute('data-pvc-group') !== id;
-    updateToolbarStrips();
-    const [label, icon] = TOOLBAR_GROUP_INFO[id];
-    setUiMarkup(document.getElementById('pvc-tb-mode-icon'), uiIcon(icon));
-    setUiText(document.getElementById('pvc-tb-mode-label'), label);
-    toolbar.querySelectorAll('.pvc-tb-dots > span').forEach((dot, index) => dot.classList.toggle('pvc-tb-on', TOOLBAR_GROUP_IDS[index] === id));
-    toolbar.querySelectorAll('[data-pvc-goto]').forEach(item => {
-      const on = item.getAttribute('data-pvc-goto') === id;
-      item.classList.toggle('pvc-tb-on', on); item.setAttribute('aria-current', String(on));
-    });
-    updateToolbarModeTip();
-    applyToolbarLayout();
-    if (before && toolbarShown && keepPopupRightEdge(popup, before)) {
-      clampPopupToViewport(popup);
-      updateToolbarSide(); placeToolbarPopover();
+  if (changed) { updateToolbarSide(); placeToolbarPopover(); }
+}
+function visibleToolbarStrip() {
+  return [...(document.getElementById('pvc-toolbar')?.querySelectorAll('.pvc-tb-strip') || [])].find(node => !node.hidden) || null;
+}
+export function scheduleToolbarSync() {
+  if (toolbarSyncFrame) return;
+  toolbarSyncFrame = requestAnimationFrame(() => { toolbarSyncFrame = 0; syncToolbar(); });
+}
+export function updateToolbarSide() {
+  const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
+  if (!popup || !toolbar || !toolbarShown) return;
+  const below = toolbarOpensBelow(popup.getBoundingClientRect(), visibleViewport().height);
+  toolbar.classList.toggle('pvc-tb-above', !below);
+  const bar = toolbar.querySelector('.pvc-tb-bar'), strip = visibleToolbarStrip();
+  const gap = 8, barHeight = bar.offsetHeight;
+  const set = (node, offset) => {
+    node.style.setProperty(below ? 'top' : 'bottom', `${offset}px`, 'important');
+    node.style.setProperty(below ? 'bottom' : 'top', 'auto', 'important');
+  };
+  for (const node of toolbar.querySelectorAll('.pvc-tb-strip')) set(node, barHeight + gap);
+  const popoverOffset = barHeight + gap + (strip ? strip.offsetHeight + gap : 0);
+  for (const panel of toolbar.querySelectorAll('.pvc-tb-popover')) set(panel, panel.id === 'pvc-tb-pop-groups' ? barHeight + gap : popoverOffset);
+  // Help stays open while Settings is shown, aligned to the bar's right end; the group list covers that
+  // spot for a moment, so Help steps aside while the list is open.
+  const help = document.getElementById('pvc-tb-pop-help');
+  if (help) {
+    help.hidden = toolbarGroup !== 'settings' || toolbarOpenPopover?.panel.id === 'pvc-tb-pop-groups';
+    if (!help.hidden) {
+      const root = toolbar.getBoundingClientRect(), barRight = bar.getBoundingClientRect().right;
+      const viewportWidth = visibleViewport().width;
+      help.style.setProperty('left', `${toolbarPopoverLeft(barRight - help.offsetWidth, help.offsetWidth, root.left, viewportWidth, EDGE_MARGIN)}px`, 'important');
     }
   }
-  // The group name inside the hint is translated on its own, so it is rebuilt on every sync.
-  function updateToolbarModeTip() {
-    const mode = document.getElementById('pvc-tb-mode');
-    if (mode) setUiTip(mode, uiText('Grup: {0} · çift tıkla: liste · tekerlek: değiştir').replace('{0}', uiText(TOOLBAR_GROUP_INFO[toolbarGroup][0])));
+}
+export function placeToolbarPopover() {
+  if (!toolbarOpenPopover) return;
+  updateToolbarSide();
+  const { panel, anchor } = toolbarOpenPopover;
+  const root = document.getElementById('pvc-toolbar').getBoundingClientRect(), at = toolbarPopoverFrame(anchor).getBoundingClientRect();
+  const viewportWidth = visibleViewport().width;
+  let start = panel.id === 'pvc-tb-pop-groups' ? at.right - panel.offsetWidth : at.left;
+  // In Settings the open popover sits beside Help instead of covering it (TOOLBAR_REDESIGN.md).
+  const help = document.getElementById('pvc-tb-pop-help');
+  if (help && !help.hidden && panel !== help) {
+    const helpLeft = help.getBoundingClientRect().left;
+    if (start + panel.offsetWidth > helpLeft - 8) start = Math.max(EDGE_MARGIN, helpLeft - 8 - panel.offsetWidth);
   }
-  function measureToolbarWidth(popup, toolbar) {
-    popup.classList.add('pvc-toolbar-measure');
-    const width = toolbar.querySelector('.pvc-tb-bar').offsetWidth;
-    popup.classList.remove('pvc-toolbar-measure');
-    return width;
+  const left = toolbarPopoverLeft(start, panel.offsetWidth, root.left, viewportWidth, EDGE_MARGIN);
+  panel.style.setProperty('left', `${left}px`, 'important');
+  // B3 link: an accent line on the popover's edge, under (or over) the button that opened it, from the button's left end
+  // like the line on the button itself.
+  if (panel.id === 'pvc-tb-pop-groups') { panel.removeAttribute('data-pvc-linked'); return; }
+  const linkWidth = Math.max(16, Math.min(at.width - 16, 72)), corner = 16;
+  const linkLeft = Math.max(corner, Math.min(at.left - root.left - left + Math.min(8, (at.width - linkWidth) / 2), panel.offsetWidth - corner - linkWidth));
+  panel.style.setProperty('--pvc-tb-link-left', `${Math.round(linkLeft)}px`);
+  panel.style.setProperty('--pvc-tb-link-width', `${Math.round(linkWidth)}px`);
+  panel.setAttribute('data-pvc-linked', '');
+}
+export function closeToolbarPopover(returnFocus = false) {
+  if (!toolbarOpenPopover) return;
+  const { panel, anchor } = toolbarOpenPopover;
+  toolbarOpenPopover = null;
+  panel.hidden = true; anchor.setAttribute('aria-expanded', 'false'); toolbarPopoverFrame(anchor).classList.remove('pvc-tb-open');
+  panel.querySelectorAll('.pvc-tb-listbox').forEach(list => { list.hidden = true; });
+  panel.querySelectorAll('[aria-haspopup="listbox"]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+  document.removeEventListener('pointerdown', onToolbarOutsidePointer, true);
+  if (panel.id === 'pvc-tb-pop-groups') updateToolbarSide(); // Brings Help back in Settings.
+  if (returnFocus) anchor.focus();
+}
+function onToolbarOutsidePointer(event) {
+  const popup = document.getElementById('pvc-controller-popup');
+  if (!popup?.contains(event.target)) closeToolbarPopover();
+}
+// Only one popover at a time, so they never push each other around (TOOLBAR_REDESIGN.md).
+export function openToolbarPopover(name) {
+  const panel = document.getElementById(`pvc-tb-pop-${name}`), anchor = toolbarPopoverAnchor(name);
+  if (!panel || !anchor) return;
+  if (toolbarOpenPopover?.panel === panel) { closeToolbarPopover(); return; }
+  closeToolbarPopover();
+  toolbarOpenPopover = { panel, anchor };
+  panel.hidden = false; anchor.setAttribute('aria-expanded', 'true'); toolbarPopoverFrame(anchor).classList.add('pvc-tb-open');
+  if (name === 'subtiming') renderSubtitleLines(document.getElementById('pvc-tb-sub-lines'), document.getElementById('pvc-tb-sub-line-search')?.value || '');
+  syncToolbar(); placeToolbarPopover();
+  document.addEventListener('pointerdown', onToolbarOutsidePointer, true);
+}
+export function showToolbarBubble(show) {
+  const bubble = document.getElementById('pvc-tb-bubble');
+  if (!bubble) return;
+  clearTimeout(toolbarBubbleTimer);
+  if (!show) { toolbarBubbleTimer = setTimeout(() => { bubble.hidden = true; }, 220); return; }
+  // While the name is held or dragged the bar can lag behind the pointer (edge snap, window edge), so the
+  // pointer may leave and re-enter the name; that must not bring the bubble back mid-drag.
+  const popup = document.getElementById('pvc-controller-popup');
+  if (toolbarBrandHeld || popup?.classList.contains('pvc-dragging')) { bubble.hidden = true; return; }
+  bubble.hidden = false;
+  // Opens to the left of the bar; without room there it sits above or below the name instead.
+  const noRoom = popup.getBoundingClientRect().left < bubble.offsetWidth + 8 + EDGE_MARGIN;
+  bubble.classList.toggle('pvc-tb-bubble-stack', noRoom);
+}
+export function hideToolbarBubbleNow() {
+  clearTimeout(toolbarBubbleTimer);
+  const bubble = document.getElementById('pvc-tb-bubble'); if (bubble) bubble.hidden = true;
+}
+export function setToolbarGroup(id) {
+  if (!TOOLBAR_GROUP_IDS.includes(id)) return;
+  toolbarGroup = id;
+  const toolbar = document.getElementById('pvc-toolbar'), popup = document.getElementById('pvc-controller-popup');
+  if (!toolbar) return;
+  // The group button stays where it is: the bar grows or shrinks to the left (TOOLBAR_REDESIGN.md).
+  const before = toolbarShown && popup && popup.style.display !== 'none' ? popup.getBoundingClientRect() : null;
+  if (toolbarOpenPopover?.panel.id !== 'pvc-tb-pop-groups') closeToolbarPopover();
+  for (const group of toolbar.querySelectorAll('[data-pvc-group]')) group.hidden = group.getAttribute('data-pvc-group') !== id;
+  updateToolbarStrips();
+  const [label, icon] = TOOLBAR_GROUP_INFO[id];
+  setUiMarkup(document.getElementById('pvc-tb-mode-icon'), uiIcon(icon));
+  setUiText(document.getElementById('pvc-tb-mode-label'), label);
+  toolbar.querySelectorAll('.pvc-tb-dots > span').forEach((dot, index) => dot.classList.toggle('pvc-tb-on', TOOLBAR_GROUP_IDS[index] === id));
+  toolbar.querySelectorAll('[data-pvc-goto]').forEach(item => {
+    const on = item.getAttribute('data-pvc-goto') === id;
+    item.classList.toggle('pvc-tb-on', on); item.setAttribute('aria-current', String(on));
+  });
+  updateToolbarModeTip();
+  applyToolbarLayout();
+  if (before && toolbarShown && keepPopupRightEdge(popup, before)) {
+    clampPopupToViewport(popup);
+    updateToolbarSide(); placeToolbarPopover();
   }
-  // The two layouts are never visible together, so the loop and source controls exist once: the same nodes move
-  // between their toolbar popover and their Easy-read section, with their listeners and state.
-  const SHARED_CONTROLS = ['loop', 'sources'];
-  function placeSharedControls(inToolbar) {
-    for (const name of SHARED_CONTROLS) {
-      const panel = document.getElementById(`pvc-tb-pop-${name}`), host = document.getElementById(`pvc-host-${name}`);
-      if (!panel || !host) continue;
-      const nodes = [...(inToolbar ? host : panel).children].filter(node => !node.classList.contains('pvc-tb-help-title'));
-      if (!nodes.length) continue;
-      dropLoopDrag(); // A moved handle loses its pointer, so its release would never arrive.
-      (inToolbar ? panel : host).append(...nodes);
+}
+// The group name inside the hint is translated on its own, so it is rebuilt on every sync.
+export function updateToolbarModeTip() {
+  const mode = document.getElementById('pvc-tb-mode');
+  if (mode) setUiTip(mode, uiText('Grup: {0} · çift tıkla: liste · tekerlek: değiştir').replace('{0}', uiText(TOOLBAR_GROUP_INFO[toolbarGroup][0])));
+}
+function measureToolbarWidth(popup, toolbar) {
+  popup.classList.add('pvc-toolbar-measure');
+  const width = toolbar.querySelector('.pvc-tb-bar').offsetWidth;
+  popup.classList.remove('pvc-toolbar-measure');
+  return width;
+}
+// The two layouts are never visible together, so the loop and source controls exist once: the same nodes move
+// between their toolbar popover and their Easy-read section, with their listeners and state.
+const SHARED_CONTROLS = ['loop', 'sources'];
+function placeSharedControls(inToolbar) {
+  for (const name of SHARED_CONTROLS) {
+    const panel = document.getElementById(`pvc-tb-pop-${name}`), host = document.getElementById(`pvc-host-${name}`);
+    if (!panel || !host) continue;
+    const nodes = [...(inToolbar ? host : panel).children].filter(node => !node.classList.contains('pvc-tb-help-title'));
+    if (!nodes.length) continue;
+    dropLoopDrag(); // A moved handle loses its pointer, so its release would never arrive.
+    (inToolbar ? panel : host).append(...nodes);
+  }
+}
+// Whether the user can see these controls now: an open popover, or an open section of a visible Easy-read panel.
+export function sharedControlsOpen(name) {
+  if (toolbarShown) return toolbarOpenPopover?.panel.id === `pvc-tb-pop-${name}`;
+  return easyReadShown() && !document.getElementById(`pvc-section-${name}`)?.classList.contains('pvc-section-collapsed');
+}
+export function easyReadShown() {
+  const popup = document.getElementById('pvc-controller-popup');
+  return !toolbarShown && !hudCollapsed && !!popup && popup.style.display !== 'none';
+}
+// After a width change the panel's right edge goes back to where it was. True when it had to move.
+function keepPopupRightEdge(popup, before) {
+  const { width } = popup.getBoundingClientRect();
+  if (Math.abs(width - before.width) <= 0.5) return false;
+  popup.style.setProperty('left', `${Math.round(before.right - width)}px`, 'important');
+  popup.style.setProperty('right', 'auto', 'important');
+  return true;
+}
+// Shows the toolbar when the user chose it and the window has room; otherwise the classic panel.
+export function applyToolbarLayout() {
+  const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
+  const toggle = document.getElementById('pvc-layout-easyread-toggle');
+  if (toggle) toggle.checked = hudLayout === 'classic';
+  if (!popup || !toolbar) return;
+  if (hudLayout === 'toolbar') toolbarWidthCache = measureToolbarWidth(popup, toolbar) || toolbarWidthCache;
+  const viewportWidth = visibleViewport().width;
+  const show = hudLayout === 'toolbar' && toolbarFitsViewport(toolbarWidthCache, viewportWidth, toolbarShown, EDGE_MARGIN);
+  placeSharedControls(show);
+  if (show !== toolbarShown || popup.classList.contains('pvc-layout-toolbar') !== show) {
+    // Switching layouts keeps the panel's right edge, as a group change does, so a toolbar near the right edge
+    // becomes a panel near the right edge (and back) instead of leaving it mid-screen.
+    const before = popup.style.display !== 'none' ? popup.getBoundingClientRect() : null;
+    setToolbarShown(show);
+    popup.classList.toggle('pvc-layout-toolbar', show);
+    if (!show) { closeToolbarPopover(); hideToolbarBubbleNow(); }
+    for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id)); // The width depends on the size step.
+    if (before) keepPopupRightEdge(popup, before);
+  }
+  // Easy-read's size step depends on the layout and the window width, so it is re-applied on every pass.
+  for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id));
+  updateTextScaleControls();
+  if (popup.style.display !== 'none') clampPopupToViewport(popup);
+  if (show) {
+    syncToolbar(); updateToolbarSide(); placeToolbarPopover();
+    // A toast shown just before the switch (e.g. "FilmDeck active") moves under the bar too.
+    const toast = document.getElementById('pvc-quick-toast');
+    if (toast) placeToastUnderToolbar(toast);
+  }
+}
+export function setHudLayout(layout) {
+  chooseHudLayout(layout);
+  applyToolbarLayout();
+  syncHudPreferences();
+}
+export function formatToolbarRate(rate) { return `${Number.isInteger(rate) ? rate.toFixed(1) : String(rate)}×`; }
+// Popover cards use the elevated colour, so the empty part of a track gets its own visible shade.
+export function paintToolbarRange(slider, ratio, color) {
+  if (!slider) return;
+  const percent = Math.round(Math.max(0, Math.min(1, ratio)) * 1000) / 10;
+  slider.style.setProperty('background', `linear-gradient(90deg, ${color} 0%, ${color} ${percent}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) ${percent}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) 100%)`, 'important');
+}
+// Easy-read sliders show their filled part like the toolbar's; the volume slider paints its own gain colours.
+// Painting writes the style attribute, which the panel observer sees, so an unchanged ratio is not painted again.
+const easyReadRangeRatio = new WeakMap();
+let easyReadRangeFrame = 0;
+export function scheduleEasyReadRangePaint() {
+  if (easyReadRangeFrame) return;
+  easyReadRangeFrame = requestAnimationFrame(() => {
+    easyReadRangeFrame = 0;
+    for (const slider of document.querySelectorAll('#pvc-controller-popup .pvc-range-slider:not(#pvc-volume-slider)')) {
+      const min = Number(slider.min) || 0, max = Number(slider.max) || 100;
+      const ratio = (Number(slider.value) - min) / ((max - min) || 1);
+      if (easyReadRangeRatio.get(slider) === ratio) continue;
+      easyReadRangeRatio.set(slider, ratio); paintToolbarRange(slider, ratio, 'var(--pvc-accent-ink)');
     }
-  }
-  // Whether the user can see these controls now: an open popover, or an open section of a visible Easy-read panel.
-  function sharedControlsOpen(name) {
-    if (toolbarShown) return toolbarOpenPopover?.panel.id === `pvc-tb-pop-${name}`;
-    return easyReadShown() && !document.getElementById(`pvc-section-${name}`)?.classList.contains('pvc-section-collapsed');
-  }
-  function easyReadShown() {
-    const popup = document.getElementById('pvc-controller-popup');
-    return !toolbarShown && !hudCollapsed && !!popup && popup.style.display !== 'none';
-  }
-  // After a width change the panel's right edge goes back to where it was. True when it had to move.
-  function keepPopupRightEdge(popup, before) {
-    const { width } = popup.getBoundingClientRect();
-    if (Math.abs(width - before.width) <= 0.5) return false;
-    popup.style.setProperty('left', `${Math.round(before.right - width)}px`, 'important');
-    popup.style.setProperty('right', 'auto', 'important');
-    return true;
-  }
-  // Shows the toolbar when the user chose it and the window has room; otherwise the classic panel.
-  function applyToolbarLayout() {
-    const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
-    const toggle = document.getElementById('pvc-layout-easyread-toggle');
-    if (toggle) toggle.checked = hudLayout === 'classic';
-    if (!popup || !toolbar) return;
-    if (hudLayout === 'toolbar') toolbarWidthCache = measureToolbarWidth(popup, toolbar) || toolbarWidthCache;
-    const viewportWidth = visibleViewport().width;
-    const show = hudLayout === 'toolbar' && toolbarFitsViewport(toolbarWidthCache, viewportWidth, toolbarShown, EDGE_MARGIN);
-    placeSharedControls(show);
-    if (show !== toolbarShown || popup.classList.contains('pvc-layout-toolbar') !== show) {
-      // Switching layouts keeps the panel's right edge, as a group change does, so a toolbar near the right edge
-      // becomes a panel near the right edge (and back) instead of leaving it mid-screen.
-      const before = popup.style.display !== 'none' ? popup.getBoundingClientRect() : null;
-      setToolbarShown(show);
-      popup.classList.toggle('pvc-layout-toolbar', show);
-      if (!show) { closeToolbarPopover(); hideToolbarBubbleNow(); }
-      for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id)); // The width depends on the size step.
-      if (before) keepPopupRightEdge(popup, before);
+  });
+}
+// Our own list in place of a native <select> (B3 popover style). Items: { value, label, color?, base? } or
+// { header }. Built from DOM nodes only, so pages with Trusted Types accept it.
+export function fillToolbarList(list, items) {
+  if (!list) return;
+  setUiMarkup(list, '');
+  for (const item of items) {
+    if (item.header) { const head = document.createElement('span'); head.className = 'pvc-tb-list-head'; setUiText(head, item.header); list.appendChild(head); continue; }
+    const option = document.createElement('button');
+    option.type = 'button'; option.className = 'pvc-tb-option'; option.setAttribute('role', 'option');
+    option.setAttribute('data-pvc-value', item.value); option.setAttribute('data-pvc-i18n-skip', '');
+    if (item.color) {
+      const dot = document.createElement('span'); dot.className = 'pvc-tb-option-dot';
+      dot.style.setProperty('background', `linear-gradient(135deg, ${item.base || item.color} 50%, ${item.color} 50%)`, 'important');
+      option.appendChild(dot);
     }
-    // Easy-read's size step depends on the layout and the window width, so it is re-applied on every pass.
-    for (const id of UI_ROOT_IDS) applyUiAccessibility(document.getElementById(id));
-    updateTextScaleControls();
-    if (popup.style.display !== 'none') clampPopupToViewport(popup);
-    if (show) {
-      syncToolbar(); updateToolbarSide(); placeToolbarPopover();
-      // A toast shown just before the switch (e.g. "FilmDeck active") moves under the bar too.
-      const toast = document.getElementById('pvc-quick-toast');
-      if (toast) placeToastUnderToolbar(toast);
-    }
+    const label = document.createElement('span'); label.textContent = item.label; option.appendChild(label);
+    list.appendChild(option);
   }
-  function setHudLayout(layout) {
-    chooseHudLayout(layout);
-    applyToolbarLayout();
-    syncHudPreferences();
-  }
-  function formatToolbarRate(rate) { return `${Number.isInteger(rate) ? rate.toFixed(1) : String(rate)}×`; }
-  // Popover cards use the elevated colour, so the empty part of a track gets its own visible shade.
-  function paintToolbarRange(slider, ratio, color) {
-    if (!slider) return;
-    const percent = Math.round(Math.max(0, Math.min(1, ratio)) * 1000) / 10;
-    slider.style.setProperty('background', `linear-gradient(90deg, ${color} 0%, ${color} ${percent}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) ${percent}%, color-mix(in srgb, var(--pvc-text) 18%, transparent) 100%)`, 'important');
-  }
-  // Easy-read sliders show their filled part like the toolbar's; the volume slider paints its own gain colours.
-  // Painting writes the style attribute, which the panel observer sees, so an unchanged ratio is not painted again.
-  const easyReadRangeRatio = new WeakMap();
-  let easyReadRangeFrame = 0;
-  function scheduleEasyReadRangePaint() {
-    if (easyReadRangeFrame) return;
-    easyReadRangeFrame = requestAnimationFrame(() => {
-      easyReadRangeFrame = 0;
-      for (const slider of document.querySelectorAll('#pvc-controller-popup .pvc-range-slider:not(#pvc-volume-slider)')) {
-        const min = Number(slider.min) || 0, max = Number(slider.max) || 100;
-        const ratio = (Number(slider.value) - min) / ((max - min) || 1);
-        if (easyReadRangeRatio.get(slider) === ratio) continue;
-        easyReadRangeRatio.set(slider, ratio); paintToolbarRange(slider, ratio, 'var(--pvc-accent-ink)');
-      }
-    });
-  }
-  // Our own list in place of a native <select> (B3 popover style). Items: { value, label, color?, base? } or
-  // { header }. Built from DOM nodes only, so pages with Trusted Types accept it.
-  function fillToolbarList(list, items) {
-    if (!list) return;
-    setUiMarkup(list, '');
-    for (const item of items) {
-      if (item.header) { const head = document.createElement('span'); head.className = 'pvc-tb-list-head'; setUiText(head, item.header); list.appendChild(head); continue; }
-      const option = document.createElement('button');
-      option.type = 'button'; option.className = 'pvc-tb-option'; option.setAttribute('role', 'option');
-      option.setAttribute('data-pvc-value', item.value); option.setAttribute('data-pvc-i18n-skip', '');
-      if (item.color) {
-        const dot = document.createElement('span'); dot.className = 'pvc-tb-option-dot';
-        dot.style.setProperty('background', `linear-gradient(135deg, ${item.base || item.color} 50%, ${item.color} 50%)`, 'important');
-        option.appendChild(dot);
-      }
-      const label = document.createElement('span'); label.textContent = item.label; option.appendChild(label);
-      list.appendChild(option);
-    }
-  }
-  function markToolbarList(list, value) {
-    list?.querySelectorAll('[data-pvc-value]').forEach(option => {
-      const on = option.getAttribute('data-pvc-value') === value;
-      option.classList.toggle('pvc-tb-on', on);
-      if (option.getAttribute('aria-selected') !== String(on)) option.setAttribute('aria-selected', String(on));
-    });
-  }
-  function showToolbarList(button, list, show) {
-    if (!button || !list) return;
-    list.hidden = !show; button.setAttribute('aria-expanded', String(show));
-    const current = show && list.querySelector('.pvc-tb-on');
-    if (current) list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2);
-    placeToolbarPopover();
-  }
-  function bindToolbarList(button, list, pick) {
-    if (!button || !list) return;
-    button.addEventListener('click', event => { event.stopPropagation(); resetIdleTimer(document.getElementById('pvc-controller-popup')); showToolbarList(button, list, list.hidden); });
-    list.addEventListener('click', event => {
-      const option = event.target.closest('[data-pvc-value]'); if (!option) return;
-      event.stopPropagation(); resetIdleTimer(document.getElementById('pvc-controller-popup'));
-      pick(option.getAttribute('data-pvc-value')); showToolbarList(button, list, false); button.focus(); scheduleToolbarSync();
-    });
-  }
-  // A toast sits at the top centre; when the toolbar is up there, the toast moves under it.
-  function toolbarToastTop() {
-    const popup = document.getElementById('pvc-controller-popup');
-    if (!toolbarShown || !popup || popup.style.display === 'none') return null;
-    const bar = popup.querySelector('.pvc-tb-bar')?.getBoundingClientRect();
-    if (!bar || bar.top > 80) return null;
-    // Strips and open popovers (Help in Settings too) hang below the bar; the toast goes under those
-    // that reach the top centre, where it appears.
-    const centre = visibleViewport().width / 2;
-    const below = [...popup.querySelectorAll('#pvc-toolbar .pvc-tb-strip, #pvc-toolbar .pvc-tb-popover')].filter(node => !node.hidden)
-      .map(node => node.getBoundingClientRect()).filter(rect => rect.right > centre - 180 && rect.left < centre + 180).map(rect => rect.bottom);
-    return Math.round(Math.max(bar.bottom, ...below) + 10);
-  }
-  function placeToastUnderToolbar(toast) {
-    const top = toolbarToastTop();
-    if (top !== null) toast.style.setProperty('top', `${top}px`, 'important');
-  }
-
+}
+export function markToolbarList(list, value) {
+  list?.querySelectorAll('[data-pvc-value]').forEach(option => {
+    const on = option.getAttribute('data-pvc-value') === value;
+    option.classList.toggle('pvc-tb-on', on);
+    if (option.getAttribute('aria-selected') !== String(on)) option.setAttribute('aria-selected', String(on));
+  });
+}
+function showToolbarList(button, list, show) {
+  if (!button || !list) return;
+  list.hidden = !show; button.setAttribute('aria-expanded', String(show));
+  const current = show && list.querySelector('.pvc-tb-on');
+  if (current) list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2);
+  placeToolbarPopover();
+}
+export function bindToolbarList(button, list, pick) {
+  if (!button || !list) return;
+  button.addEventListener('click', event => { event.stopPropagation(); resetIdleTimer(document.getElementById('pvc-controller-popup')); showToolbarList(button, list, list.hidden); });
+  list.addEventListener('click', event => {
+    const option = event.target.closest('[data-pvc-value]'); if (!option) return;
+    event.stopPropagation(); resetIdleTimer(document.getElementById('pvc-controller-popup'));
+    pick(option.getAttribute('data-pvc-value')); showToolbarList(button, list, false); button.focus(); scheduleToolbarSync();
+  });
+}
+// A toast sits at the top centre; when the toolbar is up there, the toast moves under it.
+function toolbarToastTop() {
+  const popup = document.getElementById('pvc-controller-popup');
+  if (!toolbarShown || !popup || popup.style.display === 'none') return null;
+  const bar = popup.querySelector('.pvc-tb-bar')?.getBoundingClientRect();
+  if (!bar || bar.top > 80) return null;
+  // Strips and open popovers (Help in Settings too) hang below the bar; the toast goes under those
+  // that reach the top centre, where it appears.
+  const centre = visibleViewport().width / 2;
+  const below = [...popup.querySelectorAll('#pvc-toolbar .pvc-tb-strip, #pvc-toolbar .pvc-tb-popover')].filter(node => !node.hidden)
+    .map(node => node.getBoundingClientRect()).filter(rect => rect.right > centre - 180 && rect.left < centre + 180).map(rect => rect.bottom);
+  return Math.round(Math.max(bar.bottom, ...below) + 10);
+}
+export function placeToastUnderToolbar(toast) {
+  const top = toolbarToastTop();
+  if (top !== null) toast.style.setProperty('top', `${top}px`, 'important');
+}

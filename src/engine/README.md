@@ -1,28 +1,31 @@
 # Engine source
 
-`injected.js` in the repository root is generated from the files in this folder. Do not edit it by hand.
+`injected.js` in the repository root is generated from the modules in this folder. Do not edit it by hand.
 
-1. Change the part you need here.
-2. Run `npm run build`. It joins the parts in the order of `files.json`; nothing is minified and comments stay.
-3. Run `npm run check`. It fails when `injected.js` and the parts differ.
+1. Once after cloning: `npm ci --ignore-scripts`. It installs the bundler (Rollup) and the test browser driver; neither is part of the extension.
+2. Change the part you need here.
+3. Run `npm run build`. Rollup joins the modules into one function; nothing is minified, no code is dropped and comments stay.
+4. Run `npm run check`. It fails when `injected.js` and the parts differ.
 
 Commit the part and `injected.js` together: the extension is loaded straight from the repository folder.
 
 ## Good to know
 
-- All parts share one function scope. `core/intro.js` opens it and `core/boot.js` closes it, so these two are not complete files by themselves. That is also why every part is indented by two spaces and has no `import` or `export`.
-- A name declared in one part is visible in all of them. Before adding one, search this folder for it.
-- Order matters for `const` and `let` values that are read while the engine starts. Add a new part to `files.json` next to the parts it belongs with.
-- Some comments, such as `// LOOP ENGINE` and `// END LOOP ENGINE`, mark the text that the unit tests cut out. Keep them in place.
+- Every part is an ES module. The `import` lines at the top show everything it takes from others; `export` in front of a declaration makes it available to others. The rest stays private to the file.
+- An imported value can be read but not changed: `hudLayout = 'classic'` in another part stops the build. Call a function of the part that owns the value, for example `chooseHudLayout('classic')`. `subtitles/state.js` shows the pattern.
+- `main.js` is the entry and imports every part once. Add a new part there. Rollup loads what a part imports before the part itself, so `main.js` decides the order only between parts that do not need each other.
+- Code outside functions runs while the engine starts. In two parts that import each other, one of them starts first and cannot yet read a `const` or `let` of the other; use such values inside functions only.
+- `shell/` holds the two texts the build puts around the modules: the header comment and the guard that stops a second injection. They are not modules.
+- Names stay unique across the parts, so the bundler never has to rename one and `injected.js` reads like the source.
+- Some comments, such as `// LOOP ENGINE` and `// END LOOP ENGINE`, mark the text that the unit tests cut out. Keep them in place. `tests/engine-source.cjs` builds that text from the parts until those tests import the modules directly.
 
 ## Floors
 
-The parts are arranged like the floors of a building. A part may use names from its own floor and from the floors below it, never from a floor above. Example: the audio code must not call the toolbar, so a toolbar change cannot break the audio. The floors are listed in `layers.json`, the lowest first, and `npm run check` enforces the rule.
+The parts are arranged like the floors of a building. A part may import from its own floor and from the floors below it, never from a floor above. Example: the audio code must not import the toolbar, so a toolbar change cannot break the audio. The floors are listed in `layers.json`, the lowest first, and `npm run check` enforces the rule.
 
-- No link breaks the rule any more: `upwardLinks` is empty since v0.8.13.7, and a unit test keeps it empty. When the check reports a new link, move the code to the floor it belongs to, pass the value in as a parameter, or announce an event (below).
-- A shared value is changed only by the part that declares it; every other part calls a function of that part. Reading is free within the floor rule. `subtitles/state.js` is the example to follow. `outsideWrites` is empty since v0.8.14 and a unit test keeps it empty. This is also what real modules need: an imported value cannot be changed from outside.
+- When the check reports an import from a higher floor, move the code to the floor it belongs to, pass the value in as a parameter, or announce an event (below).
 - A new part needs a floor; `folder/*` covers a whole folder and an exact name wins over it.
-- The check compares names. If it stops on a local variable that only has the same name as a shared one, rename the local variable. `localNames` holds the one case that is older than the rule.
+- The check also reports a name that is used but not imported, an import that is not used, and a name that nothing declares. Names that come from the browser, such as `document`, are listed under `browserNames`.
 
 ## Events
 
@@ -40,7 +43,7 @@ onEngineEvent('playbackChanged', updateCollapsedSummaryBar); // core/event-liste
 
 | Folder | What is inside |
 |---|---|
-| `core` | Version, start-up guard, shared state, events, keyboard shortcuts, page messages, opening and closing the panel |
+| `core` | Version, shared state, events, keyboard shortcuts, page messages, opening and closing the panel |
 | `ui` | Texts, themes, tooltip, preferences, dialogs, placement |
 | `panel` | The panel. `build.js` puts it together; every other part holds one area: a markup function and a setup function that wires its controls |
 | `toolbar` | Compact toolbar and its popovers; the loop, source and track controls of both layouts |

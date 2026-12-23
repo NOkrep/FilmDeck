@@ -1,7 +1,5 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
 const {filterWindowProblems}=require('./filter-window.cjs');
 
@@ -15,7 +13,7 @@ test('filter measurement rejects mismatched or stalled windows but keeps genuine
   assert.deepEqual(filterWindowProblems({...sample,styleWrites:50},true,''),[]);
   assert.ok(filterWindowProblems(sample,true,'').includes('filter-not-applied'));
 });
-const source = fs.readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 function section(from, to) {
   const a = source.indexOf(from), b = source.indexOf(to, a);
   assert.ok(a >= 0 && b > a); return source.slice(a, b);

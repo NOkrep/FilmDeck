@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 function section(from, to) { return source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))); }
 
 // Structural/event DOM model. This cannot prove CSS layout or screen-reader behaviour.

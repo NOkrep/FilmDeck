@@ -1,9 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const fs = require('node:fs');
-const path = require('node:path');
-const source = fs.readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 const from = source.indexOf('  function simulateFullPointerClick');
 const to = source.indexOf('  const NowTvAdapter', from);
 assert.ok(from >= 0 && to > from);

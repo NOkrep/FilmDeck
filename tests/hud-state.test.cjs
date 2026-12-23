@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const vm=require('node:vm');
 const {state}=require('./frame-fixtures.cjs');
-const source=fs.readFileSync(path.join(__dirname,'..','injected.js'),'utf8');
+const source=require('./engine-source.cjs').engineSource();
 function section(from,to){const a=source.indexOf(from),b=source.indexOf(to,a);assert.ok(a>=0&&b>a);return source.slice(a,b);}
 function element(){const classes=new Set(),attributes={};return {style:{},classes,attributes,
   classList:{toggle(name,on){on?classes.add(name):classes.delete(name);},contains:name=>classes.has(name)},

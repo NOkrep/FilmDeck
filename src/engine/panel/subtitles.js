@@ -1,6 +1,24 @@
-  // Section of the subtitles tab.
-  function panelSubtitlesMarkup() {
-    return `
+import { setUiText, uiIcon, uiLabel } from '../ui/messages.js';
+import { resetIdleTimer } from '../ui/idle.js';
+import {
+  customSubtitleCues, failSubtitleLoad, loadSubtitleCues, resetSubtitleTiming, setSubtitleVisible,
+  subtitleOverlayEnabled
+} from '../subtitles/state.js';
+import { remoteControl, remotePresentation } from '../frames/link.js';
+import { addDiagnosticLog } from '../report/log.js';
+import { showToast } from '../ui/fullscreen-toast.js';
+import { findVideoAndPlayer } from '../media/discovery.js';
+import { monitorVideoResolution } from '../quality/watch.js';
+import { decodeSubtitleBytes, subtitleLanguageHints } from '../subtitles/encoding.js';
+import { parseSrtOrVttContent, setSubtitleAppearance, subtitleAppearance } from '../subtitles/parse-look.js';
+import {
+  applySubtitleTiming, bindSubtitleLinePicker, bindSubtitleOffsetInput, clearSubtitleDrift, injectNativeTextTrackCues,
+  markSubtitleSyncPoint, renderCustomSubtitleCue, renderSubtitleLines, shiftSubtitleSync, updateSubtitleDriftControls
+} from '../subtitles/overlay.js';
+
+// Section of the subtitles tab.
+export function panelSubtitlesMarkup() {
+  return `
       <!-- 5. BÖLÜM: Bellek İçi Harici Altyazı (.srt / .vtt) & Senkron (Madde 4) -->
       <div class="pvc-menu-section pvc-section-collapsed" id="pvc-section-subtitles">
         <div class="pvc-section-header" data-target="pvc-content-subtitles">
@@ -52,124 +70,123 @@
         </div>
       </div>
 `;
-  }
+}
 
-  function setupPanelSubtitles(popup) {
-    const subFileInput = popup.querySelector('#pvc-sub-file-input');
-    const subStatusText = popup.querySelector('#pvc-sub-status-text');
-    const subToggleBtn = popup.querySelector('#pvc-sub-toggle-btn');
+export function setupPanelSubtitles(popup) {
+  const subFileInput = popup.querySelector('#pvc-sub-file-input');
+  const subStatusText = popup.querySelector('#pvc-sub-status-text');
+  const subToggleBtn = popup.querySelector('#pvc-sub-toggle-btn');
 
-    popup.querySelector('#pvc-sub-load-btn').onclick = (e) => {
-      e.stopPropagation();
-      subFileInput.click();
-    };
+  popup.querySelector('#pvc-sub-load-btn').onclick = (e) => {
+    e.stopPropagation();
+    subFileInput.click();
+  };
 
-    subFileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      if (remotePresentation && file.size > 4000000) { subFileInput.value = ''; showToast('Altyazı dosyası gömülü oynatıcı için çok büyük.'); return; }
-      const reader = new FileReader();
-      reader.onload = (loadEvt) => {
-        const bytes = loadEvt.target && loadEvt.target.result;
-        const decoded = bytes instanceof ArrayBuffer
-          ? decodeSubtitleBytes(new Uint8Array(bytes), subtitleLanguageHints(file.name, [document.documentElement?.lang, ...(navigator.languages || [])]))
-          : null;
-        const content = decoded?.text;
-        if (typeof content === 'string') {
-          const parsedCues = parseSrtOrVttContent(content);
-          subFileInput.value = '';
-          if (parsedCues.length === 0) {
-            failSubtitleLoad('empty');
-            addDiagnosticLog('WARN', 'SUBTITLE_PARSE_EMPTY');
-            if (subStatusText) {
-              setUiText(subStatusText, 'Geçerli altyazı satırı okunamadı. SRT/VTT biçimini kontrol edin.');
-              subStatusText.style.color = 'var(--pvc-danger, #f43f5e)';
-            }
-            showToast('Altyazı yüklenemedi: geçerli zamanlanmış satır bulunamadı.');
-            return;
-          }
-          loadSubtitleCues(parsedCues);
-          subToggleBtn.classList.add('pvc-active'); subToggleBtn.setAttribute('aria-checked', 'true');
-          setUiText(subToggleBtn, 'Altyazı: Açık', 'eye');
-          addDiagnosticLog('INFO', 'SUBTITLE_LOADED');
-          setUiText(document.getElementById('pvc-sub-offset-badge'), '0ms');
-          updateSubtitleDriftControls();
-          if (subStatusText) {
-            setUiText(subStatusText, `${file.name} (${customSubtitleCues.length} satır RAM'de)`);
-            subStatusText.style.color = 'var(--pvc-success, #34d399)';
-          }
-          const { video } = findVideoAndPlayer();
-          if (remotePresentation) {
-            setUiText(subStatusText, 'Altyazı aktarılıyor...');
-            remoteControl('subtitle-load', parsedCues).then(reply => {
-              if (!reply.ok) showToast('Gömülü oynatıcı bu isteği uygulayamadı.');
-              else showToast(`Altyazı Yüklendi: ${parsedCues.length} satır`);
-            });
-            return;
-          } else if (video) {
-            monitorVideoResolution(video);
-            injectNativeTextTrackCues(video);
-            renderCustomSubtitleCue(video);
-          }
-          showToast(`Altyazı Yüklendi: ${customSubtitleCues.length} satır`);
-        }
-      };
-      reader.onerror = () => {
-        failSubtitleLoad('read-error');
-        addDiagnosticLog('WARN', 'SUBTITLE_READ_FAILED');
+  subFileInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (remotePresentation && file.size > 4000000) { subFileInput.value = ''; showToast('Altyazı dosyası gömülü oynatıcı için çok büyük.'); return; }
+    const reader = new FileReader();
+    reader.onload = (loadEvt) => {
+      const bytes = loadEvt.target && loadEvt.target.result;
+      const decoded = bytes instanceof ArrayBuffer
+        ? decodeSubtitleBytes(new Uint8Array(bytes), subtitleLanguageHints(file.name, [document.documentElement?.lang, ...(navigator.languages || [])]))
+        : null;
+      const content = decoded?.text;
+      if (typeof content === 'string') {
+        const parsedCues = parseSrtOrVttContent(content);
         subFileInput.value = '';
-        if (subStatusText) {
-          setUiText(subStatusText, 'Altyazı dosyası okunamadı.');
-          subStatusText.style.color = 'var(--pvc-danger, #f43f5e)';
+        if (parsedCues.length === 0) {
+          failSubtitleLoad('empty');
+          addDiagnosticLog('WARN', 'SUBTITLE_PARSE_EMPTY');
+          if (subStatusText) {
+            setUiText(subStatusText, 'Geçerli altyazı satırı okunamadı. SRT/VTT biçimini kontrol edin.');
+            subStatusText.style.color = 'var(--pvc-danger, #f43f5e)';
+          }
+          showToast('Altyazı yüklenemedi: geçerli zamanlanmış satır bulunamadı.');
+          return;
         }
-        showToast('Altyazı dosyası okunamadı.');
-      };
-      reader.readAsArrayBuffer(file);
-    });
-
-    subToggleBtn.onclick = (e) => {
-      e.stopPropagation();
-      setSubtitleVisible(!subtitleOverlayEnabled);
-      subToggleBtn.classList.toggle('pvc-active', subtitleOverlayEnabled); subToggleBtn.setAttribute('aria-checked', String(subtitleOverlayEnabled));
-      setUiText(subToggleBtn, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff');
-      if (remotePresentation) { remoteControl('subtitle-visible', subtitleOverlayEnabled); return; }
-      const { video } = findVideoAndPlayer();
-      if (video) {
-        injectNativeTextTrackCues(video);
-        renderCustomSubtitleCue(video);
+        loadSubtitleCues(parsedCues);
+        subToggleBtn.classList.add('pvc-active'); subToggleBtn.setAttribute('aria-checked', 'true');
+        setUiText(subToggleBtn, 'Altyazı: Açık', 'eye');
+        addDiagnosticLog('INFO', 'SUBTITLE_LOADED');
+        setUiText(document.getElementById('pvc-sub-offset-badge'), '0ms');
+        updateSubtitleDriftControls();
+        if (subStatusText) {
+          setUiText(subStatusText, `${file.name} (${customSubtitleCues.length} satır RAM'de)`);
+          subStatusText.style.color = 'var(--pvc-success, #34d399)';
+        }
+        const { video } = findVideoAndPlayer();
+        if (remotePresentation) {
+          setUiText(subStatusText, 'Altyazı aktarılıyor...');
+          remoteControl('subtitle-load', parsedCues).then(reply => {
+            if (!reply.ok) showToast('Gömülü oynatıcı bu isteği uygulayamadı.');
+            else showToast(`Altyazı Yüklendi: ${parsedCues.length} satır`);
+          });
+          return;
+        } else if (video) {
+          monitorVideoResolution(video);
+          injectNativeTextTrackCues(video);
+          renderCustomSubtitleCue(video);
+        }
+        showToast(`Altyazı Yüklendi: ${customSubtitleCues.length} satır`);
       }
     };
+    reader.onerror = () => {
+      failSubtitleLoad('read-error');
+      addDiagnosticLog('WARN', 'SUBTITLE_READ_FAILED');
+      subFileInput.value = '';
+      if (subStatusText) {
+        setUiText(subStatusText, 'Altyazı dosyası okunamadı.');
+        subStatusText.style.color = 'var(--pvc-danger, #f43f5e)';
+      }
+      showToast('Altyazı dosyası okunamadı.');
+    };
+    reader.readAsArrayBuffer(file);
+  });
 
-    popup.querySelector('#pvc-sub-sync-m100').onclick = (e) => { e.stopPropagation(); shiftSubtitleSync(-100); };
-    for (const key of ['fontSize', 'bottom', 'background', 'color']) {
-      const input = popup.querySelector(`#pvc-sub-${key}`);
-      input.value = String(subtitleAppearance[key]);
-      input.addEventListener(key === 'color' ? 'change' : 'input', e => {
-        e.stopPropagation(); resetIdleTimer(popup);
-        setSubtitleAppearance(key, key === 'color' ? input.value : Number(input.value));
-      });
+  subToggleBtn.onclick = (e) => {
+    e.stopPropagation();
+    setSubtitleVisible(!subtitleOverlayEnabled);
+    subToggleBtn.classList.toggle('pvc-active', subtitleOverlayEnabled); subToggleBtn.setAttribute('aria-checked', String(subtitleOverlayEnabled));
+    setUiText(subToggleBtn, subtitleOverlayEnabled ? 'Altyazı: Açık' : 'Altyazı: Gizli', subtitleOverlayEnabled ? 'eye' : 'eyeOff');
+    if (remotePresentation) { remoteControl('subtitle-visible', subtitleOverlayEnabled); return; }
+    const { video } = findVideoAndPlayer();
+    if (video) {
+      injectNativeTextTrackCues(video);
+      renderCustomSubtitleCue(video);
     }
-    popup.querySelector('#pvc-sub-appearance-reset').onclick = e => {
-      e.stopPropagation();
-      for (const [key, value] of Object.entries({ fontSize: 20, bottom: 8, background: 82, color: 'white' })) setSubtitleAppearance(key, value);
-    };
-    popup.querySelector('#pvc-sub-sync-p100').onclick = (e) => { e.stopPropagation(); shiftSubtitleSync(100); };
-    popup.querySelector('#pvc-sub-sync-reset').onclick = (e) => {
-      e.stopPropagation();
-      if (remotePresentation) { remoteControl('subtitle-offset', 0); return; }
-      resetSubtitleTiming(); applySubtitleTiming();
-      addDiagnosticLog('INFO', 'SUBTITLE_OFFSET_CHANGED', { offsetMs: 0 });
-      showToast('Altyazı Senkronu Sıfırlandı (0ms)');
-    };
-    popup.querySelector('#pvc-sub-drift-mark').onclick = e => { e.stopPropagation(); markSubtitleSyncPoint(); };
-    popup.querySelector('#pvc-sub-drift-cancel').onclick = e => {
-      e.stopPropagation(); clearSubtitleDrift(e.currentTarget.getAttribute('data-pvc-drift-action') === 'cancel' ? 'cancel' : 'clear');
-    };
-    bindSubtitleOffsetInput(popup.querySelector('#pvc-sub-offset-input'), popup.querySelector('#pvc-sub-offset-apply'));
-    bindSubtitleLinePicker(popup.querySelector('#pvc-sub-line-search'), popup.querySelector('#pvc-sub-lines'));
-    popup.querySelector('#pvc-sub-jump').addEventListener('toggle', event => {
-      if (event.target.open) renderSubtitleLines(popup.querySelector('#pvc-sub-lines'), popup.querySelector('#pvc-sub-line-search').value);
-    });
-    updateSubtitleDriftControls();
-  }
+  };
 
+  popup.querySelector('#pvc-sub-sync-m100').onclick = (e) => { e.stopPropagation(); shiftSubtitleSync(-100); };
+  for (const key of ['fontSize', 'bottom', 'background', 'color']) {
+    const input = popup.querySelector(`#pvc-sub-${key}`);
+    input.value = String(subtitleAppearance[key]);
+    input.addEventListener(key === 'color' ? 'change' : 'input', e => {
+      e.stopPropagation(); resetIdleTimer(popup);
+      setSubtitleAppearance(key, key === 'color' ? input.value : Number(input.value));
+    });
+  }
+  popup.querySelector('#pvc-sub-appearance-reset').onclick = e => {
+    e.stopPropagation();
+    for (const [key, value] of Object.entries({ fontSize: 20, bottom: 8, background: 82, color: 'white' })) setSubtitleAppearance(key, value);
+  };
+  popup.querySelector('#pvc-sub-sync-p100').onclick = (e) => { e.stopPropagation(); shiftSubtitleSync(100); };
+  popup.querySelector('#pvc-sub-sync-reset').onclick = (e) => {
+    e.stopPropagation();
+    if (remotePresentation) { remoteControl('subtitle-offset', 0); return; }
+    resetSubtitleTiming(); applySubtitleTiming();
+    addDiagnosticLog('INFO', 'SUBTITLE_OFFSET_CHANGED', { offsetMs: 0 });
+    showToast('Altyazı Senkronu Sıfırlandı (0ms)');
+  };
+  popup.querySelector('#pvc-sub-drift-mark').onclick = e => { e.stopPropagation(); markSubtitleSyncPoint(); };
+  popup.querySelector('#pvc-sub-drift-cancel').onclick = e => {
+    e.stopPropagation(); clearSubtitleDrift(e.currentTarget.getAttribute('data-pvc-drift-action') === 'cancel' ? 'cancel' : 'clear');
+  };
+  bindSubtitleOffsetInput(popup.querySelector('#pvc-sub-offset-input'), popup.querySelector('#pvc-sub-offset-apply'));
+  bindSubtitleLinePicker(popup.querySelector('#pvc-sub-line-search'), popup.querySelector('#pvc-sub-lines'));
+  popup.querySelector('#pvc-sub-jump').addEventListener('toggle', event => {
+    if (event.target.open) renderSubtitleLines(popup.querySelector('#pvc-sub-lines'), popup.querySelector('#pvc-sub-line-search').value);
+  });
+  updateSubtitleDriftControls();
+}

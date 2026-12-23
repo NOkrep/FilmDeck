@@ -98,7 +98,7 @@ test('reply relay permits only fixed codes and validated diagnostic payloads', (
   for (const step of [-1000, -250, -50, 0, 50, 250, 1000]) assert.equal(protocol.cleanCommand({ name: 'subtitle-offset', value: step, owner, revision: 1 }).value, step);
   for (const step of [200, 5000, 0.5]) assert.equal(protocol.cleanCommand({ name: 'subtitle-offset', value: step, owner, revision: 1 }), null);
   // Every seek the toolbar offers must cross into an embedded player's frame: 5 s and 60 s steps were dropped there (v0.8.7.1).
-  const source = fs.readFileSync(path.join(__dirname, '..', 'injected.js'), 'utf8');
+  const source = require('./engine-source.cjs').engineSource();
   const steps = JSON.parse(/const TOOLBAR_SEEK_STEPS = (\[[\d,\s]+\]);/.exec(source)[1]);
   const jumps = JSON.parse(/opts\('seek', (\[[-\d,\s]+\])/.exec(source)[1]);
   for (const step of [...steps.flatMap(value => [value, -value]), ...jumps, -10, 10, -30, 30]) assert.equal(protocol.cleanCommand({ name: 'seek', value: step, owner, revision: 1 })?.value, step, `seek ${step}`);

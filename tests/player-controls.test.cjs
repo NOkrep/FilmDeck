@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
-const source = readFileSync(join(__dirname, '..', 'injected.js'), 'utf8');
+const source = require('./engine-source.cjs').engineSource();
 const content = readFileSync(join(__dirname, '..', 'content.js'), 'utf8');
 function section(from, to) {
   const a = source.indexOf(from), b = source.indexOf(to, a);

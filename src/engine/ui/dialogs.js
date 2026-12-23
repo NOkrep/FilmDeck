@@ -1,78 +1,94 @@
-  function reportAnonymousError(errorCode) {
-    if (remotePresentation) { remoteControl('report').then(reply => { if (reply.ok && reply.report) showErrorModal(reply.report); }); return; }
-    showErrorModal(buildDiagnosticPayload(errorCode));
-  }
-  // Shared dialog behaviour: named by its title, focus starts inside, Tab stays inside,
-  // Escape closes, and focus returns to the control that opened it.
-  const UI_DIALOG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  function closeUiDialog(modal) {
-    if (modal.__nokClose) modal.__nokClose(); else modal.remove();
-  }
-  function activateUiDialog(modal, { initial = null, keepOnEscape = () => false } = {}) {
-    const opener = document.activeElement;
-    const title = modal.querySelector('.pvc-modal-header > span');
-    if (title) { title.id = `${modal.id}-title`; modal.setAttribute('aria-labelledby', title.id); }
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    // Clicking plain text focuses the dialog itself, so the next Tab cannot leave it.
-    modal.tabIndex = -1;
-    const focusable = () => [...modal.querySelectorAll(UI_DIALOG_FOCUSABLE)].filter(item => item.getClientRects().length > 0);
-    modal.__nokClose = () => {
-      modal.remove();
-      if (opener?.isConnected && opener !== document.body) { try { opener.focus({ preventScroll: true }); } catch (_) {} }
-    };
-    modal.addEventListener('keydown', e => {
-      e.stopPropagation();
-      if (e.key === 'Escape') {
-        if (!keepOnEscape()) { e.preventDefault(); closeUiDialog(modal); }
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const items = focusable();
-      if (!items.length) { e.preventDefault(); modal.focus(); return; }
-      const at = items.indexOf(document.activeElement);
-      if (e.shiftKey ? at <= 0 : at === -1 || at === items.length - 1) {
-        e.preventDefault();
-        items[e.shiftKey ? items.length - 1 : 0].focus();
-      }
-    });
-    modal.addEventListener('keyup', e => e.stopPropagation());
-    (modal.querySelector(initial || UI_DIALOG_FOCUSABLE) || modal).focus();
-  }
+import { EXTENSION_VERSION } from '../core/intro.js';
+import { localizeUi, setUiMarkup, setUiText, uiIcon, uiLabel, uiLanguage, uiText } from './messages.js';
+import { decorateUiComponents } from './themes.js';
+import { applyUiAccessibility } from './preferences.js';
+import { forceAdapter, GITHUB_REPO_URL, HOSTNAME, userForcedAdapterName } from '../core/state.js';
+import { remoteControl, remotePresentation } from '../frames/link.js';
+import { getActiveContainer, showToast } from './fullscreen-toast.js';
+import { detectDrmStatus } from '../media/drm.js';
+import { findVideoAndPlayer } from '../media/discovery.js';
+import { ALL_ADAPTERS } from '../players/registry.js';
+import { getActiveAdapter, updateRealtimeResolutionBadge } from '../quality/watch.js';
+import { renderDynamicQualityButtons } from '../quality/control.js';
+import {
+  buildDiagnosticPayload, DIAGNOSTIC_PLATFORMS, diagnosticChoice, diagnosticPagePlatform, diagnosticPlatform
+} from '../report/payload.js';
 
-  function showErrorModal(payload) {
-    const existing = document.getElementById('pvc-error-modal');
-    if (existing) existing.remove();
+export function reportAnonymousError(errorCode) {
+  if (remotePresentation) { remoteControl('report').then(reply => { if (reply.ok && reply.report) showErrorModal(reply.report); }); return; }
+  showErrorModal(buildDiagnosticPayload(errorCode));
+}
+// Shared dialog behaviour: named by its title, focus starts inside, Tab stays inside,
+// Escape closes, and focus returns to the control that opened it.
+const UI_DIALOG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function closeUiDialog(modal) {
+  if (modal.__nokClose) modal.__nokClose(); else modal.remove();
+}
+function activateUiDialog(modal, { initial = null, keepOnEscape = () => false } = {}) {
+  const opener = document.activeElement;
+  const title = modal.querySelector('.pvc-modal-header > span');
+  if (title) { title.id = `${modal.id}-title`; modal.setAttribute('aria-labelledby', title.id); }
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  // Clicking plain text focuses the dialog itself, so the next Tab cannot leave it.
+  modal.tabIndex = -1;
+  const focusable = () => [...modal.querySelectorAll(UI_DIALOG_FOCUSABLE)].filter(item => item.getClientRects().length > 0);
+  modal.__nokClose = () => {
+    modal.remove();
+    if (opener?.isConnected && opener !== document.body) { try { opener.focus({ preventScroll: true }); } catch (_) {} }
+  };
+  modal.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      if (!keepOnEscape()) { e.preventDefault(); closeUiDialog(modal); }
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = focusable();
+    if (!items.length) { e.preventDefault(); modal.focus(); return; }
+    const at = items.indexOf(document.activeElement);
+    if (e.shiftKey ? at <= 0 : at === -1 || at === items.length - 1) {
+      e.preventDefault();
+      items[e.shiftKey ? items.length - 1 : 0].focus();
+    }
+  });
+  modal.addEventListener('keyup', e => e.stopPropagation());
+  (modal.querySelector(initial || UI_DIALOG_FOCUSABLE) || modal).focus();
+}
 
-    const updatePayloadJson = () => {
-      payload.problem = diagnosticChoice(modal.querySelector('#pvc-report-problem').value,
-        ['unspecified', 'detection', 'quality', 'speed', 'volume', 'subtitles', 'pip', 'hud'], 'unspecified');
-      // Notlar ancak kullanıcının açık seçimiyle dışa aktarılır. Otomatik anonimlik iddiası yoktur.
-      delete payload.userComments;
-      delete payload.siteDomain; delete payload.siteDomainContext;
-      payload.platform = 'other'; payload.platformScope = 'unlisted';
-      if (modal.querySelector('#pvc-include-site').checked) {
-        const domain = (window.location?.hostname || HOSTNAME).toLowerCase().replace(/\.$/, '');
-        if (domain.length <= 253 && /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/.test(domain)
-            && !/(^|\.)(localhost|local|internal|invalid|test)$/.test(domain)) {
-          payload.siteDomain = domain;
-          payload.siteDomainContext = window === window.top ? 'page' : 'frame';
-          const platform = window === window.top ? diagnosticPlatform(domain) : diagnosticPagePlatform;
-          payload.platform = diagnosticChoice(platform, Object.keys(DIAGNOSTIC_PLATFORMS), 'other');
-          if (payload.platform !== 'other') payload.platformScope = 'page';
-        }
-      }
-      delete payload.deleteAfterResolutionRequested;
-      if (modal.querySelector('#pvc-request-deletion').checked === true) payload.deleteAfterResolutionRequested = true;
-      if (modal.querySelector('#pvc-include-comment').checked) {
-        payload.userComments = modal.querySelector('#pvc-user-feedback-input').value.slice(0, 4000);
-      }
-      return JSON.stringify(payload, null, 2);
-    };
+function showErrorModal(payload) {
+  const existing = document.getElementById('pvc-error-modal');
+  if (existing) existing.remove();
 
-    const modal = document.createElement('div');
-    modal.id = 'pvc-error-modal';
-    setUiMarkup(modal, `
+  const updatePayloadJson = () => {
+    payload.problem = diagnosticChoice(modal.querySelector('#pvc-report-problem').value,
+      ['unspecified', 'detection', 'quality', 'speed', 'volume', 'subtitles', 'pip', 'hud'], 'unspecified');
+    // Notlar ancak kullanıcının açık seçimiyle dışa aktarılır. Otomatik anonimlik iddiası yoktur.
+    delete payload.userComments;
+    delete payload.siteDomain; delete payload.siteDomainContext;
+    payload.platform = 'other'; payload.platformScope = 'unlisted';
+    if (modal.querySelector('#pvc-include-site').checked) {
+      const domain = (window.location?.hostname || HOSTNAME).toLowerCase().replace(/\.$/, '');
+      if (domain.length <= 253 && /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*$/.test(domain)
+          && !/(^|\.)(localhost|local|internal|invalid|test)$/.test(domain)) {
+        payload.siteDomain = domain;
+        payload.siteDomainContext = window === window.top ? 'page' : 'frame';
+        const platform = window === window.top ? diagnosticPlatform(domain) : diagnosticPagePlatform;
+        payload.platform = diagnosticChoice(platform, Object.keys(DIAGNOSTIC_PLATFORMS), 'other');
+        if (payload.platform !== 'other') payload.platformScope = 'page';
+      }
+    }
+    delete payload.deleteAfterResolutionRequested;
+    if (modal.querySelector('#pvc-request-deletion').checked === true) payload.deleteAfterResolutionRequested = true;
+    if (modal.querySelector('#pvc-include-comment').checked) {
+      payload.userComments = modal.querySelector('#pvc-user-feedback-input').value.slice(0, 4000);
+    }
+    return JSON.stringify(payload, null, 2);
+  };
+
+  const modal = document.createElement('div');
+  modal.id = 'pvc-error-modal';
+  setUiMarkup(modal, `
       <div class="pvc-modal-card">
         <div class="pvc-modal-header">
           <span>${uiLabel('report', `Gizlilik Odaklı Teşhis Raporu (v${EXTENSION_VERSION})`)}</span>
@@ -113,107 +129,107 @@
       </div>
     `);
 
-    mountUiDialog(modal);
+  mountUiDialog(modal);
 
-    ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'keydown', 'keypress', 'keyup'].forEach(evtType => {
-      modal.addEventListener(evtType, (e) => {
-        e.stopPropagation();
-        if (e.target === modal && !e.type.startsWith('key')) closeUiDialog(modal);
-      });
-    });
-
-    const feedbackInput = modal.querySelector('#pvc-user-feedback-input');
-    const codeBlock = modal.querySelector('#pvc-modal-code-block');
-    const ghLink = modal.querySelector('#pvc-open-github-link');
-    const includeComment = modal.querySelector('#pvc-include-comment');
-    modal.querySelector('#pvc-report-problem').value = diagnosticChoice(payload.problem,
-      ['unspecified', 'detection', 'quality', 'speed', 'volume', 'subtitles', 'pip', 'hud'], 'unspecified');
-
-    const refreshLinks = () => {
-      const updatedJson = updatePayloadJson();
-      codeBlock.textContent = updatedJson;
-      modal.querySelector('#pvc-comment-count').textContent = `${Math.min(feedbackInput.value.length, 4000)} / 4000`;
-      modal.querySelector('#pvc-site-domain-preview').textContent = payload.siteDomain || '';
-      setUiText(modal.querySelector('#pvc-site-scope-note'), window === window.top
-        ? 'Sayfa alan adı; tam adres ve içerik yolu eklenmez.' : 'Oynatıcı çerçevesinin alan adı; ana sitenin adı olmayabilir.');
-      // The bilingual issue form (.github/ISSUE_TEMPLATE/site_support.yml). Only a fixed, non-identifying title enters
-      // the address; the report and comment never do, they travel by the clipboard. A deletion request is marked in the
-      // title because a form ignores a body, and the user ticks the form's own deletion box.
-      const deletion = payload.deleteAfterResolutionRequested === true ? ' (deletion requested)' : '';
-      const issueTitle = encodeURIComponent(`[Diagnostic/v${EXTENSION_VERSION}]: ${payload.platform} - ${payload.problem}${deletion}`);
-      ghLink.href = `${GITHUB_REPO_URL}/issues/new?template=site_support.yml&title=${issueTitle}`;
-    };
-    // Clipboard first, synchronously inside the click, before the new tab takes focus; a page without the
-    // Clipboard API (plain http) falls back to the selection copy.
-    const copyReport = () => {
-      const text = updatePayloadJson();
-      const legacy = () => {
-        const field = document.createElement('textarea');
-        field.value = text; field.setAttribute('readonly', ''); field.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
-        modal.appendChild(field); field.select();
-        let done = false;
-        try { done = document.execCommand('copy'); } catch (_) {}
-        field.remove();
-        return done;
-      };
-      try { if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false); } catch (_) {}
-      return Promise.resolve(legacy());
-    };
-
-    feedbackInput.addEventListener('input', refreshLinks);
-    modal.querySelector('#pvc-include-site').addEventListener('change', refreshLinks);
-    modal.querySelector('#pvc-report-problem').addEventListener('change', refreshLinks);
-    modal.querySelector('#pvc-request-deletion').addEventListener('change', refreshLinks);
-    includeComment.addEventListener('change', () => {
-      feedbackInput.disabled = !includeComment.checked;
-      if (!includeComment.checked) feedbackInput.value = '';
-      refreshLinks();
-    });
-    // The link still opens the form itself (target=_blank); the copy only rides along with the same press.
-    const copyAndOpen = (e) => {
+  ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'keydown', 'keypress', 'keyup'].forEach(evtType => {
+    modal.addEventListener(evtType, (e) => {
       e.stopPropagation();
-      const deletion = payload.deleteAfterResolutionRequested === true;
-      copyReport().then(copied => showToast(copied
-        ? (deletion ? 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın; silme talebi kutusunu da işaretleyin.'
-          : 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın.')
-        : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın, sonra açılan forma yapıştırın.'));
+      if (e.target === modal && !e.type.startsWith('key')) closeUiDialog(modal);
+    });
+  });
+
+  const feedbackInput = modal.querySelector('#pvc-user-feedback-input');
+  const codeBlock = modal.querySelector('#pvc-modal-code-block');
+  const ghLink = modal.querySelector('#pvc-open-github-link');
+  const includeComment = modal.querySelector('#pvc-include-comment');
+  modal.querySelector('#pvc-report-problem').value = diagnosticChoice(payload.problem,
+    ['unspecified', 'detection', 'quality', 'speed', 'volume', 'subtitles', 'pip', 'hud'], 'unspecified');
+
+  const refreshLinks = () => {
+    const updatedJson = updatePayloadJson();
+    codeBlock.textContent = updatedJson;
+    modal.querySelector('#pvc-comment-count').textContent = `${Math.min(feedbackInput.value.length, 4000)} / 4000`;
+    modal.querySelector('#pvc-site-domain-preview').textContent = payload.siteDomain || '';
+    setUiText(modal.querySelector('#pvc-site-scope-note'), window === window.top
+      ? 'Sayfa alan adı; tam adres ve içerik yolu eklenmez.' : 'Oynatıcı çerçevesinin alan adı; ana sitenin adı olmayabilir.');
+    // The bilingual issue form (.github/ISSUE_TEMPLATE/site_support.yml). Only a fixed, non-identifying title enters
+    // the address; the report and comment never do, they travel by the clipboard. A deletion request is marked in the
+    // title because a form ignores a body, and the user ticks the form's own deletion box.
+    const deletion = payload.deleteAfterResolutionRequested === true ? ' (deletion requested)' : '';
+    const issueTitle = encodeURIComponent(`[Diagnostic/v${EXTENSION_VERSION}]: ${payload.platform} - ${payload.problem}${deletion}`);
+    ghLink.href = `${GITHUB_REPO_URL}/issues/new?template=site_support.yml&title=${issueTitle}`;
+  };
+  // Clipboard first, synchronously inside the click, before the new tab takes focus; a page without the
+  // Clipboard API (plain http) falls back to the selection copy.
+  const copyReport = () => {
+    const text = updatePayloadJson();
+    const legacy = () => {
+      const field = document.createElement('textarea');
+      field.value = text; field.setAttribute('readonly', ''); field.style.cssText = 'position:fixed;opacity:0;pointer-events:none;';
+      modal.appendChild(field); field.select();
+      let done = false;
+      try { done = document.execCommand('copy'); } catch (_) {}
+      field.remove();
+      return done;
     };
-    ghLink.addEventListener('click', copyAndOpen);
+    try { if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false); } catch (_) {}
+    return Promise.resolve(legacy());
+  };
+
+  feedbackInput.addEventListener('input', refreshLinks);
+  modal.querySelector('#pvc-include-site').addEventListener('change', refreshLinks);
+  modal.querySelector('#pvc-report-problem').addEventListener('change', refreshLinks);
+  modal.querySelector('#pvc-request-deletion').addEventListener('change', refreshLinks);
+  includeComment.addEventListener('change', () => {
+    feedbackInput.disabled = !includeComment.checked;
+    if (!includeComment.checked) feedbackInput.value = '';
     refreshLinks();
+  });
+  // The link still opens the form itself (target=_blank); the copy only rides along with the same press.
+  const copyAndOpen = (e) => {
+    e.stopPropagation();
+    const deletion = payload.deleteAfterResolutionRequested === true;
+    copyReport().then(copied => showToast(copied
+      ? (deletion ? 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın; silme talebi kutusunu da işaretleyin.'
+        : 'Rapor panoya kopyalandı. Açılan formun ilk alanına yapıştırın.')
+      : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın, sonra açılan forma yapıştırın.'));
+  };
+  ghLink.addEventListener('click', copyAndOpen);
+  refreshLinks();
 
-    modal.querySelector('#pvc-close-modal-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    modal.querySelector('#pvc-copy-payload-btn').onclick = async (e) => {
-      e.stopPropagation();
-      showToast(await copyReport() ? 'Teşhis JSON panoya kopyalandı!' : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.');
-    };
-    // Escape must not discard a comment the user has already typed.
-    activateUiDialog(modal, { keepOnEscape: () => feedbackInput.value.length > 0 });
-  }
+  modal.querySelector('#pvc-close-modal-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  modal.querySelector('#pvc-copy-payload-btn').onclick = async (e) => {
+    e.stopPropagation();
+    showToast(await copyReport() ? 'Teşhis JSON panoya kopyalandı!' : 'Kopyalanamadı. Önizlemedeki JSON’u seçip elle kopyalayın.');
+  };
+  // Escape must not discard a comment the user has already typed.
+  activateUiDialog(modal, { keepOnEscape: () => feedbackInput.value.length > 0 });
+}
 
-  function mountUiDialog(modal) {
-    getActiveContainer().appendChild(modal);
-    modal.setAttribute('lang', uiLanguage);
-    localizeUi(modal);
-    applyUiAccessibility(modal);
-    decorateUiComponents(modal);
-  }
-  // The three read-only dialogs. The report dialog has a text field, so it also keeps key and touch events from the page.
-  function bindSimpleDialogBackdrop(modal) {
-    ['click', 'mousedown', 'pointerdown'].forEach(evtType => {
-      modal.addEventListener(evtType, (e) => {
-        if (e.target === modal) closeUiDialog(modal);
-        else e.stopPropagation();
-      });
+function mountUiDialog(modal) {
+  getActiveContainer().appendChild(modal);
+  modal.setAttribute('lang', uiLanguage);
+  localizeUi(modal);
+  applyUiAccessibility(modal);
+  decorateUiComponents(modal);
+}
+// The three read-only dialogs. The report dialog has a text field, so it also keeps key and touch events from the page.
+function bindSimpleDialogBackdrop(modal) {
+  ['click', 'mousedown', 'pointerdown'].forEach(evtType => {
+    modal.addEventListener(evtType, (e) => {
+      if (e.target === modal) closeUiDialog(modal);
+      else e.stopPropagation();
     });
-  }
+  });
+}
 
-  function showPermissionsGuideModal() {
-    const existing = document.getElementById('pvc-permissions-modal');
-    if (existing) existing.remove();
+export function showPermissionsGuideModal() {
+  const existing = document.getElementById('pvc-permissions-modal');
+  if (existing) existing.remove();
 
-    const modal = document.createElement('div');
-    modal.id = 'pvc-permissions-modal';
-    setUiMarkup(modal, `
+  const modal = document.createElement('div');
+  modal.id = 'pvc-permissions-modal';
+  setUiMarkup(modal, `
       <div class="pvc-modal-card">
         <div class="pvc-modal-header">
           <span>${uiLabel('lockKeyhole', `İzinler & Klavye Kısayolları Rehberi (v${EXTENSION_VERSION})`)}</span>
@@ -242,32 +258,32 @@
       </div>
     `);
 
-    mountUiDialog(modal);
-    bindSimpleDialogBackdrop(modal);
-    document.getElementById('pvc-close-perms-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    document.getElementById('pvc-dismiss-perms-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    activateUiDialog(modal, { initial: '#pvc-dismiss-perms-btn' });
-  }
+  mountUiDialog(modal);
+  bindSimpleDialogBackdrop(modal);
+  document.getElementById('pvc-close-perms-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  document.getElementById('pvc-dismiss-perms-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  activateUiDialog(modal, { initial: '#pvc-dismiss-perms-btn' });
+}
 
-  function showAdapterPickerModal() {
-    const existing = document.getElementById('pvc-adapter-modal');
-    if (existing) existing.remove();
+export function showAdapterPickerModal() {
+  const existing = document.getElementById('pvc-adapter-modal');
+  if (existing) existing.remove();
 
-    const { video, player } = findVideoAndPlayer();
-    const modal = document.createElement('div');
-    modal.id = 'pvc-adapter-modal';
+  const { video, player } = findVideoAndPlayer();
+  const modal = document.createElement('div');
+  modal.id = 'pvc-adapter-modal';
 
-    const optionsHtml = [
-      { name: '', label: 'Otomatik (Önerilen)', tier: 'Akıllı', desc: 'Sistem sayfayı ve oynatıcı prototiplerini analiz ederek en uygun adaptörü otomatik seçer.' },
-      ...ALL_ADAPTERS.map(a => ({
-        name: a.name,
-        label: a.displayName || a.name,
-        tier: `Tier ${a.tier || 3}`,
-        desc: a.tier === 1 ? 'Siteye özel derin API/Ağ kancası' : a.tier === 2 ? 'Oynatıcı kütüphanesi API kancası' : 'Evrensel HTML5 ve Shadow DOM tarayıcısı'
-      }))
-    ].map(opt => {
-      const isSelected = (!userForcedAdapterName && opt.name === '') || (userForcedAdapterName === opt.name);
-      return `
+  const optionsHtml = [
+    { name: '', label: 'Otomatik (Önerilen)', tier: 'Akıllı', desc: 'Sistem sayfayı ve oynatıcı prototiplerini analiz ederek en uygun adaptörü otomatik seçer.' },
+    ...ALL_ADAPTERS.map(a => ({
+      name: a.name,
+      label: a.displayName || a.name,
+      tier: `Tier ${a.tier || 3}`,
+      desc: a.tier === 1 ? 'Siteye özel derin API/Ağ kancası' : a.tier === 2 ? 'Oynatıcı kütüphanesi API kancası' : 'Evrensel HTML5 ve Shadow DOM tarayıcısı'
+    }))
+  ].map(opt => {
+    const isSelected = (!userForcedAdapterName && opt.name === '') || (userForcedAdapterName === opt.name);
+    return `
         <button type="button" class="pvc-adapter-option ${isSelected ? 'pvc-adapter-selected' : ''}" data-adapter="${opt.name}" aria-pressed="${isSelected}" style="display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: inherit; padding: 10px 12px; background: ${isSelected ? 'color-mix(in srgb, var(--pvc-accent) 15%, transparent)' : 'color-mix(in srgb, var(--pvc-text) 3%, transparent)'}; border: 1px solid ${isSelected ? 'var(--pvc-accent-ink, #92bfd5)' : 'color-mix(in srgb, var(--pvc-text) 14%, transparent)'}; border-radius: 8px; margin-bottom: 8px; cursor: pointer;">
           <span style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
             <span style="font-weight: 700; font-size: 13px; color: ${isSelected ? 'var(--pvc-accent-ink, #92bfd5)' : 'var(--pvc-text, #edf2f3)'};">${opt.label}</span>
@@ -276,9 +292,9 @@
           <span style="display: block; font-size: 11px; color: var(--pvc-muted, #a2b6c0);">${opt.desc}</span>
         </button>
       `;
-    }).join('');
+  }).join('');
 
-    setUiMarkup(modal, `
+  setUiMarkup(modal, `
       <div class="pvc-modal-card" style="max-height: 85vh; display: flex; flex-direction: column;">
         <div class="pvc-modal-header">
           <span>${uiLabel('puzzle', 'Oynatıcı Adaptörü Seçimi (Basamaklı Hat)')}</span>
@@ -293,37 +309,37 @@
       </div>
     `);
 
-    mountUiDialog(modal);
-    bindSimpleDialogBackdrop(modal);
+  mountUiDialog(modal);
+  bindSimpleDialogBackdrop(modal);
 
-    modal.querySelectorAll('.pvc-adapter-option').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (remotePresentation) { remoteControl('adapter', el.getAttribute('data-adapter') || 'none'); closeUiDialog(modal); return; }
-        forceAdapter(el.getAttribute('data-adapter'));
-        const newAdapter = getActiveAdapter(video, player);
-        renderDynamicQualityButtons();
-        updateRealtimeResolutionBadge();
-        showToast(userForcedAdapterName ? `Adaptör: ${newAdapter.name}` : 'Adaptör: Otomatik Mod');
-        closeUiDialog(modal);
-      });
+  modal.querySelectorAll('.pvc-adapter-option').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (remotePresentation) { remoteControl('adapter', el.getAttribute('data-adapter') || 'none'); closeUiDialog(modal); return; }
+      forceAdapter(el.getAttribute('data-adapter'));
+      const newAdapter = getActiveAdapter(video, player);
+      renderDynamicQualityButtons();
+      updateRealtimeResolutionBadge();
+      showToast(userForcedAdapterName ? `Adaptör: ${newAdapter.name}` : 'Adaptör: Otomatik Mod');
+      closeUiDialog(modal);
     });
+  });
 
-    document.getElementById('pvc-close-adapter-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    document.getElementById('pvc-dismiss-adapter-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    activateUiDialog(modal, { initial: '.pvc-adapter-selected' });
-  }
+  document.getElementById('pvc-close-adapter-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  document.getElementById('pvc-dismiss-adapter-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  activateUiDialog(modal, { initial: '.pvc-adapter-selected' });
+}
 
-  function showDrmInfoModal() {
-    const existing = document.getElementById('pvc-drm-modal');
-    if (existing) existing.remove();
+export function showDrmInfoModal() {
+  const existing = document.getElementById('pvc-drm-modal');
+  if (existing) existing.remove();
 
-    const { video } = findVideoAndPlayer();
-    const drm = remotePresentation ? { isDrm: remotePresentation.drm, keySystem: 'EME', label: 'DRM / EME' } : detectDrmStatus(video);
+  const { video } = findVideoAndPlayer();
+  const drm = remotePresentation ? { isDrm: remotePresentation.drm, keySystem: 'EME', label: 'DRM / EME' } : detectDrmStatus(video);
 
-    const modal = document.createElement('div');
-    modal.id = 'pvc-drm-modal';
-    setUiMarkup(modal, `
+  const modal = document.createElement('div');
+  modal.id = 'pvc-drm-modal';
+  setUiMarkup(modal, `
       <div class="pvc-modal-card">
         <div class="pvc-modal-header">
           <span style="color: var(--pvc-warning, #fbbf24);">${uiLabel('shield', 'DRM / EME Korumalı Akış Bilgilendirmesi')}</span>
@@ -340,11 +356,10 @@
       </div>
     `);
 
-    mountUiDialog(modal);
-    bindSimpleDialogBackdrop(modal);
-    modal.querySelector('#pvc-drm-key-system').textContent = uiText(drm.keySystem); // Our own fallback names are translated; real key-system ids pass through.
-    document.getElementById('pvc-close-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    document.getElementById('pvc-dismiss-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
-    activateUiDialog(modal, { initial: '#pvc-dismiss-drm-btn' });
-  }
-
+  mountUiDialog(modal);
+  bindSimpleDialogBackdrop(modal);
+  modal.querySelector('#pvc-drm-key-system').textContent = uiText(drm.keySystem); // Our own fallback names are translated; real key-system ids pass through.
+  document.getElementById('pvc-close-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  document.getElementById('pvc-dismiss-drm-btn').onclick = (e) => { e.stopPropagation(); closeUiDialog(modal); };
+  activateUiDialog(modal, { initial: '#pvc-dismiss-drm-btn' });
+}

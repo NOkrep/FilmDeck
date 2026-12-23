@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const {state,session,owner} = require('./frame-fixtures.cjs');
-const source = fs.readFileSync(path.join(__dirname,'..','injected.js'),'utf8');
+const source = require('./engine-source.cjs').engineSource();
 function harness() {
   const posts = [], calls = [], timers = new Map(), cancelledFrames=[]; let next = 0;
   const window = {postMessage: message => posts.push(message)}; window.top = window;
