@@ -341,6 +341,13 @@ test('Video.js buffer recovery is optional and never invents a missing controlle
   assert.equal(h.run('refreshVideoJsBufferedQuality(video,activePlayer,{height:1080,index:0})'),false);
 });
 
+test('a Video.js player that fails while it is read is not reported as refreshed',()=>{
+  const h=harness();h.video.videoHeight=480;h.video.buffered={length:1};
+  const player={currentTime(){},playbackRate(){},tech_:{vhs:{representations(){throw Error('disposed');}}}};
+  h.video.parentElement={player};h.context.activePlayer=player;
+  assert.equal(h.run('refreshVideoJsBufferedQuality(video,activePlayer,{height:1080,representationId:"x"})'),false);
+});
+
 test('a pending Video.js request attempts buffer recovery once and still requires actual decoded evidence',()=>{
   const h=harness(),playlist={id:'target'},levels=[{id:'target',height:1080,enabled:true}];let refreshes=0;
   levels.selectedIndex=0;
@@ -405,6 +412,8 @@ test('shared source warning keeps real menu choices and requires decoded quality
   h.video.parentElement={player};h.context.activePlayer=player;h.video.videoHeight=720;
   h.run('renderDynamicQualityButtons()');
   assert.equal(ui.container.querySelectorAll('button').length,3);
+  const mixed=()=>ui.container.childNodes.some(n=>/Source-menu choices/.test(n.textContent));
+  assert.ok(mixed(),'the list says that it mixes the site menu with the player levels');
   assert.ok(ui.container.childNodes.some(n=>/same playlist/.test(n.textContent)));
   h.run('setUiLanguage("tr",false);renderDynamicQualityButtons()');
   assert.ok(ui.container.childNodes.some(n=>/aynı oynatma listesine/.test(n.textContent)));
@@ -474,6 +483,18 @@ test('a selected-video native quality menu exposes only strict numeric choices a
   h.video.videoHeight = 720; h.run('updateQualityVerification(video, null)');
   assert.equal(h.run('qualityControlState.request.status'), 'confirmed');
   assert.equal(h.requests.length, 0);
+});
+
+test('a choice of the site menu is refused once the menu it came from has changed', () => {
+  const changes = { 'button removed': (h, menu) => { menu.nodes[0].isConnected = false; }, 'video removed': h => { h.video.isConnected = false; },
+    'another player around the video': h => { h.video.closest = () => ({}); }, 'button moved elsewhere': (h, menu) => { menu.root.contains = () => false; },
+    'another source': h => { h.video.currentSrc = 'other'; }, 'button disabled': (h, menu) => { menu.nodes[0].disabled = true; },
+    'button marked disabled': (h, menu) => { menu.nodes[0].attributes['aria-disabled'] = 'true'; }, 'another video': h => { h.context.other = { closest: h.video.closest, currentSrc: h.video.currentSrc }; } };
+  const press = h => h.run('applyNativeQualityMenu(choice, globalThis.other || video)');
+  const start = () => { const h = harness(), menu = qualityMenu(h); h.run('globalThis.choice = getNativeQualityMenuOptions(video)[0]'); return [h, menu]; };
+  for (const [name, change] of Object.entries(changes)) { const [h, menu] = start(); change(h, menu); assert.equal(press(h), false, name); assert.deepEqual(menu.calls, [], name); }
+  const [h, menu] = start(); assert.equal(press(h), true); assert.deepEqual(menu.calls, ['1080p']);
+  assert.equal(h.run("applyNativeQualityMenu({ id: 'invented' }, video)"), false);
 });
 
 test('a shared or nested player layout cannot donate another video quality menu', () => {

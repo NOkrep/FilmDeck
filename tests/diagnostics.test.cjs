@@ -269,6 +269,9 @@ test('track inventory tells where tracks were looked for and how many, never a l
   const jw = harness({ tracks: { source: 'jw', audio: [{}, {}], text: [{ label: 'PRIVATE_LABEL' }, {}, {}, {}, {}], offset: 1 } }).payload();
   assert.deepEqual([jw.trackInventory.source, jw.trackInventory.audioCount, jw.trackInventory.textCount], ['jw', '2-4', '5+']);
   assert.equal(JSON.stringify(jw).includes('PRIVATE'), false);
+  const shaka = methods => harness({ tracks: { source: 'shaka', shaka: methods } }).payload().trackInventory;
+  assert.deepEqual(shaka({ getAudioLanguagesAndRoles: () => [{}, {}], getTextTracks: () => [{ label: 'PRIVATE_LABEL' }] }), { ...none.trackInventory, source: 'shaka', audioCount: '2-4', textCount: '1' });
+  assert.deepEqual(shaka({}), { ...none.trackInventory, source: 'shaka' }, 'an older Shaka without these lists');
 });
 
 test('diagnostics discard an old adapter, inventory and requested quality after a source change', () => {

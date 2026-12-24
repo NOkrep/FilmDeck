@@ -97,3 +97,25 @@ test('its motion is short, compositor-only and covered by the panel settings', (
   assert.match(css, /#pvc-controller-popup\.pvc-a11y-reduce-motion \.pvc-tooltip \{ transition: none !important;/, 'the general rule has the same weight and comes earlier');
   assert.match(css, /#pvc-controller-popup \.pvc-tooltip\[hidden\] \{ display: none !important; \}/);
 });
+
+test('the first tooltip waits and fades in; its neighbour opens at once until the pause is over', () => {
+  const timers = new Map(); let id = 0, now = 10000;
+  const node = tip => ({ attributes: tip ? { 'data-pvc-tip': tip } : {}, listeners: {}, style: { setProperty() {} }, isConnected: true, hidden: false, textContent: '',
+    getAttribute(name) { return this.attributes[name] ?? null; }, setAttribute(name, value) { this.attributes[name] = value; }, removeAttribute(name) { delete this.attributes[name]; },
+    toggleAttribute(name, on) { if (on) this.attributes[name] = ''; else delete this.attributes[name]; }, addEventListener(type, callback) { this.listeners[type] = callback; },
+    appendChild() {}, closest() { return tip ? this : null; }, contains(other) { return other === this; }, matches: () => false, getBoundingClientRect: () => rect(400, 300),
+    getClientRects: () => [1], classList: { contains: () => false } });
+  const bubble = node(), popup = node(), first = node('First'), second = node('Second'), empty = node();
+  const listeners = { addEventListener() {}, removeEventListener() {} };
+  const { run } = engine.start({ popup, setUiAttribute() {}, window: { ...listeners, innerWidth: 1000, innerHeight: 700 }, document: { ...listeners, createElement: () => bubble }, performance: { now: () => now },
+    setTimeout: callback => { timers.set(++id, callback); return id; }, clearTimeout: key => timers.delete(key) });
+  run('bindTooltips(popup)');
+  const over = (target, pointerType = 'mouse') => popup.listeners.pointerover({ target, pointerType }), wait = () => { const due = [...timers.values()]; timers.clear(); due.forEach(callback => callback()); };
+  over(first, 'touch'); assert.equal(timers.size, 0, 'a finger does not hover');
+  over(first); assert.equal(bubble.hidden, true); wait();
+  assert.deepEqual([bubble.hidden, bubble.textContent, 'data-instant' in bubble.attributes], [false, 'First', false]);
+  over(second); assert.deepEqual([bubble.textContent, 'data-instant' in bubble.attributes], ['Second', true]);
+  over(empty); wait(); assert.equal(bubble.hidden, true);
+  now += 60000; over(first); assert.equal(bubble.hidden, true, 'after a pause it waits again'); wait();
+  assert.equal('data-instant' in bubble.attributes, false);
+});

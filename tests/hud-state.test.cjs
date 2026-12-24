@@ -23,3 +23,13 @@ test('remote audio snapshots update selected buttons and accessibility state in 
     }
   }
 });
+test('the panel follows the page into its fullscreen element, but never into the player itself',()=>{
+  const start=(tagName,own)=>{const popup={...element(),parentElement:null},target={tagName,moves:0,appendChild(node){this.moves++;node.parentElement=this;}};if(own)popup.parentElement=target;
+    const names=['applyHudPreferences','forceAdapter','announceEvent','setUiText','setUiWaiting','syncRemoteFilters','updateFilterUiBadges','updateSubtitleAppearanceControls','renderRemoteQualities','renderRemoteTargets','setHudCollapsed',
+      'setNoVideoAlertVisible','renderFrameLossNotice','updateSubtitleExplanation','updateSubtitleDriftControls','updateMediaTrackControls','subtitleOffsetText','setUiTipStop','adapterTip','updatePipButtonsState'];
+    const {run}=engine.start({...Object.fromEntries(names.map(name=>[name,()=>{}])),document:{getElementById:id=>id==='pvc-controller-popup'?popup:null},remotePresentation:state(),remoteRequests:new Map(),getActiveContainer:()=>target});
+    run('renderRemoteHud()');run('renderRemoteHud()');return [target.moves,popup.style.display];};
+  assert.deepEqual(start('DIV'),[1,'block'],'moved once, not on every state');
+  assert.deepEqual(start('BODY',true),[0,'block']);
+  for(const tag of ['VIDEO','IFRAME'])assert.deepEqual(start(tag),[0,'none'],tag);
+});
