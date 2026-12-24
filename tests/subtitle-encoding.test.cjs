@@ -47,6 +47,9 @@ test('UTF-8, a byte-order mark and UTF-16 stay as they are', () => {
   const utf16 = Uint8Array.from([...text].flatMap(ch => [ch.charCodeAt(0) & 255, ch.charCodeAt(0) >> 8]));
   assert.deepEqual(read(Uint8Array.from([0xFF, 0xFE, ...utf16])), { text, encoding: 'utf-16le' });
   assert.deepEqual(read(utf16), { text, encoding: 'utf-16le' }, 'without a mark');
+  // No zero bytes to go by: here only the mark tells the byte order.
+  const chinese = '你好世界你好世界', big = [...chinese].flatMap(ch => [ch.charCodeAt(0) >> 8, ch.charCodeAt(0) & 255]);
+  assert.deepEqual(read(Uint8Array.from([0xFE, 0xFF, ...big])), { text: chinese, encoding: 'utf-16be' });
 });
 
 test('language hints come from the file name first, then the page and browser', () => {

@@ -297,3 +297,12 @@ test('component decoration is idempotent and retains checkbox values, input iden
   assert.equal(afterCount, 1); assert.equal(checkbox.checked, true); assert.equal(checkbox.type, 'checkbox');
   checkbox.emit('change'); assert.equal(changes, 1);
 });
+
+test('the size and theme chosen in the other frame are applied, and only an open panel is brought back inside the window', () => {
+  for (const [display, expected] of [['block', 1], ['none', 0]]) {
+    const h = harness(); let clamped = 0; h.context.clampPopupToViewport = () => { clamped++; }; h.popup.style.display = display;
+    h.run('applyHudPreferences({ ...currentHudPreferences(), textScale: 130 })');
+    assert.equal(h.run('hudAccessibility.textScale'), 130); assert.equal(clamped, expected, display);
+    h.run('applyHudPreferences(currentHudPreferences())'); assert.equal(clamped, expected, 'the same choice again changes nothing');
+  }
+});

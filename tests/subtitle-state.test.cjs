@@ -10,6 +10,9 @@ function harness() {
   return {run,read};
 }
 
+test('before any file: no lines, no shift, and the switch stands on',()=>{
+  assert.deepEqual(harness().read(),{cues:0,offset:0,drift:null,point:null,visible:true,load:'not-loaded',render:'not-loaded'});
+});
 test('a loaded file is shown and starts without the shift, drift or sync point of the file before it',()=>{
   const h=harness();
   h.run("setSubtitleVisible(false); setSubtitleTiming({ offset: 900, drift: { rate: 4, anchor: 60 }, syncPoint: { time: 5, offset: 900 } })");

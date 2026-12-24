@@ -231,3 +231,18 @@ test('a source frame still applies an accepted filter when its session closes be
   h.run('remoteSourceSession=session;clearRemoteSession()');
   assert.equal(applied,1,'no pending frame, nothing extra to apply');
 });
+
+test('a panel the user never moved, a hidden one and a missing one keep their place',()=>{
+  const h=harness();const moved=()=>{const popup={style:{display:'block',setProperty(name){moves.push(name);}},getBoundingClientRect:()=>({width:100,height:50})},moves=[];return {popup,moves};};
+  Object.assign(h.context,{EDGE_MARGIN:10,visibleViewport:()=>({width:1000,height:500})});
+  const place=(popup,at)=>{h.context.popup=popup;h.context.at=at;h.run('hudPlacement=at;applyHudPlacement(popup)');};
+  const untouched=moved();place(untouched.popup,null);assert.deepEqual(untouched.moves,[]);
+  const hidden=moved();hidden.popup.style.display='none';place(hidden.popup,{x:.5,y:.5});assert.deepEqual(hidden.moves,[]);
+  assert.doesNotThrow(()=>place(null,{x:.5,y:.5}));
+  const shown=moved();place(shown.popup,{x:.5,y:.5});assert.deepEqual(shown.moves,['left','top','right','bottom']);
+});
+test('a frame counts as fullscreen when it is, or when the page around it is',()=>{
+  const h=harness();for(const [around,own] of [[false,false],[true,false],[false,true],[true,true]]){
+    h.context.isFullscreenMode=()=>own;h.run(`setRemoteAncestorFullscreen(${around})`);assert.equal(h.run('remoteFullscreen()'),around||own,`${around} ${own}`);
+  }
+});

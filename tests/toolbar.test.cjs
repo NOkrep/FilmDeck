@@ -72,3 +72,10 @@ test('every new toolbar label has an English translation', () => {
     assert.ok(Object.hasOwn(context.UI_MESSAGES, key), `${key} is translated`);
   }
 });
+
+test('many changes in one frame redraw the toolbar once, and the next change can ask again', () => {
+  const frames = [], news = [], { run } = engine.start({ requestAnimationFrame: callback => frames.push(callback), announceEvent: name => news.push(name) });
+  run('for (let i = 0; i < 50; i++) scheduleToolbarSync()'); assert.equal(frames.length, 1);
+  frames[0](); assert.deepEqual(news, ['toolbarStale']);
+  run('scheduleToolbarSync()'); assert.equal(frames.length, 2);
+});

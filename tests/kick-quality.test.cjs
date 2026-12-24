@@ -26,3 +26,8 @@ test('a previously bound IVS player cannot be reused after attaching to another 
   assert.equal(h.run('KickAdapter.getQualities(video).length'),2);
   h.ivs.getHTMLVideoElement=()=>({}); assert.equal(h.run('KickAdapter.getQualities(video).length'),0);
 });
+test('the page may keep the bound IVS player under any of its known names',()=>{
+  for(const place of [h=>{h.video.__ivsPlayer=h.ivs;},h=>{h.video._ivsPlayer=h.ivs;},h=>{h.window.ivsPlayer=h.ivs;},h=>{h.window.__ivsPlayer=h.ivs;},h=>{h.window.player=h.ivs;},h=>{h.video.parentElement={__ivsPlayer:h.ivs};}]){
+    const h=harness();place(h);assert.equal(h.run('KickAdapter.findIvsPlayer(video)'),h.ivs,String(place));
+  }
+});
