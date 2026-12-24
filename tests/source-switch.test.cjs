@@ -42,3 +42,8 @@ test('Video.js is told to fill a larger buffer at the highest bandwidth', () => 
   const h = harness(), vhs = { masterPlaylistController_: {} }; h.player.tech_ = { vhs }; h.start();
   assert.deepEqual([vhs.bandwidth, vhs.GOAL_BUFFER_LENGTH, vhs.MAX_GOAL_BUFFER_LENGTH, vhs.masterPlaylistController_.fastQualityChange_], [99999999, 30, 60, true]);
 });
+test('metadata arriving after the timeout still restores the place without starting a polling interval', () => {
+  const h = harness(); h.start(); h.expire(); h.metadata();
+  assert.deepEqual(h.calls.at(-1), ['seek', 40]);
+  assert.equal(h.intervals.size, 0, 'polling does not start after playback already resumed');
+});
