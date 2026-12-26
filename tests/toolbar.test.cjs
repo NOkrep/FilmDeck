@@ -79,3 +79,14 @@ test('many changes in one frame redraw the toolbar once, and the next change can
   frames[0](); assert.deepEqual(news, ['toolbarStale']);
   run('scheduleToolbarSync()'); assert.equal(frames.length, 2);
 });
+
+test('the strips are placed under the bar only while the panel is visible, because a hidden bar measures 0 px high', () => {
+  const placed = {}, strip = { hidden: false, offsetHeight: 33, style: { setProperty(name, value) { placed[name] = value; } } };
+  const popup = { style: { display: 'none' }, getBoundingClientRect: () => ({ top: 16, height: 45 }) };
+  const bar = { get offsetHeight() { return popup.style.display === 'none' ? 0 : 45; } };
+  const toolbar = { classList: { toggle() {} }, querySelector: () => bar, querySelectorAll: selector => selector === '.pvc-tb-strip' ? [strip] : [] };
+  const { run } = engine.start({ toolbarShown: true, toolbarGroup: 'player', visibleViewport: () => ({ width: 1200, height: 800 }),
+    document: { getElementById: id => ({ 'pvc-controller-popup': popup, 'pvc-toolbar': toolbar })[id] || null } });
+  run('updateToolbarSide()'); assert.deepEqual(placed, {}, 'nothing is measured while hidden');
+  popup.style.display = 'block'; run('updateToolbarSide()'); assert.equal(placed.top, '53px', 'bar height plus the gap');
+});

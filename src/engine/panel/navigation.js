@@ -1,7 +1,7 @@
 import { EXTENSION_VERSION } from '../core/intro.js';
 import { setUiAttribute, setUiMarkup, setUiText } from '../ui/messages.js';
 import { clampPopupToViewport } from '../ui/viewport.js';
-import { hotkeysEnabled, hudAccessibility } from '../ui/preferences.js';
+import { choosePanelTab, hotkeysEnabled, hudAccessibility, panelTab } from '../ui/preferences.js';
 import { resetIdleTimer } from '../ui/idle.js';
 import { createThemePicker, decorateUiComponents } from '../ui/themes.js';
 import {
@@ -11,6 +11,16 @@ import {
 import { buildSwitchRow, setHotkeysEnabled } from '../ui/switches.js';
 
 // PANEL NAVIGATION: the tabs of the panel, and the accessibility, theme and about boxes of the Settings tab.
+// Shows the chosen tab without waking an idle panel, because the other frame can choose it too.
+export function showPanelTab(popup = document.getElementById('pvc-controller-popup')) {
+  if (!popup) return;
+  for (const tab of popup.querySelectorAll('.pvc-hud-tab')) {
+    const on = tab.id === `pvc-tab-${panelTab}`;
+    tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1;
+  }
+  for (const panel of popup.querySelectorAll('.pvc-hud-panel')) panel.hidden = panel.id !== `pvc-panel-${panelTab}`;
+  clampPopupToViewport(popup);
+}
 export function setupHudNavigation(popup) {
   const navigation = document.createElement('div');
   navigation.className = 'pvc-hud-tabs pvc-hide-on-collapse';
@@ -54,13 +64,9 @@ export function setupHudNavigation(popup) {
     }
   }
   function activate(index, moveFocus = false) {
-    tabs.forEach((tab, i) => {
-      tab.setAttribute('aria-selected', String(i === index));
-      tab.tabIndex = i === index ? 0 : -1;
-      panels[i].hidden = i !== index;
-    });
+    choosePanelTab(groups[index].id); showPanelTab(popup);
     if (moveFocus) tabs[index].focus();
-    resetIdleTimer(popup); clampPopupToViewport(popup);
+    resetIdleTimer(popup); syncHudPreferences();
   }
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', e => { e.stopPropagation(); activate(index); });
@@ -135,5 +141,5 @@ export function setupHudNavigation(popup) {
   settings.appendChild(about);
   decorateUiComponents(popup);
   applyUiAccessibility(popup);
-  activate(0);
+  showPanelTab(popup); resetIdleTimer(popup);
 }

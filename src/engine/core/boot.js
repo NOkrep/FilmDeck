@@ -13,6 +13,7 @@ import { initAudioGraphForVideo } from '../media/audio.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
 import { forgetLocalVideoSearch, monitorVideoResolution, startQualityWatch, updateRealtimeResolutionBadge } from '../quality/watch.js';
 import { resetPopupToDefaultPosition } from '../ui/placement.js';
+import { applyToolbarLayout } from '../toolbar/layout.js';
 import { buildPvcPopup } from '../panel/build.js';
 
 // The one way to show the panel, for both a first click (PVC_OPEN_POPUP) and a toggle. It reads the media's own
@@ -21,6 +22,7 @@ export function showPvcPopup(popup) {
   popup.style.display = 'block';
   resetPopupToDefaultPosition(popup); clearFrameLossOffer();
   clampPopupToViewport(popup);
+  applyToolbarLayout(); // The window can have changed size while the panel was closed.
   resetIdleTimer(popup);
   startQualityWatch();
   renderDynamicQualityButtons();

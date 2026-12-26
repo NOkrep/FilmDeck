@@ -19,6 +19,7 @@ import { setTargetPlaybackRate } from '../media/speed.js';
 import { currentAudioMode, setAudioValues, syncAudioModeUi, updateVolumeSliderVisualGain } from '../media/audio.js';
 import { lastObservedResolution, setObservedResolution } from '../quality/watch.js';
 import { applyHudPlacement, expectHudPlacementResync, setNoVideoAlertVisible } from '../ui/placement.js';
+import { showPanel } from '../toolbar/layout.js';
 import { updateMediaTrackControls } from '../toolbar/tracks.js';
 import { buildPvcPopup } from '../panel/build.js';
 
@@ -34,7 +35,7 @@ export function renderRemoteHud() {
   const target = getActiveContainer();
   const blockedTarget = ['IFRAME', 'FRAME', 'VIDEO'].includes(target.tagName);
   if (!blockedTarget && popup.parentElement !== target) target.appendChild(popup);
-  popup.style.display = state.fullscreen || blockedTarget ? 'none' : 'block';
+  if (state.fullscreen || blockedTarget) popup.style.display = 'none'; else showPanel(popup);
   const text = (id, value) => setUiText(document.getElementById(id), value);
   const value = (id, next) => { const input = document.getElementById(id); if (input && document.activeElement !== input) input.value = String(next); };
   if (remoteRequests.size === 0) {
@@ -80,7 +81,7 @@ export function syncRemoteFullscreen() {
   if (remoteFullscreen()) {
     popup ||= buildPvcPopup();
     const target = getActiveContainer(); if (popup.parentElement !== target) target.appendChild(popup);
-    popup.classList.add('pvc-in-fullscreen'); popup.style.display = 'block';
+    popup.classList.add('pvc-in-fullscreen'); showPanel(popup);
     syncLocalMediaHud();
     expectHudPlacementResync();
     applyHudPlacement(popup); clampPopupToViewport(popup); resetIdleTimer(popup);

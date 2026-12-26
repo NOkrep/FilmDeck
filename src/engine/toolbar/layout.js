@@ -1,7 +1,9 @@
 import { announceEvent } from '../core/events.js';
 import { setUiMarkup, setUiText, uiIcon, uiLabel, uiText, uiWaiting } from '../ui/messages.js';
 import { clampPopupToViewport, EDGE_MARGIN, visibleViewport } from '../ui/viewport.js';
-import { chooseHudLayout, hudLayout, setToolbarShown, toolbarShown } from '../ui/preferences.js';
+import {
+  chooseHudLayout, chooseToolbarGroup, hudLayout, setToolbarShown, toolbarGroup, toolbarShown
+} from '../ui/preferences.js';
 import { resetIdleTimer } from '../ui/idle.js';
 import { UI_ROOT_IDS } from '../ui/themes.js';
 import { setUiTip } from '../ui/tooltip.js';
@@ -10,7 +12,7 @@ import { hudCollapsed } from '../frames/remote.js';
 import { LOOP_QUICK_SECONDS } from '../features/loop.js';
 import { renderSubtitleLines } from '../subtitles/overlay.js';
 
-export let toolbarGroup = 'player', toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
+export let toolbarWidthCache = 0, toolbarSyncFrame = 0, toolbarBubbleTimer = null;
 export let toolbarOpenPopover = null; // { panel, anchor } of the open popover
 // While the name is held or dragged, its bubble stays closed.
 let toolbarBrandHeld = false;
@@ -266,7 +268,8 @@ export function scheduleToolbarSync() {
 }
 export function updateToolbarSide() {
   const popup = document.getElementById('pvc-controller-popup'), toolbar = document.getElementById('pvc-toolbar');
-  if (!popup || !toolbar || !toolbarShown) return;
+  // A hidden bar measures 0 px high, which would put the strips and popovers on top of it; showPanel measures again.
+  if (!popup || !toolbar || !toolbarShown || popup.style.display === 'none') return;
   const below = toolbarOpensBelow(popup.getBoundingClientRect(), visibleViewport().height);
   toolbar.classList.toggle('pvc-tb-above', !below);
   const bar = toolbar.querySelector('.pvc-tb-bar'), strip = visibleToolbarStrip();
@@ -361,7 +364,8 @@ export function hideToolbarBubbleNow() {
 }
 export function setToolbarGroup(id) {
   if (!TOOLBAR_GROUP_IDS.includes(id)) return;
-  toolbarGroup = id;
+  const chosen = id !== toolbarGroup;
+  chooseToolbarGroup(id);
   const toolbar = document.getElementById('pvc-toolbar'), popup = document.getElementById('pvc-controller-popup');
   if (!toolbar) return;
   // The group button stays where it is: the bar grows or shrinks to the left (TOOLBAR_REDESIGN.md).
@@ -383,6 +387,7 @@ export function setToolbarGroup(id) {
     clampPopupToViewport(popup);
     updateToolbarSide(); placeToolbarPopover();
   }
+  if (chosen) syncHudPreferences();
 }
 // The group name inside the hint is translated on its own, so it is rebuilt on every sync.
 export function updateToolbarModeTip() {
@@ -455,6 +460,12 @@ export function applyToolbarLayout() {
     const toast = document.getElementById('pvc-quick-toast');
     if (toast) placeToastUnderToolbar(toast);
   }
+}
+// Shows a hidden panel. The window can have changed size meanwhile, so the toolbar is fitted and placed again.
+export function showPanel(popup) {
+  if (popup.style.display === 'block') return;
+  popup.style.display = 'block';
+  applyToolbarLayout();
 }
 export function setHudLayout(layout) {
   chooseHudLayout(layout);

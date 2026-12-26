@@ -12,7 +12,7 @@ function wired(state={}) {
   const calls=[],record=name=>(...details)=>{calls.push(details.length&&details[0]!==undefined?[name,details[0]]:name);};
   const names=['updateLoopControls','publishRemoteSourceState','updateSourceControls','publishSourcesSoon','updateCollapsedSummaryBar','renderRemoteLoop','scheduleToolbarSync','applyToolbarLayout','redrawSubtitleLine',
     'syncRemoteFullscreen','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource','invalidateQualityVideo','renderDynamicQualityButtons','renderRemoteHud','renderRemoteQualities','renderRemoteTargets',
-    'updateMediaTrackControls','redrawMediaTrackControls','placeToastUnderToolbar','showToast','releaseDetachedAudioSources','syncToolbar','dropLoopDrag','updateRealtimeResolutionBadge'];
+    'updateMediaTrackControls','redrawMediaTrackControls','placeToastUnderToolbar','showToast','releaseDetachedAudioSources','syncToolbar','dropLoopDrag','updateRealtimeResolutionBadge','setToolbarGroup','showPanelTab'];
   const {world,run}=table.start({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
   return (name,detail)=>{calls.length=0;world.detail=detail;run(`announceEvent('${name}', detail)`);return [...calls];};
 }
@@ -51,6 +51,7 @@ test('order and detail of the other listeners',()=>{
   assert.deepEqual(fire('toastCreated','toast'),[['placeToastUnderToolbar','toast']]);
   assert.deepEqual(fire('remoteCommandFailed','text'),[['showToast','text']]);
   assert.deepEqual(fire('layoutChanged'),['applyToolbarLayout']);
+  assert.deepEqual(wired({toolbarGroup:'settings'})('toolbarGroupReceived'),[['setToolbarGroup','settings']]);assert.deepEqual(fire('panelTabReceived'),['showPanelTab']);
   assert.deepEqual(fire('fullscreenChanged'),['redrawSubtitleLine']);
   assert.deepEqual(wired({remoteSourceSession:'session'})('fullscreenChanged'),['redrawSubtitleLine','syncRemoteFullscreen'],'the line is drawn before the frame publishes');
   assert.deepEqual(fire('pageMediaChanged'),['releaseDetachedAudioSources','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource'],'the frame reads the old quality context before it is reset');

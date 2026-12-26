@@ -15,6 +15,7 @@ const engineListeners = new Map([
   'toolbarStale',         // The toolbar may show old values.
   'sharedControlsMoved',  // The loop or source controls moved between the toolbar and Easy-read.
   'layoutChanged',        // The other frame chose the toolbar or Easy-read.
+  'toolbarGroupReceived', 'panelTabReceived', // The other frame opened another section.
   'qualityChosen',        // The user picked a quality in the panel's list.
   'mediaTracksStale',     // The player may list other audio or subtitle tracks than the panel shows.
   'mediaTrackChosen',

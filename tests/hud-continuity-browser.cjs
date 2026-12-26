@@ -71,6 +71,28 @@ async function main(){
       results[`fullscreen position: ${layout}`]={initial:place(initial),dragged:place(dragged),inFullscreen:place(inside),insideCount,afterExit:place(after),afterCount,control:await controlCheck(page,35)};
     }
 
+    // The open section travels with the panel of an embedded player, and the parts of the toolbar never cover each other.
+    const parts=()=>{
+      const popup=document.getElementById('pvc-controller-popup'),shownParts=[...popup.querySelectorAll('.pvc-tb-bar,.pvc-tb-strip,.pvc-tb-popover')].filter(node=>!node.hidden&&node.getBoundingClientRect().height>0).map(node=>[node.id||'bar',node.getBoundingClientRect()]);
+      const covered=[];shownParts.forEach(([a,x],i)=>shownParts.slice(i+1).forEach(([b,y])=>{if(Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1&&Math.min(x.right,y.right)-Math.max(x.left,y.left)>1)covered.push(a+' + '+b);}));
+      return {section:popup.classList.contains('pvc-layout-toolbar')?document.querySelector('[data-pvc-goto].pvc-tb-on').getAttribute('data-pvc-goto'):document.querySelector('.pvc-hud-tab[aria-selected="true"]').id.slice(8),covered};
+    };
+    for(const layout of ['toolbar','easy-read']){
+      const page=await open('iframe');await delay(800);await driver.pointerClick(page,'#open');await visibleHud(page);await delay(400);
+      const top=await visibleHud(page);if(layout==='easy-read')await easyRead(driver,top.target);await keepVisible(page);
+      const choose=(target,id)=>driver.evaluate(target,selector=>document.querySelector(selector).click(),layout==='toolbar'?`[data-pvc-goto="${id}"]`:`#pvc-tab-${id}`);
+      const look=async()=>driver.evaluate((await visibleHud(page)).target,parts);
+      const steps=[];await choose(top.target,'settings');await delay(400);steps.push(['chosen on the page','settings',await look()]);
+      await inFullscreen(page,'#fullscreen');await delay(1200);steps.push(['in fullscreen','settings',await look()]);
+      await choose((await visibleHud(page)).target,'subtitles');await delay(600);steps.push(['chosen in fullscreen','subtitles',await look()]);
+      // The hidden page panel sees window size changes too; browsers differ in whether they arrive before it is shown.
+      await driver.evaluate(top.target,()=>{window.dispatchEvent(new Event('resize'));});
+      await exitFullscreen(page);await delay(1200);steps.push(['back on the page','subtitles',await look()]);
+      await inFullscreen(page,'#fullscreen');await delay(1200);steps.push(['in fullscreen again','subtitles',await look()]);
+      await exitFullscreen(page);await delay(600);
+      results[`open section: ${layout}`]={steps};
+    }
+
     // Navigation while the HUD stays open (#97) and late discovery (#94).
     const route=async(name,mode,swap)=>{
       const page=await open(mode);await delay(800);await openHud(page);await keepVisible(page);
@@ -124,6 +146,8 @@ async function main(){
             assert.ok(Math.abs(ratio(row.inFullscreen.left,row.inFullscreen.rightGap)-ratio(row.dragged.left,row.dragged.rightGap))<.03,name+': horizontal place carries into fullscreen');
             assert.ok(Math.abs(ratio(row.inFullscreen.top,row.inFullscreen.bottomGap)-ratio(row.dragged.top,row.dragged.bottomGap))<.03,name+': vertical place carries into fullscreen');
           }else assert.ok(near(row.inFullscreen.left,row.dragged.left)&&near(row.inFullscreen.top,row.dragged.top),name+': same element keeps its place');
+        }else if(name.startsWith('open section')){
+          for(const [step,section,seen] of row.steps)assert.deepEqual(seen,{section,covered:[]},`${name}: ${step}`);
         }else if(name==='toolbar beside a scroll bar'){
           assert.ok(row.quality.toolbar,name+': toolbar layout');
           for(const [key,value] of [['bar',row.quality.bar],['quality popover',row.quality.quality],['bar in Settings',row.settings.bar],['Help',row.settings.help]])
