@@ -71,6 +71,13 @@ async function main(){
     await driver.pointerClick(page,'#fullscreen');
     try{await until(driver,media,()=>document.querySelector('#pvc-controller-popup')?.style.display==='block','fullscreen HUD');}
     catch(error){console.log(JSON.stringify({fullscreenFailure:await driver.evaluate(page,()=>({fullscreen:!!document.fullscreenElement,result:window.__fsResult,focused:document.hasFocus()})),source:await driver.evaluate(media,()=>({fullscreen:!!document.fullscreenElement,popupDisplay:document.querySelector('#pvc-controller-popup')?.style.display}))}));throw error;}
+    // Entering fullscreen, Firefox can fall back to the old window size for a moment (26 Dec: 1408, 1200, 1408 px wide).
+    // A click in that moment is refused as out of bounds, so wait until the size has settled with the whole panel inside it.
+    await until(driver,media,()=>{
+      const size=`${innerWidth}x${innerHeight}`,seen=window.__fullscreenSize;
+      if(seen?.size!==size){window.__fullscreenSize={size,at:performance.now()};return false;}
+      return performance.now()-seen.at>500&&document.querySelector('#pvc-controller-popup').getBoundingClientRect().right<=innerWidth;
+    },'settled fullscreen size');
     await driver.pointerClick(media,'#pvc-pip-btn');
     await until(driver,media,()=>!!document.pictureInPictureElement,'direct fullscreen PiP');
     console.log(JSON.stringify({engine,browserVersion:driver.version,result:'passed',sourceActivationPrompt:normal.prompt}));

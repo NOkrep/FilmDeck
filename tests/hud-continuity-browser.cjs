@@ -93,6 +93,12 @@ async function main(){
       results[`open section: ${layout}`]={steps};
     }
 
+    // A panel the user never moved opens in the top right corner of every fullscreen, not where the small frame left it.
+    {const page=await open('iframe');await delay(800);await driver.pointerClick(page,'#open');await visibleHud(page);await delay(400);await keepVisible(page);
+      const corner=[place(await visibleHud(page))];
+      for(let round=0;round<3;round++){await inFullscreen(page,'#fullscreen');await delay(1300);corner.push(place(await visibleHud(page)));await exitFullscreen(page);await delay(1200);}
+      results['unmoved panel in fullscreen']={corner,back:place(await visibleHud(page))};}
+
     // Navigation while the HUD stays open (#97) and late discovery (#94).
     const route=async(name,mode,swap)=>{
       const page=await open(mode);await delay(800);await openHud(page);await keepVisible(page);
@@ -146,6 +152,10 @@ async function main(){
             assert.ok(Math.abs(ratio(row.inFullscreen.left,row.inFullscreen.rightGap)-ratio(row.dragged.left,row.dragged.rightGap))<.03,name+': horizontal place carries into fullscreen');
             assert.ok(Math.abs(ratio(row.inFullscreen.top,row.inFullscreen.bottomGap)-ratio(row.dragged.top,row.dragged.bottomGap))<.03,name+': vertical place carries into fullscreen');
           }else assert.ok(near(row.inFullscreen.left,row.dragged.left)&&near(row.inFullscreen.top,row.dragged.top),name+': same element keeps its place');
+        }else if(name==='unmoved panel in fullscreen'){
+          const [page,...rounds]=row.corner;
+          rounds.forEach((seen,index)=>assert.ok(near(seen.top,16)&&near(seen.rightGap,rounds[0].rightGap)&&seen.rightGap<=page.rightGap+4,`${name}: round ${index+1} is ${seen.rightGap} px from the right edge (${page.rightGap} on the page)`));
+          assert.ok(near(row.back.left,page.left),name+': the page panel stays where it was');
         }else if(name.startsWith('open section')){
           for(const [step,section,seen] of row.steps)assert.deepEqual(seen,{section,covered:[]},`${name}: ${step}`);
         }else if(name==='toolbar beside a scroll bar'){

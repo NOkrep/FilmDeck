@@ -18,7 +18,7 @@ import { updateSubtitleDriftControls } from '../subtitles/overlay.js';
 import { setTargetPlaybackRate } from '../media/speed.js';
 import { currentAudioMode, setAudioValues, syncAudioModeUi, updateVolumeSliderVisualGain } from '../media/audio.js';
 import { lastObservedResolution, setObservedResolution } from '../quality/watch.js';
-import { applyHudPlacement, expectHudPlacementResync, setNoVideoAlertVisible } from '../ui/placement.js';
+import { expectHudPlacementResync, placeFullscreenPanel, setNoVideoAlertVisible } from '../ui/placement.js';
 import { showPanel } from '../toolbar/layout.js';
 import { updateMediaTrackControls } from '../toolbar/tracks.js';
 import { buildPvcPopup } from '../panel/build.js';
@@ -84,7 +84,7 @@ export function syncRemoteFullscreen() {
     popup.classList.add('pvc-in-fullscreen'); showPanel(popup);
     syncLocalMediaHud();
     expectHudPlacementResync();
-    applyHudPlacement(popup); clampPopupToViewport(popup); resetIdleTimer(popup);
+    placeFullscreenPanel(popup); clampPopupToViewport(popup); resetIdleTimer(popup);
   } else if (popup) { popup.style.display = 'none'; popup.classList.remove('pvc-in-fullscreen'); }
   publishRemoteSourceState();
 }
