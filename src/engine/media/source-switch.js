@@ -58,6 +58,8 @@ export function smoothPlayerSourceSwitch(player, video, newSrcUrl, label) {
         player.currentTime(curTime);
       }
 
+      if (resumed) return;
+
       smoothSwitchInterval = setInterval(() => {
         if (video && video.buffered && video.buffered.length > 0) {
           for (let i = 0; i < video.buffered.length; i++) {
