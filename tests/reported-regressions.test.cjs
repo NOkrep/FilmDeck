@@ -7,7 +7,7 @@ test('initial open continues iframe discovery when the local video has no metada
   const posts=[];let listener;
   const window={addEventListener(type,callback){if(type==='message')listener=callback;},postMessage:message=>posts.push(message)};window.parent=window;
   const {world:context}=boot.start({window,document:{addEventListener(){},getElementById:()=>({style:{},querySelector:()=>null})},frameProtocol:null,
-    resetPopupToDefaultPosition(){},clampPopupToViewport(){},resetIdleTimer(){},startQualityWatch(){},
+    resetPopupToDefaultPosition(){},clampPopupToViewport(){},applyToolbarLayout(){},resetIdleTimer(){},startQualityWatch(){},
     renderDynamicQualityButtons(){},updateRealtimeResolutionBadge(){},showToast(){},EXTENSION_VERSION:'test',
     monitorVideoResolution(){},adoptMediaVolumeOutsideAds(){},clearFrameLossOffer(){},initAudioGraphForVideo(){},adLifecycle:{isActive:()=>false},
     video:{readyState:0},findVideoAndPlayer:()=>({video:context.video})});

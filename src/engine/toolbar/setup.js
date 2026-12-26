@@ -1,7 +1,7 @@
 import { EXTENSION_VERSION, FILMDECK_LOGO_URL } from '../core/intro.js';
 import { localizeUi, setUiAttribute, setUiLanguage, setUiMarkup, setUiText, uiLanguage, uiPercent } from '../ui/messages.js';
 import { clampPopupToViewport, EDGE_MARGIN, visibleViewport } from '../ui/viewport.js';
-import { hotkeysEnabled, hudAccessibility, hudLayout, toolbarShown } from '../ui/preferences.js';
+import { hotkeysEnabled, hudAccessibility, hudLayout, toolbarGroup, toolbarShown } from '../ui/preferences.js';
 import { resetIdleTimer } from '../ui/idle.js';
 import { currentUiThemeId, setUiTheme, UI_THEMES } from '../ui/themes.js';
 import { setUiTip } from '../ui/tooltip.js';
@@ -27,7 +27,7 @@ import {
   holdToolbarBrand, markToolbarList, openToolbarPopover, paintToolbarRange, placeToolbarPopover, rememberToolbarWidth,
   scheduleEasyReadRangePaint, scheduleToolbarSync, setHudLayout, setToolbarGroup, showToolbarBubble, TOOLBAR_A11Y,
   TOOLBAR_DRM_MARKS, TOOLBAR_FILTERS, TOOLBAR_GROUP_IDS, TOOLBAR_SEEK_STEPS, TOOLBAR_SUBTITLE_STEPS,
-  toolbarBubbleTimer, toolbarFitsViewport, toolbarGroup, toolbarGroupAfter, toolbarMarkup, toolbarOpenPopover,
+  toolbarBubbleTimer, toolbarFitsViewport, toolbarGroupAfter, toolbarMarkup, toolbarOpenPopover,
   toolbarStepAfter, toolbarWidthCache, updateToolbarModeTip, updateToolbarSide, updateToolbarStrips
 } from './layout.js';
 import { bindLoopBar, loopCommand, updateLoopControls } from './loop.js';

@@ -1,6 +1,8 @@
 import { announceEvent } from '../core/events.js';
 import { clampPopupToViewport } from './viewport.js';
-import { chooseHudLayout, hudAccessibility, hudLayout, toolbarShown } from './preferences.js';
+import {
+  chooseHudLayout, choosePanelTab, chooseToolbarGroup, hudAccessibility, hudLayout, panelTab, toolbarGroup, toolbarShown
+} from './preferences.js';
 import { resetIdleTimer } from './idle.js';
 import {
   applyUiTheme, currentUiThemeId, setUiThemeId, UI_ROOT_IDS, UI_THEMES, updateThemeControls
@@ -52,11 +54,13 @@ export function updateTextScaleControls() {
 }
 const HUD_ACCESSIBILITY_KEYS = ['keepVisible', 'textScale', 'highContrast', 'reduceMotion'];
 export function currentHudPreferences() {
-  return { theme: currentUiThemeId, layout: hudLayout, ...Object.fromEntries(HUD_ACCESSIBILITY_KEYS.map(key => [key, hudAccessibility[key]])) };
+  return { theme: currentUiThemeId, layout: hudLayout, group: toolbarGroup, tab: panelTab, ...Object.fromEntries(HUD_ACCESSIBILITY_KEYS.map(key => [key, hudAccessibility[key]])) };
 }
 // Applies the other frame's choice without echoing it back or waking an idle panel.
 export function applyHudPreferences(next) {
   if (!next) return;
+  if (next.group && next.group !== toolbarGroup) { chooseToolbarGroup(next.group); announceEvent('toolbarGroupReceived'); }
+  if (next.tab && next.tab !== panelTab) { choosePanelTab(next.tab); announceEvent('panelTabReceived'); }
   const layout = next.layout === 'toolbar' ? 'toolbar' : 'classic';
   if (next.theme === currentUiThemeId && layout === hudLayout && HUD_ACCESSIBILITY_KEYS.every(key => next[key] === hudAccessibility[key])) return;
   if (layout !== hudLayout) { chooseHudLayout(layout); announceEvent('layoutChanged'); }

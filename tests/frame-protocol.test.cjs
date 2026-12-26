@@ -91,7 +91,7 @@ test('reply relay permits only fixed codes and validated diagnostic payloads', (
   const cleaned = protocol.cleanReply({ id: 1, owner, ok: true, code: 'ok', report: report(), privateText: 'PRIVATE' });
   assert.equal(cleaned.report.frame.context, 'iframe');
   assert.equal(JSON.stringify(cleaned).includes('PRIVATE'), false);
-  const preferences = { theme: 'atlas', layout: 'toolbar', keepVisible: true, textScale: 100, highContrast: false, reduceMotion: true };
+  const preferences = { theme: 'atlas', layout: 'toolbar', group: 'player', tab: 'player', keepVisible: true, textScale: 100, highContrast: false, reduceMotion: true };
   assert.deepEqual({ ...protocol.cleanCommand({ name: 'hud-preferences', value: preferences, owner, revision: 1 }).value }, preferences);
   assert.equal(protocol.cleanCommand({ name: 'hud-preferences', value: { ...preferences, theme: 'https://private.invalid/' }, owner, revision: 1 }), null);
   assert.equal(protocol.cleanCommand({ name: 'hud-preferences', value: { ...preferences, textScale: 110 }, owner, revision: 1 }), null);

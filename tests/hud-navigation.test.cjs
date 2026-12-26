@@ -41,6 +41,10 @@ class Element {
     }
     return null;
   }
+  querySelectorAll(selector) {
+    return this.childNodes.filter(child => child.nodeType === 1)
+      .flatMap(child => [...(child.classList.contains(selector.slice(1)) ? [child] : []), ...child.querySelectorAll(selector)]);
+  }
   addEventListener(type, callback) { (this.listeners[type] ||= []).push(callback); }
   emit(type, data = {}) { for (const callback of this.listeners[type] || []) callback({ stopPropagation() {}, preventDefault() {}, ...data }); }
   focus() { this.focused = true; }
@@ -296,6 +300,18 @@ test('component decoration is idempotent and retains checkbox values, input iden
   h.context.componentRoot = root; h.run('decorateUiComponents(componentRoot); decorateUiComponents(componentRoot)');
   assert.equal(afterCount, 1); assert.equal(checkbox.checked, true); assert.equal(checkbox.type, 'checkbox');
   checkbox.emit('change'); assert.equal(changes, 1);
+});
+
+test('a tab opened in one panel opens in the other one, without echoing it back or waking an idle panel', () => {
+  const h = harness(), told = [];
+  h.context.announceEvent = (name, detail) => { told.push(name); if (name === 'panelTabReceived') h.run('showPanelTab(popup)'); };
+  h.popup.querySelector('#pvc-tab-settings').emit('click');
+  assert.equal(h.run('currentHudPreferences().tab'), 'settings'); assert.deepEqual(told, ['frameStateChanged'], 'the other panel is told');
+  told.length = 0; h.run('applyHudPreferences({ ...currentHudPreferences(), tab: "subtitles", group: "settings" })');
+  assert.deepEqual(told, ['toolbarGroupReceived', 'panelTabReceived']); assert.equal(h.run('toolbarGroup'), 'settings');
+  assert.deepEqual(['player', 'subtitles', 'settings'].map(id => h.popup.querySelector(`#pvc-panel-${id}`).hidden), [true, false, true]);
+  assert.equal(h.popup.querySelector('#pvc-tab-subtitles').getAttribute('aria-selected'), 'true');
+  told.length = 0; h.run('applyHudPreferences(currentHudPreferences())'); assert.deepEqual(told, [], 'the same section again does nothing');
 });
 
 test('the size and theme chosen in the other frame are applied, and only an open panel is brought back inside the window', () => {

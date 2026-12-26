@@ -33,9 +33,9 @@
   const appearance = shape({ fontSize: num(12, 48, true), bottom: num(0, 40, true), background: num(0, 100, true), color: choice(['white', 'yellow']) });
   const filters = shape({ brightness: num(50, 150), contrast: num(50, 150), saturate: num(0, 200), nightShield: bool, invert: bool });
   const placement = shape({ x: num(0, 1), y: num(0, 1) }); // Panel place as viewport ratios; never page coordinates or media position.
-  // Panel look only: a theme id, the layout and four switches. Never added to diagnostics or storage.
+  // Panel look only: a theme id, the layout with its open section, and four switches. Never added to diagnostics or storage.
   const themeId = value => typeof value === 'string' && /^[a-z][a-z0-9-]{0,31}$/.test(value) ? value : undefined;
-  const preferences = shape({ theme: themeId, layout: choice(['classic', 'toolbar']), keepVisible: bool, textScale: choice([100, 125, 150]), highContrast: bool, reduceMotion: bool });
+  const preferences = shape({ theme: themeId, layout: choice(['classic', 'toolbar']), group: choice(['player', 'subtitles', 'settings', 'accessibility']), tab: choice(['player', 'subtitles', 'settings']), keepVisible: bool, textScale: choice([100, 125, 150]), highContrast: bool, reduceMotion: bool });
   // The video's own audio and subtitle tracks (D-06): a short plain-text label per track, never in a report.
   // Source, kind, index and the track's short fingerprint; "-1" (subtitles off) has none.
   const mediaTrackKey = value => typeof value === 'string' && /^(jw|hls|shaka|vjs|native):[at]:(?:-1|\d{1,3}:[0-9a-z]{1,7})$/.test(value) ? value : undefined;
