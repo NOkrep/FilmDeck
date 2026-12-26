@@ -30,10 +30,11 @@ async function createDriver(engine,executablePath,packages,options={}){
       install:async()=>{
         const result=await cdp.send('Extensions.loadUnpacked',{path:extensionRoot});extensionId=result.id;
         // The browser drops a toolbar action that arrives before a new install's worker registers its listener.
-        for(const end=Date.now()+10000;;await delay(20)){
+        // A busy machine can take over 10 s here, so the limit matches the Firefox install limit below.
+        for(const end=Date.now()+60000;;await delay(20)){
           const worker=context.serviceWorkers().find(item=>item.url().startsWith(`chrome-extension://${extensionId}/`));
           if(worker&&await worker.evaluate(()=>chrome.action.onClicked.hasListeners()).catch(()=>false))return result;
-          if(Date.now()>end)throw Error('Extension worker did not register its toolbar listener');
+          if(Date.now()>end)throw Error(`Extension worker ${worker?'did not register its toolbar listener':'did not start'}`);
         }
       },
       toolbar:async page=>{
