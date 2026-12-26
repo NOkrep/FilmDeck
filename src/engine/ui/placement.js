@@ -37,6 +37,9 @@ const HUD_RAIL_RIGHT = 16;    // Normal modda sağ ray: sağ kenardan boşluk
 export function resetPopupToDefaultPosition(popup) {
   if (!popup || isFullscreenMode()) return;
   hudPlacement = null; topBeforeNoVideoAlert = null;
+  putInDefaultCorner(popup);
+}
+function putInDefaultCorner(popup) {
   popup.style.setProperty('top', `${HUD_DEFAULT_TOP}px`, 'important');
   popup.style.setProperty('right', `${HUD_RAIL_RIGHT}px`, 'important');
   popup.style.setProperty('left', 'auto', 'important');
@@ -46,7 +49,7 @@ export function resetPopupToDefaultPosition(popup) {
 window.addEventListener('resize', () => {
   const popup = document.getElementById('pvc-controller-popup');
   if (!popup) return;
-  if (hudPlacement && Date.now() < hudPlacementResyncUntil) applyHudPlacement(popup);
+  if (Date.now() < hudPlacementResyncUntil) placeFullscreenPanel(popup);
   else clampPopupToViewport(popup);
 });
 
@@ -72,6 +75,14 @@ export function applyHudPlacement(popup) {
   popup.style.setProperty('right', 'auto', 'important');
   popup.style.setProperty('bottom', 'auto', 'important');
   clampPopupToViewport(popup);
+}
+
+// The panel of an embedded player's fullscreen: the user's place, or the default corner while the panel was never moved.
+// Without this it stayed where the small frame had pushed it, further to the left on every entry.
+export function placeFullscreenPanel(popup) {
+  if (hudPlacement) { applyHudPlacement(popup); return; }
+  if (!popup || popup.style.display === 'none') return;
+  putInDefaultCorner(popup); clampPopupToViewport(popup);
 }
 
 export function makeDraggable(popup, header) {
