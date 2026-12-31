@@ -1,4 +1,4 @@
-import { findLibraryPlayer, findYouTubePlayer } from './libraries.js';
+import { findLibraryPlayer, findYouTubeOwner, findYouTubePlayer } from './libraries.js';
 import { diagnosticNumber } from '../report/log.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { GenericAdapter } from './shaka-dash-generic.js';
@@ -46,6 +46,23 @@ export const YouTubeAdapter = {
   tier: 2,
   displayName: 'YouTube Oynatıcı (Tier 2)',
   matches(video, player) { return !!findYouTubePlayer(video, player); },
+  // YouTube keeps its own level, corrects it for each video's loudness and writes it to the video again on every new
+  // one. A level given only to the video is lost there, so the level is read from and given to the player.
+  readVolume(video) {
+    try {
+      const yt = findYouTubeOwner(video), level = yt?.isMuted?.() ? 0 : yt?.getVolume?.();
+      return Number.isFinite(level) ? Math.round(level) : null;
+    } catch (e) { return null; }
+  },
+  setVolume(percent, video) {
+    const yt = findYouTubeOwner(video);
+    if (!['setVolume', 'mute', 'unMute'].every(name => typeof yt?.[name] === 'function')) return false;
+    try {
+      if (percent === 0) yt.mute();
+      else { yt.unMute(); yt.setVolume(Math.min(100, percent)); }
+      return true;
+    } catch (e) { return false; }
+  },
   getQualities(video, player) {
     const yt = findYouTubePlayer(video, player);
     if (yt && typeof yt.getAvailableQualityLevels === 'function') {

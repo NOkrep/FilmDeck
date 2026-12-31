@@ -6,6 +6,7 @@ import { addDiagnosticLog } from '../report/log.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { detectDrmStatus } from './drm.js';
 import { findVideoAndPlayer } from './discovery.js';
+import { YouTubeAdapter } from '../players/hls-youtube.js';
 import { KickAdapter } from '../players/kick.js';
 import { TrtAdapter } from '../players/now-trt.js';
 
@@ -224,11 +225,15 @@ function renderVolumeHud(percent) {
   }
   announceEvent('playbackChanged');
 }
+// The level the site's own control shows: the player's when it keeps one, otherwise the video's.
+export function readMediaVolume(video) {
+  return YouTubeAdapter.readVolume(video) ?? Math.round(video.volume * 100);
+}
 // The panel shows the media's real level, so a first touch cannot jump the volume. A change the
 // panel did not make (the site's own control, its autoplay mute) replaces the panel's value.
 export function adoptMediaVolume(video) {
   if (!video || isInternalVolumeUpdating || remotePresentation) return;
-  const actual = video.muted ? 0 : Math.round(video.volume * 100);
+  const actual = video.muted ? 0 : readMediaVolume(video);
   if (actual === Math.min(100, currentAudioVolumePercent)) return;
   currentAudioVolumePercent = actual;
   if (audioSourceElementMap.has(video)) initAudioGraphForVideo(video);
@@ -247,7 +252,7 @@ export function setAudioVolume(percent) {
     currentAudioVolumePercent = validPercent;
     addDiagnosticLog('INFO', 'VOLUME_REQUESTED', { percent: validPercent });
 
-    if (video) {
+    if (video && !YouTubeAdapter.setVolume(validPercent, video)) {
       if (validPercent === 0) {
         video.muted = true;
         video.volume = 0;
