@@ -1,5 +1,5 @@
 /**
- * injected.js - FilmDeck by NOk v0.9.0.1 (Main World Engine)
+ * injected.js - FilmDeck by NOk v0.9.0.2 (Main World Engine)
  * Geliştirici: NOkrep
  * Repo: https://github.com/NOkrep/FilmDeck
  * 

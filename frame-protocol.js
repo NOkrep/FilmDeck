@@ -38,9 +38,9 @@
   const preferences = shape({ theme: themeId, layout: choice(['classic', 'toolbar']), group: choice(['player', 'subtitles', 'settings', 'accessibility']), tab: choice(['player', 'subtitles', 'settings']), keepVisible: bool, textScale: choice([100, 125, 150]), highContrast: bool, reduceMotion: bool });
   // The video's own audio and subtitle tracks (D-06): a short plain-text label per track, never in a report.
   // Source, kind, index and the track's short fingerprint; "-1" (subtitles off) has none.
-  const mediaTrackKey = value => typeof value === 'string' && /^(jw|hls|shaka|vjs|native):[at]:(?:-1|\d{1,3}:[0-9a-z]{1,7})$/.test(value) ? value : undefined;
+  const mediaTrackKey = value => typeof value === 'string' && /^(youtube|jw|hls|shaka|vjs|native):[at]:(?:-1|\d{1,3}:[0-9a-z]{1,7})$/.test(value) ? value : undefined;
   const mediaTrackItem = shape({ key: mediaTrackKey, label: value => typeof value === 'string' && value.length <= 90 ? value : undefined, active: bool });
-  const mediaTracks = shape({ source: choice(['none', 'jw', 'hls', 'shaka', 'vjs', 'native']), audio: array(mediaTrackItem, 16), text: array(mediaTrackItem, 32) });
+  const mediaTracks = shape({ source: choice(['none', 'youtube', 'jw', 'hls', 'shaka', 'vjs', 'native']), audio: array(mediaTrackItem, 100), text: array(mediaTrackItem, 200) });
   // Loop / A–B range (Y4): times in seconds, -1 when unset; a notice code with a counter so the top panel can say why it stopped.
   const loopOps = ['mark-a', 'mark-b', 'set-a', 'set-b', 'nudge-a', 'nudge-b', 'clear-a', 'clear-b', 'quick', 'whole', 'clear', 'toggle'];
   const loopState = shape({ mode: choice(['off', 'whole', 'ab']), paused: bool, a: num(-1, 864000), b: num(-1, 864000), repeats: num(0, 1000000, true),
@@ -158,7 +158,7 @@
         adaptiveMode: choice(['auto', 'manual', 'unknown']), playerLevelCount: nullable(choice(count)), knownResolutionCount: nullable(choice(count)),
         manifestObserved: bool, declaredLevelCount: nullable(choice(count)), playlistMapping: choice(['unknown', 'shared-playlist', 'distinct-playlists']) }),
       cdnMeasurementStatus: choice(['not-tested', 'no-video', 'no-source', 'timing-unavailable', 'resource-timing', 'head', 'http-rejected', 'timeout', 'blocked', 'unknown']),
-      trackInventory: shape({ source: choice(['none', 'jw', 'hls', 'shaka', 'vjs', 'native']), audioCount: choice(count), textCount: choice(count),
+      trackInventory: shape({ source: choice(['none', 'youtube', 'jw', 'hls', 'shaka', 'vjs', 'native']), audioCount: choice(count), textCount: choice(count),
         trackElementCount: choice(count), nativeAudioApi: bool }),
       playerLibraries: array(choice(['hlsjs', 'shaka', 'videojs', 'dashjs', 'jwplayer', 'plyr', 'clappr', 'playerjs', 'artplayer', 'dplayer', 'fluidplayer', 'flowplayer', 'mediaelement']), 13),
       recentEvents: array(cleanEvent, 20), problem: choice(['unspecified', 'detection', 'quality', 'speed', 'volume', 'subtitles', 'pip', 'hud'])

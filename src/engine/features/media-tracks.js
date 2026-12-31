@@ -1,7 +1,7 @@
 import { announceEvent } from '../core/events.js';
 import { uiLanguage, uiText } from '../ui/messages.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
-import { findJwPlayer, findLibraryPlayer, findVideoJsPlayer } from '../players/libraries.js';
+import { findJwPlayer, findLibraryPlayer, findVideoJsPlayer, findYouTubeOwner } from '../players/libraries.js';
 import { showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 
@@ -9,7 +9,9 @@ import { findVideoAndPlayer } from '../media/discovery.js';
 // A key names the source, the kind, the index and a short fingerprint of the track ("hls:a:1:k3x9q2",
 // "native:t:-1" is subtitles off). The fingerprint ties a key to that very track: if the player reorders or
 // replaces its list, an old key no longer matches and nothing is chosen. Labels are plain text for the panel only.
-const MEDIA_TRACK_KEY = /^(jw|hls|shaka|vjs|native):([at]):(?:(-1)|(\d{1,3}):([0-9a-z]{1,7}))$/;
+const MEDIA_TRACK_KEY = /^(youtube|jw|hls|shaka|vjs|native):([at]):(?:(-1)|(\d{1,3}):([0-9a-z]{1,7}))$/;
+// How many tracks a list may hold; the frame rules (frame-protocol.js) allow the same numbers.
+const MEDIA_TRACK_LIMIT = { a: 100, t: 200 };
 export function mediaTrackFingerprint(...parts) {
   let hash = 0x811c9dc5; // FNV-1a over the track's own identity fields; never shown, only compared.
   for (const char of parts.map(part => String(part ?? '')).join('\u0001')) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
@@ -30,6 +32,15 @@ function isOwnSubtitleTrack(track, video) {
 // JW Player's caption list starts with its own "Off" entry; FilmDeck's list holds only real tracks.
 function jwCaptionOffset(list) { return String(list?.[0]?.id ?? '').toLowerCase() === 'off' ? 1 : 0; }
 export function mediaTrackSources(video, player) {
+  // YouTube's page player: the same lists as its own menu, chosen through the same calls. During an ad its caption calls
+  // answer for the ad, so nothing is listed until the video is back. Asked also while the video loads: a language
+  // change reloads it, and the lists must not blink away.
+  const youtube = findYouTubeOwner(video, player);
+  if (youtube) {
+    const ad = youtube.classList?.contains('ad-showing') === true;
+    return { source: 'youtube', youtube, audio: ad ? [] : Array.from(youtube.getAvailableAudioTracks?.() || []),
+      text: ad ? [] : Array.from(youtube.getOption?.('captions', 'tracklist', { includeAsr: true }) || []) };
+  }
   // JW first: it may run an Hls.js of its own, and switching that directly would leave JW's menu out of step.
   const jw = findJwPlayer(video);
   if (jw) {
@@ -54,7 +65,14 @@ export function readMediaTracks(video, player) {
   try {
     const found = mediaTrackSources(video, player);
     let audio = [], text = [];
-    if (found.source === 'jw') {
+    if (found.source === 'youtube') {
+      const language = track => track?.getLanguageInfo?.() || {};
+      const currentAudio = language(found.youtube.getAudioTrack?.()).id, currentCaption = found.youtube.getOption?.('captions', 'track')?.vss_id;
+      audio = found.audio.map((track, i) => { const { id, name } = language(track);
+        return { label: mediaTrackLabel(name, String(id ?? '').split('.')[0], i), active: !!id && id === currentAudio, id: mediaTrackFingerprint(id, name) }; });
+      text = found.text.map((track, i) => ({ label: mediaTrackLabel(track.displayName || track.languageName, track.languageCode, i),
+        active: !!track.vss_id && track.vss_id === currentCaption, id: mediaTrackFingerprint(track.vss_id, track.languageCode, track.kind) }));
+    } else if (found.source === 'jw') {
       const currentAudio = found.jw.getCurrentAudioTrack?.(), currentCaptions = found.jw.getCurrentCaptions?.();
       audio = found.audio.map((track, i) => ({ label: mediaTrackLabel(track.name ?? track.label, track.language, i), active: currentAudio === i,
         id: mediaTrackFingerprint(track.name, track.label, track.language, track.groupid) }));
@@ -86,7 +104,7 @@ export function readMediaTracks(video, player) {
     // At most one chosen item per list, so the panel never shows two.
     const keyed = (list, kind) => {
       let chosen = false;
-      return list.slice(0, kind === 'a' ? 16 : 32).map((item, i) => {
+      return list.slice(0, MEDIA_TRACK_LIMIT[kind]).map((item, i) => {
         const active = item.active && !chosen; chosen = chosen || active;
         return { key: `${found.source}:${kind}:${i}:${item.id}`, label: item.label, active };
       });
@@ -104,7 +122,12 @@ export function selectMediaTrack(video, player, key) {
   if (live.source !== source || (index >= 0 && list[index]?.key !== key)) return false;
   try {
     const found = mediaTrackSources(video, player);
-    if (source === 'jw') {
+    if (source === 'youtube') {
+      if (kind === 'a') return found.youtube.setAudioTrack(found.audio[index]) !== false;
+      if (found.text.length === 0) return false;
+      // The list's own item: with a copy of its fields YouTube shows the written captions instead of the automatic ones.
+      found.youtube.setOption('captions', 'track', index < 0 ? {} : found.text[index]);
+    } else if (source === 'jw') {
       if (kind === 'a') found.jw.setCurrentAudioTrack(index);
       else if (index >= 0) found.jw.setCurrentCaptions(index + found.offset);
       else if (found.offset === 1) found.jw.setCurrentCaptions(0);

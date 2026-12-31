@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.9.0.1
+ * injected.css - FilmDeck by NOk v0.9.0.2
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -1443,6 +1443,8 @@
 #pvc-toolbar #pvc-tb-pop-picture { width: 300px !important; }
 #pvc-toolbar #pvc-tb-pop-theme { width: 280px !important; }
 #pvc-toolbar .pvc-tb-list { display: flex !important; flex-direction: column !important; gap: 2px !important; }
+/* A video may offer dozens of audio languages and subtitles: past the height of the source list, these scroll too. */
+#pvc-toolbar :is(#pvc-tb-audiotracks-list, #pvc-tb-subtracks-list) { position: relative !important; max-height: 260px !important; overflow-y: auto !important; scrollbar-width: thin !important; }
 #pvc-toolbar .pvc-tb-radio { gap: 9px !important; padding: 6px 8px !important; border-radius: 7px !important; font-size: 12px !important; }
 :is(#pvc-toolbar, .pvc-er-host) .pvc-tb-radio-mark { width: 12px !important; height: 12px !important; flex: 0 0 12px !important; box-sizing: border-box !important; border-radius: 50% !important; border: 1.5px solid var(--pvc-muted) !important; }
 #pvc-toolbar .pvc-tb-filter { display: grid !important; grid-template-columns: 96px 1fr 38px !important; align-items: center !important; gap: 8px !important; font-size: 11px !important; }

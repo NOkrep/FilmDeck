@@ -12,7 +12,8 @@ const protocol = globalThis.NOkFrameProtocol;
 const { state } = require('./frame-fixtures.cjs');
 function harness(players = {}) {
   const { world: context, run } = trackPart.start({ uiLanguage: 'en', Intl, uiText: text => text.replace(/^Parça (\d+)$/, 'Track $1'),
-    findLibraryPlayer: (_video, kind) => players[kind] || null, findVideoJsPlayer: () => players.vjs || null, findJwPlayer: () => players.jw || null });
+    findLibraryPlayer: (_video, kind) => players[kind] || null, findVideoJsPlayer: () => players.vjs || null, findJwPlayer: () => players.jw || null,
+    findYouTubeOwner: () => players.youtube || null });
   return { context, run: (text, values = {}) => { Object.assign(context, values); return run(text); } };
 }
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -57,6 +58,62 @@ test('JW Player tracks come through its own API, before an Hls.js it may run ins
   // One audio track and no captions: nothing to choose, the next source is asked.
   const quiet = Object.assign(jwFake(), { getAudioTracks: () => [{ name: 'Only' }], getCaptionsList: () => [{ id: 'off', label: 'Off' }] });
   assert.equal(harness({ jw: quiet }).run('readMediaTracks(video, null)', { video: { audioTracks: [], textTracks: [] } }).source, 'native');
+});
+
+// A YouTube player stand-in with the shapes measured on the real site: audio items answer getLanguageInfo(), captions go
+// through get/setOption, and an automatic caption is chosen only with the list's own item.
+function youtubeFake({ audio = 21, text = 26 } = {}) {
+  const languages = Array.from({ length: audio }, (_, i) => ({ id: `251;${i}`, getLanguageInfo: () => ({ id: `l${i}.3`, name: i ? `Dub ${i}` : 'English original' }) }));
+  const captions = Array.from({ length: text }, (_, i) => i === text - 1
+    ? { vss_id: 'a.en', languageCode: 'en', kind: 'asr', displayName: 'English (auto-generated)' }
+    : { vss_id: `.l${i}`, languageCode: `l${i}`, displayName: `Caption ${i}` });
+  const classes = new Set();
+  return { audio: 0, caption: {}, classes, captions, languages, classList: { contains: name => classes.has(name) },
+    getAvailableAudioTracks: () => languages, getAudioTrack() { return languages[this.audio]; },
+    setAudioTrack(item) { this.audio = languages.indexOf(item); return this.audio >= 0; },
+    getOption(module, name) { return module !== 'captions' ? undefined : name === 'tracklist' ? captions : this.caption; },
+    setOption(module, name, value) { if (module === 'captions' && name === 'track') this.caption = value; } };
+}
+
+test('YouTube audio languages and captions come through its own player, long lists included', () => {
+  const youtube = youtubeFake(), h = harness({ youtube });
+  const read = () => plain(h.run('readMediaTracks(video, null)', { video: { textTracks: [] } }));
+  const tracks = read();
+  assert.equal(tracks.source, 'youtube');
+  assert.equal(tracks.audio.length, 21, 'every audio language is listed'); assert.equal(tracks.text.length, 26);
+  assert.deepEqual([tracks.audio[0].label, tracks.audio[0].active, tracks.audio[19].label], ['English original', true, 'Dub 19']);
+  assert.deepEqual([tracks.text[25].label, tracks.text.some(item => item.active)], ['English (auto-generated)', false], 'captions start off');
+  for (const item of [...tracks.audio, ...tracks.text]) assert.ok(protocol.cleanCommand({ name: 'media-track', value: item.key, owner: 'a'.repeat(32), revision: 1 }), item.key);
+  assert.equal(h.run('selectMediaTrack(video, null, key)', { key: tracks.audio[19].key }), true); assert.equal(youtube.audio, 19);
+  assert.equal(read().audio[19].active, true);
+  assert.equal(h.run('selectMediaTrack(video, null, key)', { key: tracks.text[25].key }), true);
+  assert.equal(youtube.caption, youtube.captions[25], 'the list\'s own item: a copy would select the normal English caption');
+  assert.deepEqual(read().text.filter(item => item.active).map(item => item.label), ['English (auto-generated)']);
+  assert.equal(h.run('selectMediaTrack(video, null, "youtube:t:-1")'), true); assert.deepEqual(plain(youtube.caption), {});
+  assert.equal(h.run('selectMediaTrack(video, null, "youtube:a:-1")'), false);
+});
+
+test('during a YouTube ad nothing is listed and an old key chooses nothing: the captions are the ad\'s then', () => {
+  const youtube = youtubeFake(), h = harness({ youtube });
+  const before = plain(h.run('readMediaTracks(video, null)', { video: { textTracks: [] } }));
+  youtube.classes.add('ad-showing');
+  const during = plain(h.run('readMediaTracks(video, null)'));
+  assert.deepEqual(during, { source: 'youtube', audio: [], text: [] });
+  for (const key of [before.audio[2].key, before.text[2].key, 'youtube:t:-1']) assert.equal(h.run('selectMediaTrack(video, null, key)', { key }), false, key);
+  assert.equal(youtube.audio, 0); assert.deepEqual(youtube.caption, {});
+  youtube.classes.clear(); assert.deepEqual(plain(h.run('readMediaTracks(video, null)')), before);
+});
+
+test('a YouTube player without these calls, or with one audio language, offers no choice', () => {
+  const read = youtube => plain(harness({ youtube }).run('readMediaTracks(video, null)', { video: { textTracks: [] } }));
+  assert.deepEqual(read({}), { source: 'youtube', audio: [], text: [] });
+  assert.deepEqual(read(youtubeFake({ audio: 1, text: 0 })), { source: 'youtube', audio: [], text: [] });
+});
+
+test('the longest lists a player may send still pass the frame rules', () => {
+  const tracks = plain(harness({ youtube: youtubeFake({ audio: 150, text: 400 }) }).run('readMediaTracks(video, null)', { video: { textTracks: [] } }));
+  assert.deepEqual([tracks.audio.length, tracks.text.length], [100, 200]);
+  assert.ok(protocol.cleanState(state({ mediaTracks: tracks })), 'a list the sender allows is not refused by the receiver');
 });
 
 test('the JW instance is the one whose container holds this video', () => {

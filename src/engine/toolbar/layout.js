@@ -342,6 +342,7 @@ export function openToolbarPopover(name) {
   panel.hidden = false; anchor.setAttribute('aria-expanded', 'true'); toolbarPopoverFrame(anchor).classList.add('pvc-tb-open');
   if (name === 'subtiming') renderSubtitleLines(document.getElementById('pvc-tb-sub-lines'), document.getElementById('pvc-tb-sub-line-search')?.value || '');
   announceEvent('toolbarStale'); placeToolbarPopover();
+  if (name === 'audiotracks' || name === 'subtracks') scrollToolbarListToChoice(panel.querySelector('.pvc-tb-list'));
   document.addEventListener('pointerdown', onToolbarOutsidePointer, true);
 }
 export function showToolbarBubble(show) {
@@ -499,6 +500,7 @@ export function scheduleEasyReadRangePaint() {
 // { header }. Built from DOM nodes only, so pages with Trusted Types accept it.
 export function fillToolbarList(list, items) {
   if (!list) return;
+  const scrolled = list.scrollTop; // A long list is rebuilt after a choice; it stays where the user scrolled it.
   setUiMarkup(list, '');
   for (const item of items) {
     if (item.header) { const head = document.createElement('span'); head.className = 'pvc-tb-list-head'; setUiText(head, item.header); list.appendChild(head); continue; }
@@ -513,6 +515,7 @@ export function fillToolbarList(list, items) {
     const label = document.createElement('span'); label.textContent = item.label; option.appendChild(label);
     list.appendChild(option);
   }
+  if (scrolled) list.scrollTop = scrolled;
 }
 export function markToolbarList(list, value) {
   list?.querySelectorAll('[data-pvc-value]').forEach(option => {
@@ -521,11 +524,15 @@ export function markToolbarList(list, value) {
     if (option.getAttribute('aria-selected') !== String(on)) option.setAttribute('aria-selected', String(on));
   });
 }
+// Puts the chosen row in the middle of a list that scrolls.
+function scrollToolbarListToChoice(list) {
+  const current = list?.querySelector('.pvc-tb-on');
+  if (current) list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2);
+}
 function showToolbarList(button, list, show) {
   if (!button || !list) return;
   list.hidden = !show; button.setAttribute('aria-expanded', String(show));
-  const current = show && list.querySelector('.pvc-tb-on');
-  if (current) list.scrollTop = Math.max(0, current.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2);
+  if (show) scrollToolbarListToChoice(list);
   placeToolbarPopover();
 }
 export function bindToolbarList(button, list, pick) {

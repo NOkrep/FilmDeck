@@ -3,6 +3,7 @@
 // tests/fixtures/hls-tracks stream (two audio and two subtitle renditions). A plain <video> with two <track>
 // elements covers the browser's own lists, and a cross-origin frame covers the top panel driving the frame.
 // A JW Player stand-in in a cross-origin frame covers JW's own track API and the 5/60 s seek steps crossing frames.
+// A YouTube player stand-in covers long lists: 21 audio languages and 26 captions scroll inside the window.
 // node tests/media-tracks-browser.cjs --engine=firefox|chromium [--shaka]
 const assert=require('node:assert/strict'),http=require('node:http'),path=require('node:path'),fs=require('node:fs');
 const {createDriver,easyRead,until}=require('./resource-driver.cjs');
@@ -41,12 +42,26 @@ const api=window.jwApi={audio:0,captions:0,getContainer:()=>document.getElementB
   getAudioTracks:()=>[{name:'Türkçe',language:'tr'},{name:'English',language:'en'}],getCurrentAudioTrack(){return this.audio;},setCurrentAudioTrack(index){this.audio=index;},
   getCaptionsList:()=>[{id:'off',label:'Off'},{id:'1',label:'Türkçe',language:'tr'},{id:'2',label:'English',language:'en'}],getCurrentCaptions(){return this.captions;},setCurrentCaptions(index){this.captions=index;}};
 window.jwplayer=id=>id===undefined||id==='jw-1'?api:{};</script>`;
+// The calls and shapes of YouTube's page player as measured on the real site; no YouTube code or content.
+const youtubePage=`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#111}video{width:640px;height:360px}</style>
+<div class="html5-video-player" id="movie_player"><video muted autoplay playsinline></video></div><script>
+const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');setInterval(()=>{ctx.fillStyle='#213847';ctx.fillRect(0,0,640,360);},100);
+const video=document.querySelector('video');video.srcObject=canvas.captureStream(10);video.play().catch(()=>{});
+const audio=Array.from({length:21},(_,i)=>({getLanguageInfo:()=>({id:'l'+i+'.3',name:i?'Dub '+i:'English original'})}));
+const captions=Array.from({length:26},(_,i)=>i===25?{vss_id:'a.en',languageCode:'en',kind:'asr',displayName:'English (auto-generated)'}:{vss_id:'.l'+i,languageCode:'l'+i,displayName:'Caption '+i});
+Object.assign(document.getElementById('movie_player'),{chosenAudio:audio[0],chosenCaption:{},audioList:audio,captionList:captions,
+  getPlayerState:()=>1,getAvailableQualityLevels:()=>['hd1080','auto'],getVideoElement:()=>video,
+  getAvailableAudioTracks:()=>audio,getAudioTrack(){return this.chosenAudio;},
+  // A language change reloads the video for a moment, as on the real site; the lists must not blink away with it.
+  setAudioTrack(item){this.chosenAudio=item;const stream=video.srcObject;video.srcObject=null;setTimeout(()=>{video.srcObject=stream;video.play().catch(()=>{});},1500);return true;},
+  getOption(module,name){return name==='tracklist'?captions:this.chosenCaption;},setOption(module,name,value){this.chosenCaption=value;}});</script>`;
 const serve=(req,res)=>{const url=new URL(req.url,'http://x');
   if(url.pathname==='/runtime/hls.min.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(runtime));return;}
   if(url.pathname==='/runtime/video.min.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(vjsRuntime));return;}
   if(includeShaka&&url.pathname==='/runtime/shaka-player.compiled.js'){res.writeHead(200,{'Content-Type':'text/javascript'});res.end(fs.readFileSync(shakaRuntime));return;}
   if(includeShaka&&url.pathname==='/shaka'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(shakaPage);return;}
   if(url.pathname==='/jw'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(jwPage);return;}
+  if(url.pathname==='/youtube'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(youtubePage);return;}
   if(url.pathname==='/vjs'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(vjsPage);return;}
   if(url.pathname.startsWith('/fixtures/')){const file=path.join(root,path.normalize(url.pathname.slice(10)));
     if(!file.startsWith(root)||!fs.existsSync(file)){res.writeHead(404);res.end();return;}
@@ -134,6 +149,44 @@ try{
   await until(driver,vjs,()=>window.player.audioTracks()[1].enabled===true&&window.player.audioTracks()[0].enabled===false,'Video.js switches the audio track');
   assert.equal(await driver.evaluate(vjs,pick,['pvc-tb-subtracks-list','English']),true);
   await until(driver,vjs,()=>Array.from(window.player.textTracks()).find(track=>track.kind==='subtitles'&&/English/.test(track.label))?.mode==='showing','Video.js shows the English text track');
+
+  // YouTube's page player: every language and caption is reachable in a list that stays inside the window.
+  const youtube=await driver.open(`http://127.0.0.1:${media.address().port}/youtube`);
+  await until(driver,youtube,()=>document.querySelector('video').readyState>=2,'the YouTube stand-in plays');
+  await driver.toolbar(youtube);
+  await until(driver,youtube,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','YouTube panel opens');
+  await driver.evaluate(youtube,()=>document.getElementById('pvc-a11y-keepVisible').click());
+  await until(driver,youtube,()=>document.getElementById('pvc-tb-audio-tracks-count')?.textContent==='21','all 21 audio languages are counted');
+  const box=id=>{const list=document.getElementById(id),rect=list.getBoundingClientRect(),rows=[...list.querySelectorAll('[data-pvc-value]')],on=list.querySelector('.pvc-tb-on')?.getBoundingClientRect();
+    return {rows:rows.length,inside:rect.top>=0&&rect.bottom<=innerHeight,scrolls:list.scrollHeight>list.clientHeight,top:Math.round(list.scrollTop),
+      apart:rows.every((row,i)=>!i||row.getBoundingClientRect().top>=rows[i-1].getBoundingClientRect().bottom-1),readable:rows.every(row=>row.scrollHeight<=row.clientHeight+1),chosenSeen:!!on&&on.top>=rect.top-1&&on.bottom<=rect.bottom+1};};
+  await driver.pointerClick(youtube,'#pvc-tb-audio-tracks');
+  await until(driver,youtube,visible,'YouTube audio popover','pvc-tb-pop-audiotracks');
+  assert.deepEqual(await driver.evaluate(youtube,box,'pvc-tb-audiotracks-list'),{rows:21,inside:true,scrolls:true,top:0,apart:true,readable:true,chosenSeen:true},'21 languages scroll inside the window');
+  await driver.evaluate(youtube,()=>{document.getElementById('pvc-tb-audiotracks-list').scrollTop=10000;});
+  assert.equal(await driver.evaluate(youtube,pick,['pvc-tb-audiotracks-list','Dub 19']),true);
+  await until(driver,youtube,()=>{const player=document.getElementById('movie_player');return player.chosenAudio===player.audioList[19];},'the language reaches the player');
+  await until(driver,youtube,()=>document.querySelector('#pvc-tb-audiotracks-list .pvc-tb-on')?.textContent==='Dub 19','the list marks the chosen language');
+  assert.equal(await driver.evaluate(youtube,()=>document.querySelector('video').readyState),0,'the video is reloading');
+  await until(driver,youtube,()=>{if(document.getElementById('pvc-tb-pop-audiotracks').hidden)window.popoverLost=true;return document.querySelector('video').readyState>=2;},'the video is back');
+  assert.equal(await driver.evaluate(youtube,()=>window.popoverLost===true),false,'the open list stays open while the video reloads');
+  assert.equal((await driver.evaluate(youtube,box,'pvc-tb-audiotracks-list')).chosenSeen,true,'the rebuilt list stays where it was scrolled');
+  await driver.press(youtube,'Escape');
+  await driver.pointerClick(youtube,'#pvc-tb-audio-tracks');
+  await until(driver,youtube,visible,'YouTube audio popover again','pvc-tb-pop-audiotracks');
+  assert.equal((await driver.evaluate(youtube,box,'pvc-tb-audiotracks-list')).chosenSeen,true,'the list opens at the chosen language');
+  await driver.press(youtube,'Escape');
+  await driver.evaluate(youtube,()=>document.querySelector('[data-pvc-goto="subtitles"]').click());
+  await driver.pointerClick(youtube,'#pvc-tb-sub-tracks');
+  await until(driver,youtube,visible,'YouTube captions popover','pvc-tb-pop-subtracks');
+  assert.deepEqual(await driver.evaluate(youtube,box,'pvc-tb-subtracks-list'),{rows:27,inside:true,scrolls:true,top:0,apart:true,readable:true,chosenSeen:true},'Off and 26 captions scroll inside the window');
+  assert.equal(await driver.evaluate(youtube,pick,['pvc-tb-subtracks-list','English (auto-generated)']),true);
+  await until(driver,youtube,()=>{const player=document.getElementById('movie_player');return player.chosenCaption===player.captionList[25];},'the automatic captions are chosen with the list\'s own item');
+  // During an ad the caption calls answer for the ad: both choices step aside and come back with the video.
+  await driver.evaluate(youtube,()=>document.getElementById('movie_player').classList.add('ad-showing'));
+  await until(driver,youtube,()=>document.getElementById('pvc-tb-sub-tracks').hidden&&document.getElementById('pvc-tb-audio-tracks').hidden,'nothing is offered during the ad');
+  await driver.evaluate(youtube,()=>document.getElementById('movie_player').classList.remove('ad-showing'));
+  await until(driver,youtube,()=>document.getElementById('pvc-tb-sub-tracks-val').textContent==='English (auto-generated)'&&!document.getElementById('pvc-tb-sub-tracks').hidden,'the choice is back after the ad');
 
   // Cross-origin frame: the top panel lists the frame's tracks and the frame applies the choice.
   const top=await driver.open(`http://127.0.0.1:${parent.address().port}/`);

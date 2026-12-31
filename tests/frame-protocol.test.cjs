@@ -77,6 +77,7 @@ test('report relay strips comments, deletion preferences, DOM/URL extras and fre
   // Track inventory: counts and fixed library names only (v0.8.6.2).
   assert.deepEqual(protocol.cleanReport(report()).playerLibraries, ['jwplayer']);
   assert.equal(protocol.cleanReport(report({ trackInventory: { source: 'jw', audioCount: '2-4', textCount: '5+', trackElementCount: '0', nativeAudioApi: false } })).trackInventory.source, 'jw');
+  assert.equal(protocol.cleanReport(report({ trackInventory: { source: 'youtube', audioCount: '5+', textCount: '5+', trackElementCount: '0', nativeAudioApi: false } })).trackInventory.source, 'youtube');
   for (const bad of [{ playerLibraries: ['PRIVATE_LIB'] }, { playerLibraries: 'jwplayer' },
     { trackInventory: { source: 'native', audioCount: 2, textCount: '0', trackElementCount: '0', nativeAudioApi: false } },
     { trackInventory: { source: 'native', audioCount: '0', textCount: '0', trackElementCount: '0' } },

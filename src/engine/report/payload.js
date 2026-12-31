@@ -102,7 +102,7 @@ function diagnosticMediaTracks(video, player) {
     else if (found.source === 'hls') { audio = found.hls.audioTracks?.length || 0; text = found.hls.subtitleTracks?.length || 0; }
     else if (found.source === 'shaka') { audio = found.shaka.getAudioLanguagesAndRoles?.()?.length || 0; text = found.shaka.getTextTracks?.()?.length || 0; }
     else { audio = found.audio.length; text = found.text.length; }
-    result.source = diagnosticChoice(found.source, ['jw', 'hls', 'shaka', 'vjs', 'native'], 'none');
+    result.source = diagnosticChoice(found.source, ['youtube', 'jw', 'hls', 'shaka', 'vjs', 'native'], 'none');
     result.audioCount = diagnosticCount(audio); result.textCount = diagnosticCount(text);
     result.trackElementCount = diagnosticCount(video.querySelectorAll?.('track').length || 0);
   } catch (_) {}
