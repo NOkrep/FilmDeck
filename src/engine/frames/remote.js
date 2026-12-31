@@ -42,7 +42,7 @@ import {
 } from '../subtitles/overlay.js';
 import { setSpeed, targetEnforcedPlaybackRate } from '../media/speed.js';
 import {
-  currentAudioMode, currentAudioVolumePercent, seekBy, setAudioMode, setAudioVolume, syncAudioModeUi,
+  currentAudioMode, currentAudioVolumePercent, readMediaVolume, seekBy, setAudioMode, setAudioVolume, syncAudioModeUi,
   updateVolumeSliderVisualGain
 } from '../media/audio.js';
 import { requestQuality, setQualityWaiting, updateQualityVerification } from '../quality/control.js';
@@ -102,7 +102,7 @@ function buildRemoteSourceState() {
     pipActive: !!video && ((video.ownerDocument || document).pictureInPictureElement === video || video.webkitPresentationMode === 'picture-in-picture'),
     width: Math.round(bounded(video?.videoWidth, 0, 16384)), height: Math.round(bounded(video?.videoHeight, 0, 8640)),
     rate: bounded(video?.playbackRate, 0, 16), requestedRate: targetEnforcedPlaybackRate,
-    volume: bounded(video?.volume * 100, 0, 100), requestedVolume: currentAudioVolumePercent, audioMode: currentAudioMode,
+    volume: bounded(video ? readMediaVolume(video) : 0, 0, 100), requestedVolume: currentAudioVolumePercent, audioMode: currentAudioMode,
     adapter: video ? currentActiveAdapterName : 'none', forcedAdapter: userForcedAdapterName || 'none', drm: !!video && detectDrmStatus(video).isDrm,
     qualities: qualities.map(item => ({ height: bounded(item.height, 0, 4320), bitrate: bounded(item.bitrate, 0, 1000000000) })),
     verification: request.verification, requestedHeight: request.requestedHeight || 0,

@@ -13,11 +13,20 @@ const clip=`const canvas=document.createElement('canvas');canvas.width=640;canva
   const recorder=new MediaRecorder(canvas.captureStream(20)),parts=[];recorder.ondataavailable=e=>parts.push(e.data);
   recorder.onstop=()=>{const video=document.createElement('video');video.muted=true;video.loop=true;video.playsInline=true;video.style.cssText='width:640px;height:360px;display:block';video.src=URL.createObjectURL(new Blob(parts,{type:recorder.mimeType}));document.body.appendChild(video);video.play().catch(()=>{});};
   recorder.start();setTimeout(()=>recorder.stop(),2500);`;
+// YouTube's player keeps its own level, writes level x loudness factor to the video and writes it again for every new
+// video (measured on the real site, 31 Dec 2026), so a level or mute given only to the video is lost.
+const youtube=`const root=document.createElement('div');root.id='movie_player';root.className='html5-video-player';document.body.appendChild(root);
+  ${video.replace('document.body.appendChild(video)','root.appendChild(video)')}
+  let level=100,muted=false,factor=0.47;const apply=()=>{video.volume=level/100*factor;video.muted=muted;};
+  Object.assign(root,{getPlayerState:()=>1,getAvailableQualityLevels:()=>[],getVideoElement:()=>undefined,getVolume:()=>level,isMuted:()=>muted,
+    setVolume(value){level=value;apply();},mute(){muted=true;apply();},unMute(){muted=false;apply();}});
+  apply();window.nextVideo=value=>{factor=value;apply();};`;
 async function main(){
   const child=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><meta charset="utf-8"><body><script>${video}</script></body>`);});
   await listen(child);
   const parent=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');const framed=req.url.includes('framed');
     const script=req.url.includes('late')?video.replace('video.srcObject=canvas.captureStream(10);','window.__stream=canvas.captureStream(10);').replace('video.muted=true;video.play().catch(()=>{});video.muted=false;',''):video;
+    if(req.url.includes('youtube')){res.end(`<!doctype html><meta charset="utf-8"><button id="open" onclick="window.postMessage({type:'PVC_TOOLBAR_TOGGLE'},'*')">Open</button><body><script>${youtube}</script></body>`);return;}
     if(req.url.includes('clip')){res.end(`<!doctype html><meta charset="utf-8"><body><script>${clip}</script></body>`);return;}
     res.end(`<!doctype html><meta charset="utf-8"><button id="open" onclick="window.postMessage({type:'PVC_TOOLBAR_TOGGLE'},'*')">Open</button><body><script>${framed?`document.write('<iframe style="width:640px;height:400px" allow="autoplay" src="http://127.0.0.1:${child.address().port}/"></iframe>');`:script}</script></body>`);});
   await listen(parent);let driver;
@@ -44,6 +53,23 @@ async function main(){
       await slide(150);await until(driver,media,()=>document.querySelector('video').volume===1,`${label}: boost uses full native volume`);await delay(400);
       assert.equal((await driver.evaluate(page,panel)).slider,'150',`${label}: boost is not reset by the media level`);
       await driver.evaluate(media,()=>{document.querySelector('video').volume=0.6;});await expectPanel(60,'a site change ends the boost');
+      await page.close?.();
+    }
+    // A player with its own volume: the panel speaks the player's percentage, and level, mute and boost outlive a new video.
+    {
+      const page=await driver.open(`http://127.0.0.1:${parent.address().port}/youtube`);await driver.activate(page);
+      await until(driver,page,()=>document.querySelector('video')?.readyState>=2&&window.__NOK_VIDEO_CONTROLLER_INJECTED__===true,'player ready');await delay(800);
+      await driver.pointerClick(page,'#open');await until(driver,page,()=>document.getElementById('pvc-controller-popup')?.style.display==='block','panel');
+      const read=()=>{const video=document.querySelector('video'),player=document.getElementById('movie_player');return {panel:document.getElementById('pvc-volume-slider').value,player:player.getVolume(),playerMuted:player.isMuted(),native:Number(video.volume.toFixed(3)),muted:video.muted};};
+      const slide=async value=>{await driver.evaluate(page,value=>{const s=document.getElementById('pvc-volume-slider');s.value=String(value);s.dispatchEvent(new Event('input',{bubbles:true}));},value);await delay(400);};
+      const next=async factor=>{await driver.evaluate(page,value=>window.nextVideo(value),factor);await delay(1200);}; // Longer than the 1 s watch.
+      await delay(1200);assert.equal((await driver.evaluate(page,read)).panel,'100','the panel shows the player\'s level, not the loudness-corrected one');
+      await slide(30);assert.deepEqual(await driver.evaluate(page,read),{panel:'30',player:30,playerMuted:false,native:.141,muted:false},'the level reaches the player');
+      await next(.35);assert.deepEqual(await driver.evaluate(page,read),{panel:'30',player:30,playerMuted:false,native:.105,muted:false},'a new video keeps the level');
+      await slide(0);await next(.8);assert.deepEqual(await driver.evaluate(page,read),{panel:'0',player:30,playerMuted:true,native:.24,muted:true},'a new video keeps the mute');
+      await driver.evaluate(page,()=>document.getElementById('movie_player').unMute());await until(driver,page,()=>document.getElementById('pvc-volume-slider').value==='30','the site\'s unmute returns to the level');
+      await slide(150);await next(.5);assert.deepEqual(await driver.evaluate(page,read),{panel:'150',player:100,playerMuted:false,native:.5,muted:false},'a new video keeps the boost');
+      await driver.evaluate(page,()=>document.getElementById('movie_player').setVolume(60));await until(driver,page,()=>document.getElementById('pvc-volume-slider').value==='60','the panel follows the site\'s own slider');
       await page.close?.();
     }
     // A panel opened before the media is ready has nothing to read yet; no event says the level later.

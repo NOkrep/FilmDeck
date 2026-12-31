@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {loadEngine}=require('./engine.cjs');
-const boot=loadEngine('core/boot','core/page-messages'),libraries=loadEngine('players/libraries'),discovery=loadEngine('media/discovery'),puhu=loadEngine('players/puhu'),
+const boot=loadEngine('core/boot','core/page-messages'),libraries=loadEngine('players/libraries'),discovery=loadEngine('media/discovery'),puhu=loadEngine('players/puhu'),youtube=loadEngine('players/hls-youtube','players/libraries'),
   release=loadEngine('media/discovery','features/filters','frames/remote','quality/context','players/kick','ui/messages');
 
 test('initial open continues iframe discovery when the local video has no metadata',()=>{
@@ -81,4 +81,17 @@ test('removed media releases cached targets, filters, quality context and detach
   assert.equal(select.__nokVideos,null);assert.equal(context.qualityControlState.context,null);
   assert.deepEqual(restored,[removed]);assert.equal(context.mediaDiscoveryCache.candidates[0].video,live);
   assert.equal(context.remoteSourceCandidates.length,1);assert.equal(context.remoteSourceQualities.length,0);
+});
+
+test('YouTube volume goes through its player, also while the video loads; other players keep the video level',()=>{
+  const video={readyState:0,volume:.47},calls=[];let level=100,muted=false,candidate=null;
+  const {run}=youtube.start({video,window:{},document:{addEventListener(){},getElementById:()=>candidate,querySelector:()=>candidate}});
+  assert.equal(run('YouTubeAdapter.readVolume(video)'),null);assert.equal(run('YouTubeAdapter.setVolume(30,video)'),false);
+  candidate={getPlayerState:()=>1,getAvailableQualityLevels:()=>[],getVideoElement:()=>video,getVolume:()=>level,isMuted:()=>muted};
+  assert.equal(run('YouTubeAdapter.setVolume(30,video)'),false,'a player without the setters is left to the video');
+  Object.assign(candidate,{setVolume(value){level=value;calls.push(value);},mute(){muted=true;},unMute(){muted=false;}});
+  assert.equal(run('YouTubeAdapter.setVolume(30,video)'),true);assert.equal(run('YouTubeAdapter.readVolume(video)'),30);
+  run('YouTubeAdapter.setVolume(0,video)');assert.equal(run('YouTubeAdapter.readVolume(video)'),0);assert.equal(level,30,'mute keeps the level for the site\'s own unmute');
+  run('YouTubeAdapter.setVolume(250,video)');assert.equal(run('YouTubeAdapter.readVolume(video)'),100);assert.deepEqual(calls,[30,100]);
+  candidate.setVolume=()=>{throw Error('not ready');};assert.equal(run('YouTubeAdapter.setVolume(40,video)'),false);
 });

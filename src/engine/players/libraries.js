@@ -136,7 +136,11 @@ export function findJwPlayer(video) {
 }
 
 export function findYouTubePlayer(video, hint) {
-  if (!video || video.readyState === 0) return null;
+  return video?.readyState === 0 ? null : findYouTubeOwner(video, hint);
+}
+// The player that owns the video, also while the video is still loading: YouTube writes its volume in that moment too.
+export function findYouTubeOwner(video, hint) {
+  if (!video) return null;
   const doc = video.ownerDocument || document;
   for (const player of [hint, doc.getElementById?.('movie_player'), doc.querySelector?.('.html5-video-player')]) {
     try {
