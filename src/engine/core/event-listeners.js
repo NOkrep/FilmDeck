@@ -9,6 +9,7 @@ import { showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { invalidateQualityVideo, releaseDetachedQualityContext } from '../quality/context.js';
 import { updateCollapsedSummaryBar } from '../quality/summary-bar.js';
+import { adLifecycle } from '../features/ads.js';
 import { releaseDetachedVideoFilter } from '../features/filters.js';
 import { redrawSubtitleLine } from '../subtitles/overlay.js';
 import { releaseDetachedAudioSources } from '../media/audio.js';
@@ -32,6 +33,7 @@ onEngineEvent('sourcesChanged', updateSourceControls, publishSourcesSoon);
 onEngineEvent('mediaWatchTick', () => { if (!toolbarShown || sharedControlsOpen('loop')) updateLoopControls(); },
   () => { if (!toolbarShown || sharedControlsOpen('sources')) updateSourceControls(); });
 onEngineEvent('playbackChanged', updateCollapsedSummaryBar);
+onEngineEvent('volumeRequested', adLifecycle.levelRequested);
 onEngineEvent('frameStateChanged', publishToTopPanel);
 onEngineEvent('remoteStateShown', renderRemoteLoop, scheduleToolbarSync);
 onEngineEvent('remoteSourceOpened', syncRemoteFullscreen);

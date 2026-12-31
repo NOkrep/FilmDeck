@@ -70,6 +70,18 @@ async function main(){
       await driver.evaluate(page,()=>document.getElementById('movie_player').unMute());await until(driver,page,()=>document.getElementById('pvc-volume-slider').value==='30','the site\'s unmute returns to the level');
       await slide(150);await next(.5);assert.deepEqual(await driver.evaluate(page,read),{panel:'150',player:100,playerMuted:false,native:.5,muted:false},'a new video keeps the boost');
       await driver.evaluate(page,()=>document.getElementById('movie_player').setVolume(60));await until(driver,page,()=>document.getElementById('pvc-volume-slider').value==='60','the panel follows the site\'s own slider');
+      // During an ad: a new level or a mute from the panel is never heard, a second ad starts silent, and the choice holds afterwards.
+      const ad=on=>driver.evaluate(page,on=>document.getElementById('movie_player').classList.toggle('ad-showing',on),on);
+      for(const [value,after] of [[40,{panel:'40',player:40,playerMuted:false,native:.2,muted:false}],[0,{panel:'0',player:40,playerMuted:true,native:.2,muted:true}]]){
+        await ad(true);await until(driver,page,()=>document.querySelector('video').muted,'the ad is muted');
+        const sound=await driver.evaluate(page,value=>{const s=document.getElementById('pvc-volume-slider');s.value=String(value);s.dispatchEvent(new Event('input',{bubbles:true}));return !document.querySelector('video').muted;},value);
+        assert.equal(sound,false,`${value}: the ad stays silent when the level changes`);
+        // The player unmutes for its next ad; at normal speed, where both browsers report it.
+        const heard=await driver.evaluate(page,async()=>{const video=document.querySelector('video');video.playbackRate=1;video.muted=false;await new Promise(done=>setTimeout(done,120));return !video.muted;});
+        assert.equal(heard,false,`${value}: the next ad of the break is silent at once`);
+        await ad(false);await until(driver,page,()=>document.querySelector('video').playbackRate===1,'the ad is over');await delay(1200);
+        assert.deepEqual(await driver.evaluate(page,read),after,`${value}: the choice made during the ad holds after it`);
+      }
       await page.close?.();
     }
     // A panel opened before the media is ready has nothing to read yet; no event says the level later.

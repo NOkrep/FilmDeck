@@ -1,6 +1,6 @@
 import { setUiText } from '../ui/messages.js';
 import { HOSTNAME } from '../core/state.js';
-import { findLibraryPlayer, findVideoJsPlayer, isIvsBoundToVideo, ivsQualityKey } from '../players/libraries.js';
+import { findLibraryPlayer, findVideoJsPlayer, findYouTubeOwner, isIvsBoundToVideo, ivsQualityKey } from '../players/libraries.js';
 import { addDiagnosticLog } from '../report/log.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { applyNativeQualityMenu, getNativeQualityMenuOptions, nativeQualityHandles } from '../players/native-menu.js';
@@ -14,9 +14,19 @@ import { adoptMediaVolume } from '../media/audio.js';
 function createAdLifecycle(ports) {
   let active = null;
   const safely = fn => { try { return fn(); } catch (_) {} };
+  // SDK and native setters are independent: one that fails must not prevent the other.
+  function silence() {
+    if (!active.video.muted) { safely(() => active.setMuted?.(true)); safely(() => { active.video.muted = true; }); }
+  }
+  // A player may turn the sound on itself, as YouTube does for the next ad of a break; that must not wait for the next
+  // tick. A site that keeps unmuting gets a few answers per tick, never an endless exchange.
+  function onSoundChange() { if (active && active.answers > 0 && !active.video.muted) { active.answers--; silence(); } }
   function stop(restorePlayer = true) {
     if (!active) return;
     const saved = active; active = null;
+    safely(() => saved.video.removeEventListener('volumechange', onSoundChange));
+    // A player with its own mute knows the user's last choice, also one made on the site during the ad.
+    saved.muted = safely(() => saved.ownMute?.()) ?? saved.muted;
     // Native state belongs to the captured element, never a replacement video.
     safely(() => { saved.video.playbackRate = 1; saved.video.defaultPlaybackRate = 1; });
     // The ad only mutes. A non-zero level set meanwhile is the player's own (YouTube sets one per content).
@@ -37,13 +47,22 @@ function createAdLifecycle(ports) {
       const controls = safely(() => ports.capture(selection)) || {};
       active = { ...controls, video, player: selection.player, volume: video.volume, muted: video.muted };
       safely(() => controls.lowerQuality?.());
+      safely(() => video.addEventListener('volumechange', onSoundChange));
       ports.log('AD_CONTROL_STARTED');
     }
-    // SDK and native setters are independent: an unsupported 16x must not prevent mute.
+    active.answers = 10;
+    // An unsupported 16x must not prevent mute.
     if (video.playbackRate !== 16) { safely(() => active.setRate?.(16)); safely(() => { video.playbackRate = 16; }); }
-    if (!video.muted) { safely(() => active.setMuted?.(true)); safely(() => { video.muted = true; }); }
+    silence();
   }
-  return Object.freeze({ tick, stop, isActive: video => active?.video === video });
+  // The user chose a level in the panel, which has just unmuted the video: the choice waits for the end of the ad.
+  function levelRequested({ video, percent }) {
+    if (active?.video !== video) return;
+    active.muted = percent === 0;
+    if (percent > 0) active.volume = Math.min(1, percent / 100);
+    silence();
+  }
+  return Object.freeze({ tick, stop, levelRequested, isActive: video => active?.video === video });
 }
 export function hasSelectedAdMarker(video) {
   const root = video?.closest?.('#channel-player, #injected-channel-player, [data-testid="video-player"], .video-js, .jwplayer, .html5-video-player, .plyr');
@@ -68,6 +87,8 @@ function captureAdControls({ video, player }) {
   const current = () => video.isConnected !== false && video === findVideoAndPlayer().video
     && player === findVideoAndPlayer().player && source === (video.currentSrc || video.src || '') && sourceObject === video.srcObject;
   const result = {};
+  const youtube = findYouTubeOwner(video, player);
+  if (youtube) result.ownMute = () => youtube.isMuted?.();
   const ivs = KickAdapter.findIvsPlayer(video);
   if (ivs && isIvsBoundToVideo(ivs, video)) {
     result.setRate = rate => { if (isIvsBoundToVideo(ivs, video)) ivs.setPlaybackRate?.(rate); };

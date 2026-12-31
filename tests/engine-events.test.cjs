@@ -13,7 +13,7 @@ function wired(state={}) {
   const names=['updateLoopControls','publishRemoteSourceState','updateSourceControls','publishSourcesSoon','updateCollapsedSummaryBar','renderRemoteLoop','scheduleToolbarSync','applyToolbarLayout','redrawSubtitleLine',
     'syncRemoteFullscreen','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource','invalidateQualityVideo','renderDynamicQualityButtons','renderRemoteHud','renderRemoteQualities','renderRemoteTargets',
     'updateMediaTrackControls','redrawMediaTrackControls','placeToastUnderToolbar','showToast','releaseDetachedAudioSources','syncToolbar','dropLoopDrag','updateRealtimeResolutionBadge','setToolbarGroup','showPanelTab'];
-  const {world,run}=table.start({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
+  const {world,run}=table.start({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,adLifecycle:{levelRequested:record('levelRequested')},sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
   return (name,detail)=>{calls.length=0;world.detail=detail;run(`announceEvent('${name}', detail)`);return [...calls];};
 }
 
@@ -48,6 +48,7 @@ test('order and detail of the other listeners',()=>{
   assert.deepEqual(fire('remoteStateShown','state')[0],['renderRemoteLoop','state']);assert.equal(fire('remoteStateShown','state').length,2);
   for(const name of ['hotkeysChanged','subtitleDriftChanged'])assert.deepEqual(fire(name),['scheduleToolbarSync']);
   for(const [name,view] of [['remoteSourceOpened','syncRemoteFullscreen'],['mediaTracksStale','updateMediaTrackControls'],['mediaTrackChosen','redrawMediaTrackControls'],['remoteViewStale','renderRemoteHud'],['remoteQualitiesStale','renderRemoteQualities'],['remoteTargetsStale','renderRemoteTargets'],['toolbarStale','syncToolbar'],['sharedControlsMoved','dropLoopDrag'],['qualityChosen','updateRealtimeResolutionBadge']])assert.deepEqual(fire(name),[view]);
+  assert.deepEqual(fire('volumeRequested','request'),[['levelRequested','request']],'an ad stays silent when the level changes');
   assert.deepEqual(fire('toastCreated','toast'),[['placeToastUnderToolbar','toast']]);
   assert.deepEqual(fire('remoteCommandFailed','text'),[['showToast','text']]);
   assert.deepEqual(fire('layoutChanged'),['applyToolbarLayout']);
