@@ -8,7 +8,7 @@ function harness(players = {}, world = {}) {
   const h = ads.start({ window: { addEventListener() {} }, document: { addEventListener() {} }, video, logs, calls, trtRateGuards: new WeakMap(),
     findVideoAndPlayer: () => ({ video, player: null }), KickAdapter: { findIvsPlayer: () => null },
     getNativeQualityMenuOptions: () => [], ...world });
-  Object.assign(h.world, { findLibraryPlayer: () => null, findVideoJsPlayer: () => null }, players);
+  Object.assign(h.world, { findLibraryPlayer: () => null, findVideoJsPlayer: () => null, findYouTubeOwner: () => null }, players);
   h.run(`controller = createAdLifecycle({capture: captureAdControls, log: e => logs.push(e), panelAfterAd: () => calls.push('reset')});`);
   return { video, context: h.world, logs, calls, run: h.run };
 }
@@ -36,6 +36,46 @@ test('prior mute survives completion and a rejected 16x setter does not prevent 
   Object.defineProperty(h.video, 'playbackRate', { configurable: true, get: () => 1, set() { throw new Error('unsupported'); } });
   h.run('controller.tick({video, player:null}, true)'); assert.equal(h.video.muted, true);
   h.run('controller.stop()'); assert.equal(h.video.muted, false);
+});
+// A video that reports a sound change the way a browser does, once per change.
+function audible(h) {
+  const listeners = new Set(); let muted = false, changes = 0;
+  Object.defineProperty(h.video, 'muted', { configurable: true, get: () => muted, set(value) { if (value !== muted) { muted = value; changes++; } } });
+  h.video.addEventListener = (type, listener) => { if (type === 'volumechange') listeners.add(listener); };
+  h.video.removeEventListener = (type, listener) => listeners.delete(listener);
+  return { listeners, changes: () => changes, notify: () => { for (const listener of [...listeners]) listener(); } };
+}
+test('a volume request during the ad stays silent at once and its level or mute holds after the ad', () => {
+  for (const [before, percent, after] of [[false, 40, false], [false, 0, true], [true, 40, false]]) {
+    const h = harness(); h.video.muted = before;
+    h.run('controller.tick({video, player:null}, true)');
+    h.video.muted = percent === 0; h.video.volume = percent / 100; // What setAudioVolume writes just before it says so.
+    h.run('controller.levelRequested(request)', h.context.request = { video: h.video, percent });
+    assert.equal(h.video.muted, true, 'silent in the same step, not at the next tick');
+    h.run('controller.tick({video, player:null}, false)');
+    assert.deepEqual([h.video.muted, h.video.volume], [after, percent ? .4 : .35], `${before} -> ${percent}`);
+  }
+  const h = harness(); h.context.request = { video: h.video, percent: 40 };
+  h.run('controller.levelRequested(request)'); assert.equal(h.video.muted, false, 'without an ad nothing is muted');
+});
+test('sound that the player itself turns on during the ad is muted at once, without an endless exchange', () => {
+  const h = harness(), sound = audible(h);
+  h.run('controller.tick({video, player:null}, true)');
+  h.video.muted = false; sound.notify(); assert.equal(h.video.muted, true, 'the next ad of a break starts silent');
+  const before = sound.changes();
+  for (let i = 0; i < 200; i++) { h.video.muted = false; sound.notify(); }
+  assert.ok(sound.changes() - before < 230, 'a site that keeps unmuting is answered only by the 750 ms watch after a few times');
+  h.run('controller.tick({video, player:null}, true)'); assert.equal(h.video.muted, true);
+  h.run('controller.tick({video, player:null}, false)'); assert.equal(h.video.muted, false);
+  assert.equal(sound.listeners.size, 0, 'nothing listens after the ad');
+});
+test('YouTube: the player\'s own mute, changed during the ad, decides after it', () => {
+  let own = false;
+  const h = harness({ findYouTubeOwner: () => ({ isMuted: () => own }) });
+  h.run('controller.tick({video, player:null}, true)'); own = true;
+  h.run('controller.tick({video, player:null}, false)'); assert.equal(h.video.muted, true);
+  h.run('controller.tick({video, player:null}, true)'); own = false;
+  h.run('controller.tick({video, player:null}, false)'); assert.equal(h.video.muted, false);
 });
 test('replacement/detachment never applies captured SDK state to another video', () => {
   const h = harness();

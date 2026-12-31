@@ -271,6 +271,7 @@ export function setAudioVolume(percent) {
     if (video && !isDrm) {
       initAudioGraphForVideo(video);
     }
+    if (video) announceEvent('volumeRequested', { video, percent: validPercent });
 
     renderVolumeHud(validPercent);
 

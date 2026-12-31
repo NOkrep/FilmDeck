@@ -6,6 +6,7 @@ const engineListeners = new Map([
   'sourcesChanged',       // A source measurement started, progressed or ended.
   'mediaWatchTick',       // The 750 ms watch has checked the loop and the sources; the clock may have moved.
   'playbackChanged',      // Speed, volume or audio mode.
+  'volumeRequested',      // The user chose a level and the video has it; the detail is {video, percent}.
   'frameStateChanged',    // Something the top panel shows about a player in a frame.
   'remoteStateShown',     // The top panel has drawn a frame's state; the detail is that state.
   'remoteSourceOpened',   // The top panel now presents this frame's player.
