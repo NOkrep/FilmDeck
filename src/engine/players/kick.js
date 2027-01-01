@@ -104,6 +104,34 @@ export function releaseDetachedKickHandlers() {
   if (cachedKickSpeedOwner?.isConnected === false) { cachedKickSpeedOwner = null; cachedKickSpeedSetter = null; cachedKickSpeedHook = null; }
 }
 
+// Kick draws its volume slider and speed menu from one store, and that store's setVolume and setPlaybackRate set the
+// player and those controls together. The player's own API is not enough: Kick listens to its mute event, but not to its
+// volume and speed events (measured 1 Jan 2027). Components hold the store as [selection, [getState, getInitialState, ...]].
+let getKickState = null;
+function findKickStore(ivs, video) {
+  const stateFrom = getState => {
+    try { const state = getState(); return state?.ivsLivestreamPlayer === ivs ? state : null; } catch (_) { return null; }
+  };
+  if (!ivs || !video) return null;
+  const known = getKickState && stateFrom(getKickState);
+  if (known) return known;
+  getKickState = null;
+  let found = null;
+  const fiberKey = Object.keys(video).find(key => key.startsWith('__reactFiber$'));
+  searchFiberTree(video[fiberKey], node => {
+    let hook = node.memoizedState;
+    for (let depth = 0; hook && typeof hook === 'object' && depth < 60 && !found; depth++, hook = hook.next) {
+      const source = Array.isArray(hook.memoizedState) ? hook.memoizedState[1] : null;
+      // Only a store's reader is called; other hooks keep unknown functions in the same place.
+      if (!Array.isArray(source) || typeof source[0] !== 'function' || source[1]?.name !== 'getInitialState') continue;
+      found = stateFrom(source[0]);
+      if (found) getKickState = source[0];
+    }
+    return !!found;
+  });
+  return found;
+}
+
 function invokeKickVolumeSlider(percent) {
   const roots = document.querySelectorAll('[data-testid="volume-slider"], .volume-slider, [role="slider"][aria-label*="volume" i], [role="slider"][aria-label*="ses" i], input[type="range"][aria-label*="volume" i]');
   for (const root of roots) {
@@ -310,6 +338,13 @@ export const KickAdapter = {
     try {
       const validPercent = Math.max(0, Math.min(100, Math.round(percent)));
       const normalizedVol = validPercent / 100;
+      const ivs = this.findIvsPlayer(video);
+      const store = findKickStore(ivs, video);
+      if (typeof store?.setVolume === 'function') {
+        store.setVolume(normalizedVol);
+        addDiagnosticLog('INFO', 'KICK_VOLUME_SYNC', { storeInvoked: 1 });
+        return;
+      }
       const reactInvoked = this.findAndInvokeReactVolume(validPercent);
 
       if (video) {
@@ -323,7 +358,6 @@ export const KickAdapter = {
         slider.style.setProperty('--slider-fill', `${validPercent}%`);
       });
 
-      const ivs = this.findIvsPlayer(video);
       if (ivs) {
         if (typeof ivs.setVolume === 'function') ivs.setVolume(normalizedVol);
         if (typeof ivs.setMuted === 'function') ivs.setMuted(validPercent === 0);
@@ -338,15 +372,19 @@ export const KickAdapter = {
     try {
       clearTimeout(kickSpeedUiTimer);
       const ivs = this.findIvsPlayer(video);
-      if (ivs && typeof ivs.setPlaybackRate === 'function') ivs.setPlaybackRate(rate);
-      const reactInvoked = this.findAndInvokeReactSpeed(rate);
-      if (!reactInvoked && this.isVodPage(video)) scheduleKickSpeedUi(rate);
+      const store = findKickStore(ivs, video);
+      const storeInvoked = typeof store?.setPlaybackRate === 'function';
+      if (storeInvoked) store.setPlaybackRate(rate);
+      else if (ivs && typeof ivs.setPlaybackRate === 'function') ivs.setPlaybackRate(rate);
+      const reactInvoked = !storeInvoked && this.findAndInvokeReactSpeed(rate);
+      if (!storeInvoked && !reactInvoked && this.isVodPage(video)) scheduleKickSpeedUi(rate);
       if (video) {
         video.playbackRate = rate;
         video.defaultPlaybackRate = rate;
         video.dispatchEvent(new Event('ratechange', { bubbles: true }));
       }
       addDiagnosticLog('INFO', 'KICK_SPEED_SYNC', {
+        storeInvoked: storeInvoked ? 1 : 0,
         reactInvoked: reactInvoked ? 1 : 0,
         ivsInvoked: ivs && typeof ivs.setPlaybackRate === 'function' ? 1 : 0
       });
