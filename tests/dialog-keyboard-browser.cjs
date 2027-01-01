@@ -15,12 +15,17 @@ const probeDialog=(modalId,selector)=>{
   return modal?{role:modal.getAttribute('role'),ariaModal:modal.getAttribute('aria-modal'),titled:!!title?.textContent.trim(),focusInside:modal.contains(document.activeElement),focusables:modal.querySelectorAll(selector).length,unnamedButtons:[...modal.querySelectorAll('button')].filter(b=>!(b.getAttribute('aria-label')||/[\p{L}\p{N}]/u.test(b.textContent))).length}:null;
 };
 async function main(){
-  const child=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><body><script>${video}</script></body>`);});
+  const child=http.createServer((_req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><meta charset="utf-8"><style>body{margin:0}</style><body tabindex="0"><script>${video}window.frameKeys=[];window.addEventListener('keydown',e=>window.frameKeys.push(e.key),true);window.addEventListener('message',e=>{if(e.data==='take-focus'){window.focus();document.body.focus();}});</script></body>`);});
   await listen(child);
   const parent=http.createServer((req,res)=>{res.setHeader('Content-Type','text/html; charset=utf-8');
-    const framed=req.url.includes('framed');
+    const query=new URL(req.url,'http://x').searchParams,framed=query.has('framed'),site=query.get('site')||'';
     res.end(`<!doctype html><meta charset="utf-8"><style>body{margin:12px}iframe{width:640px;height:400px;border:0}</style><button id="open" onclick="window.postMessage({type:'PVC_TOOLBAR_TOGGLE'},'*')">Open</button><button id="site-button">Site</button>
-      <body><script>window.siteKeys=0;document.addEventListener('keydown',()=>window.siteKeys++);${framed?`document.write('<iframe allow="autoplay" src="http://127.0.0.1:${child.address().port}/"></iframe>');`:video}</script></body>`);});
+      <body><div id="site-player" tabindex="0">Player</div><script>window.siteKeys=0;document.addEventListener('keydown',()=>window.siteKeys++);
+      // What site players do: take every key first, take the focus back, or keep the focus in their own window.
+      window.siteGot=[];const sitePlayer=document.getElementById('site-player'),siteKey=e=>{window.siteGot.push(e.key);if(e.key===' '){e.preventDefault();const v=document.querySelector('video');v.paused?v.play():v.pause();}};
+      ${site==='capture'?"for(const type of ['keydown','keypress','keyup'])window.addEventListener(type,siteKey,true);":site?"sitePlayer.addEventListener('keydown',siteKey);":''}
+      ${site==='trap'?"let back=0;document.addEventListener('focus',e=>{if(!sitePlayer.contains(e.target)&&back++<400)sitePlayer.focus();},true);window.trapped=()=>back;":''}
+      window.takeFocus=()=>{const frame=document.querySelector('iframe');if(frame)frame.contentWindow.postMessage('take-focus','*');else sitePlayer.focus();return true;};${framed?`document.write('<iframe allow="autoplay" src="http://127.0.0.1:${child.address().port}/"></iframe>');`:video}</script></body>`);});
   await listen(parent);let driver;const results={};
   try{
     driver=await createDriver(engine,executable,args.packages||path.resolve(__dirname,'../node_modules'),{viewport:{width:1200,height:900},visible:args.headless==='false'});
@@ -90,6 +95,22 @@ async function main(){
     const framed=await open('?framed');
     await until(driver,framed,()=>document.querySelector('#pvc-active-adapter-badge')?.textContent.startsWith('Generic'),'remote adapter');
     await choose(framed,'adapter choice: embedded player');
+    // Keys typed into the report belong to the report, whatever the site does with keys and focus.
+    for(const [name,query,take] of [['site listens first','?site=capture',false],['site takes the focus','?site=steal',true],['site keeps the focus in its window','?site=trap',false],['embedded player takes the focus','?framed',true]]){
+      const typing=await open(query);if(query==='?framed')await until(driver,typing,()=>document.querySelector('#pvc-active-adapter-badge')?.textContent.startsWith('Generic'),'remote adapter');
+      await settings(typing);await driver.evaluate(typing,()=>document.getElementById('pvc-report-err-btn').click());await until(driver,typing,()=>!!document.getElementById('pvc-error-modal'),'report for typing');
+      await driver.evaluate(typing,()=>{document.getElementById('pvc-include-comment').click();document.getElementById('pvc-user-feedback-input').focus();window.siteGot.length=0;});
+      const type=async keys=>{for(const key of keys)await driver.press(typing,key===' '&&engine==='chromium'?'Space':key);};
+      await type(['a','m']);if(take){await driver.evaluate(typing,()=>window.takeFocus());await delay(400);}
+      await type([']',' ','b','m']);if(take){await driver.evaluate(typing,()=>window.takeFocus());await delay(400);}await type(['c']);await delay(300);
+      const frames=await driver.frames(typing);
+      results['typing: '+name]={...await driver.evaluate(typing,()=>({text:document.getElementById('pvc-user-feedback-input').value,site:window.siteGot.join(''),mono:document.getElementById('pvc-audio-mono-btn').getAttribute('aria-pressed')==='true',
+        speed:document.getElementById('pvc-speed-slider').value,paused:document.querySelector('video')?.paused??false,trapped:window.trapped?.()??0})),frame:frames[1]?await driver.evaluate(frames[1].target,()=>window.frameKeys.join('')):''};
+      await driver.evaluate(typing,()=>document.getElementById('pvc-close-modal-btn').click());await delay(200);
+      // With the window closed the page and the shortcuts get their keys back.
+      await driver.evaluate(typing,()=>{document.activeElement.blur();window.siteGot.length=0;});await type(['m']);await delay(500);
+      Object.assign(results['typing: '+name],await driver.evaluate(typing,()=>({shortcutsBack:document.getElementById('pvc-audio-mono-btn').getAttribute('aria-pressed')==='true'})));
+    }
     console.log(JSON.stringify({engine,browser:driver.version,results},null,1));
     if(!reportOnly){
       for(const name of ['report','permissions','adapter','drm']){
@@ -105,6 +126,11 @@ async function main(){
       for(const name of ['adapter choice: page','adapter choice: embedded player']){
         const row=results[name];assert.deepEqual(row.tags,['BUTTON'],name+': native buttons');assert.ok(row.focused,name+': focusable');assert.equal(row.pressed,1,name+': one selected');
         assert.ok(row.closed,name+': Enter selects and closes');assert.ok(row.focusReturned,name+': focus returns');
+      }
+      for(const [name,row] of Object.entries(results).filter(([name])=>name.startsWith('typing: '))){
+        assert.equal(row.text,'am] bmc',name+': every key is in the text');assert.equal(row.site+row.frame,'',name+': the site gets no key');
+        assert.equal(row.mono,false,name+': extension shortcuts stay off');assert.equal(row.speed,'1',name+': speed is unchanged');assert.equal(row.paused,false,name+': the video keeps playing');
+        assert.ok(row.trapped<20,name+': no endless fight for the focus');assert.ok(row.shortcutsBack,name+': shortcuts work again afterwards');
       }
       console.log(JSON.stringify({engine,result:'passed'}));
     }

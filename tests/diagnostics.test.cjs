@@ -30,7 +30,7 @@ function harness(options = {}) {
     ...options.video
   };
   const output = { writes: [], toasts: [], modal: null };
-  const window = { ...options.globals }; window.top = window;
+  const window = { addEventListener() {}, ...options.globals }; window.top = window;
   const { run } = engine.start({
     performance: { now: () => options.now ?? 15000 },
     navigator: {
@@ -47,7 +47,7 @@ function harness(options = {}) {
       getElementById: () => output.modal?.removed ? null : output.modal,
       createElement: () => new Element()
     },
-    getActiveContainer: () => ({ appendChild: element => { output.modal = element; } }),
+    placeOnPage: element => { output.modal = element; },
     applyUiAccessibility() {}, decorateUiComponents() {},
     showToast: message => output.toasts.push(message),
     findVideoAndPlayer: () => ({ video, playerType: options.playerType || 'native-html5' }),

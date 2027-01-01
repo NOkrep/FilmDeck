@@ -164,7 +164,7 @@ function subtitleHarness() {
     Object.defineProperty(element, 'innerHTML', { set() { throw new Error('Subtitle must be plain text'); } });
     return element;
   };
-  h.context.getActiveContainer = () => ({ appendChild: element => overlays.set(element.id, element) });
+  h.context.placeOnPage = element => overlays.set(element.id, element);
   return { ...h, overlays };
 }
 

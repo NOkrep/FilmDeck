@@ -162,7 +162,7 @@ test('main panel English text and accessible names contain no untranslated Turki
 });
 
 test('all dialog templates translate privacy, deletion and shortcut explanations', () => {
-  const page = { EXTENSION_VERSION: '0.6.1', GITHUB_REPO_URL: '', HOSTNAME: 'example.invalid', document: emptyPage(), remotePresentation: null, userForcedAdapterName: '',
+  const page = { EXTENSION_VERSION: '0.6.1', GITHUB_REPO_URL: '', HOSTNAME: 'example.invalid', window: { addEventListener() {} }, document: emptyPage(), remotePresentation: null, userForcedAdapterName: '',
     DIAGNOSTIC_PLATFORMS: [], ALL_ADAPTERS: [], findVideoAndPlayer: () => ({ video: null, player: null }), detectDrmStatus: () => ({ keySystem: 'Widevine' }) };
   const written = [...partText('ui/dialogs').matchAll(/setUiMarkup\(modal, `/g)], opened = ['showErrorModal({})', 'showPermissionsGuideModal()', 'showAdapterPickerModal()', 'showDrmInfoModal()'];
   assert.equal(written.length, opened.length, 'every dialog is checked');

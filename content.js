@@ -133,6 +133,15 @@
     ancestorFullscreen = false;
   }
 
+  // The panel of an embedded player is in the top page, which does not see the mouse over this frame. Only "it moved"
+  // goes up, at most twice a second and only while a panel is open; never a position.
+  let pointerReported = 0;
+  document.addEventListener?.('mousemove', () => {
+    if (!frameProtocol || !requestedByParent || !session || Date.now() - pointerReported < 500) return;
+    pointerReported = Date.now();
+    send(window.parent, 'NOK_FRAME_POINTER', { session });
+  }, { capture: true, passive: true });
+
   // Main World ile mesajlaşma dinleyicisi
   window.addEventListener('message', (event) => {
     if (!event.data || !event.data.type) return;
@@ -182,6 +191,12 @@
         && event.data.payload?.session === session) {
       if (requestedByParent) lifecycle(window.parent, 'NOK_FRAME_RESCAN');
       else { closeBranch(true); send(window, 'PVC_RESCAN_OPEN_HUD'); }
+      return;
+    }
+    if (frameProtocol && type === 'NOK_FRAME_POINTER') {
+      if (!delegatedVisible || event.source !== activeChild || event.data.payload?.session !== session) return;
+      if (requestedByParent) send(window.parent, 'NOK_FRAME_POINTER', { session });
+      else send(window, 'PVC_FRAME_POINTER', { session });
       return;
     }
     if (window.parent !== window && event.source === window.parent && event.data.type === 'NOK_FRAME_OPEN') {

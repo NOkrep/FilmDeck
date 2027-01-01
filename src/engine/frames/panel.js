@@ -8,7 +8,7 @@ import { setSubtitleTiming, setSubtitleVisible, subtitleAppearance } from '../su
 import { remoteControl, remoteFullscreen, remotePresentation, remoteRequests, remoteSourceSession } from './link.js';
 import { applyHudPreferences } from '../ui/accessibility.js';
 import { publishRemoteSourceState, renderRemoteQualities, renderRemoteTargets, setHudCollapsed, syncLocalMediaHud } from './remote.js';
-import { getActiveContainer } from '../ui/fullscreen-toast.js';
+import { getActiveContainer, syncSiteLayer } from '../ui/fullscreen-toast.js';
 import { renderFrameLossNotice } from '../features/frame-loss.js';
 import { updatePipButtonsState } from '../features/pip.js';
 import { syncRemoteFilters, updateFilterUiBadges } from '../features/filters.js';
@@ -27,6 +27,7 @@ import { buildPvcPopup } from '../panel/build.js';
 // frame shows its own panel instead. The state itself is built and received in frames/remote.js.
 export function renderRemoteHud() {
   const state = remotePresentation; if (!state) return;
+  syncSiteLayer();
   const popup = document.getElementById('pvc-controller-popup') || buildPvcPopup();
   popup.__nokActivity = active => {
     if (popup.__nokLastActivity === active) return;

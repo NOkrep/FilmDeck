@@ -169,6 +169,20 @@ test('a deeply nested source presents at the top and toolbar closes/reopens with
   assert.ok(t.frames.every(f => f.listeners.length === 1));
 });
 
+test('the mouse over the presented player reaches the top page as a bare signal, at most twice a second', () => {
+  const t = tree(true), top = t.frame(null, false), middle = t.frame(top, false), leaf = t.frame(middle, true), other = t.frame(top, true);
+  const signals = () => t.messages.filter(message => message.type === 'PVC_FRAME_POINTER');
+  const move = f => t.documentEvent(f, 'mousemove');
+  move(leaf); assert.equal(signals().length, 0, 'no panel, no signal');
+  t.toolbar(top); const shown = leaf.sourceActive ? leaf : other, hidden = shown === leaf ? other : leaf;
+  move(shown); move(shown); move(shown);
+  assert.deepEqual(JSON.parse(JSON.stringify(signals())), [{ type: 'PVC_FRAME_POINTER', payload: { session: top.remoteSession } }]);
+  move(hidden); move(top); assert.equal(signals().length, 1, 'only the presented player counts');
+  t.from(shown === leaf ? middle : other, top, 'NOK_FRAME_POINTER', { session: '0'.repeat(32) }); t.flush();
+  assert.equal(signals().length, 1, 'another session is ignored');
+  t.toolbar(top); move(shown); assert.equal(signals().length, 1, 'closed panel');
+});
+
 test('late state/close/hide from a prior session cannot reopen or close the new top presentation', () => {
   const t = tree(true), top = t.frame(null, false), leaf = t.frame(top, true);
   t.toolbar(top); const previousSession = top.remoteSession;

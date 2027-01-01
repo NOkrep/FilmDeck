@@ -66,6 +66,8 @@ jobs:
         run: node tests/hud-continuity-browser.cjs --engine=${{ matrix.engine }} --headless=true
       - name: Test dialog keyboard behaviour
         run: node tests/dialog-keyboard-browser.cjs --engine=${{ matrix.engine }}
+      - name: Test the panel above a site's own dialogs and popovers
+        run: node tests/site-layer-browser.cjs --engine=${{ matrix.engine }}
       - name: Test panel volume against the real media level
         run: node tests/volume-mirror-browser.cjs --engine=${{ matrix.engine }}
       - name: Test native PiP and iframe user activation

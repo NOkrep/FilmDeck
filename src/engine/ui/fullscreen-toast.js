@@ -1,18 +1,52 @@
 import { announceEvent } from '../core/events.js';
 import { setUiText, uiLanguage } from './messages.js';
-import { clampPopupToViewport } from './viewport.js';
+import { clampPopupToViewport, isFullscreenMode } from './viewport.js';
 import { remoteFullscreen, remotePresentation, remoteSourceSession } from '../frames/link.js';
 import { applyUiAccessibility } from './accessibility.js';
 import { addDiagnosticLog } from '../report/log.js';
+import { keepOnTop, siteLayerHost, siteLayerOpen, watchLayerHost } from './top-layer.js';
 
 export function getActiveContainer() {
   return document.fullscreenElement ||
          document.webkitFullscreenElement ||
          document.mozFullScreenElement ||
          document.msFullscreenElement ||
+         siteLayerHost() ||
          document.body ||
          document.documentElement;
 }
+
+// Puts one of FilmDeck's elements where the user can see and use it: the fullscreen element, the site's open layer or the page.
+export function placeOnPage(node) {
+  getActiveContainer().appendChild(node);
+  keepOnTop(node, siteLayerOpen());
+}
+
+const PLACED_IDS = ['pvc-subtitle-overlay', 'pvc-controller-popup', 'pvc-error-modal', 'pvc-permissions-modal', 'pvc-adapter-modal',
+  'pvc-drm-modal', 'pvc-pip-activation-container', 'pvc-quick-toast']; // From bottom to top.
+const nodesInSiteLayer = new Map(); // A site can throw its layer away with these inside.
+// Follows the site's dialogs and popovers (ui/top-layer.js). "opened": the site has just opened one above FilmDeck.
+export function syncSiteLayer(opened = false) {
+  if (!document.getElementById('pvc-controller-popup') && !nodesInSiteLayer.size) return;
+  const fullscreen = isFullscreenMode(), host = fullscreen ? null : siteLayerHost(), lifted = siteLayerOpen(), target = getActiveContainer();
+  for (const id of PLACED_IDS) {
+    const lost = nodesInSiteLayer.get(id), node = document.getElementById(id)
+      // FilmDeck removes its own windows and messages itself; only what went away with the site's layer comes back.
+      || (lost && !lost.isConnected && (lost.parentElement || id === 'pvc-controller-popup') ? lost : null);
+    if (host && node) nodesInSiteLayer.set(id, node); else nodesInSiteLayer.delete(id);
+    if (!node) continue;
+    if (!fullscreen && node.parentElement !== target) {
+      const focused = node.contains(document.activeElement) ? document.activeElement : null;
+      target.appendChild(node);
+      focused?.focus({ preventScroll: true });
+    }
+    keepOnTop(node, lifted, opened);
+  }
+  watchLayerHost(host, syncSiteLayer);
+}
+document.addEventListener('toggle', ({ target, newState }) => {
+  if (!target.id?.startsWith('pvc-') && (target.tagName === 'DIALOG' || target.hasAttribute('popover'))) syncSiteLayer(newState === 'open');
+}, true);
 
 // =========================================================================
 // 🖥️ TAM EKRAN DİNAMİK YENİDEN YERLEŞİM (FULLSCREEN STACKING MANAGER)
@@ -26,13 +60,9 @@ export function syncFullscreenElements() {
 
   if (popup && popup.parentElement !== activeTarget) {
     activeTarget.appendChild(popup);
-    if (document.fullscreenElement) {
-      popup.classList.add('pvc-in-fullscreen');
-      addDiagnosticLog('INFO', 'FULLSCREEN_ENTERED');
-    } else {
-      popup.classList.remove('pvc-in-fullscreen');
-      addDiagnosticLog('INFO', 'FULLSCREEN_EXITED');
-    }
+    const fullscreen = !!document.fullscreenElement;
+    if (fullscreen || popup.classList.contains('pvc-in-fullscreen')) addDiagnosticLog('INFO', fullscreen ? 'FULLSCREEN_ENTERED' : 'FULLSCREEN_EXITED');
+    popup.classList.toggle('pvc-in-fullscreen', fullscreen);
     clampPopupToViewport(popup);
   }
 
@@ -43,6 +73,7 @@ export function syncFullscreenElements() {
   if (subOverlay && subOverlay.parentElement !== activeTarget) {
     activeTarget.appendChild(subOverlay);
   }
+  syncSiteLayer();
   announceEvent('fullscreenChanged');
 }
 
@@ -89,8 +120,7 @@ export function showToast(msg) {
 
     announceEvent('toastCreated', toast);
 
-    const container = getActiveContainer();
-    container.appendChild(toast);
+    placeOnPage(toast);
     applyUiAccessibility(toast);
 
     setTimeout(() => {

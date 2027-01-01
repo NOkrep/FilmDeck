@@ -12,8 +12,8 @@ import { togglePvcPopup } from './boot.js';
 window.addEventListener('keydown', (e) => {
   const activeEl = document.activeElement || (document.activeElement && document.activeElement.shadowRoot && document.activeElement.shadowRoot.activeElement);
   if (isEditableTarget(e.target) || isEditableTarget(activeEl)) return;
-  // This capture listener runs before an open FilmDeck dialog can keep its keys to itself.
-  if (e.target?.closest?.(UI_DIALOG_SELECTOR) || activeEl?.closest?.(UI_DIALOG_SELECTOR)) return;
+  // While a FilmDeck window is open every key is for it, also when the site has taken the focus away.
+  if (document.querySelector(UI_DIALOG_SELECTOR)) return;
 
   // Ctrl + Shift + S -> HUD Gizle / Göster (Kısayollar kapalı olsa dahi çalışır)
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyS') {

@@ -13,9 +13,9 @@ function load() {
     addEventListener: (type, listener, capture) => { assert.equal(type, 'load'); assert.equal(capture, true); listeners.add(listener); },
     removeEventListener: (_type, listener) => listeners.delete(listener)
   };
-  const window = {};
+  const keys = [], window = { addEventListener: (type, listener, capture) => { assert.equal(capture, true); keys.push([type, listener]); } };
   vm.runInNewContext(source, { window, document });
-  return { window, listeners, scriptLoaded: () => [...listeners].forEach(listener => listener({ target: { tagName: 'SCRIPT' } })) };
+  return { window, listeners, keys, scriptLoaded: () => [...listeners].forEach(listener => listener({ target: { tagName: 'SCRIPT' } })) };
 }
 
 function fakeHls() {
@@ -89,4 +89,14 @@ test('manifest runs it in the page world at document start in every frame, with 
   assert.deepEqual(manifest.permissions.sort(), ['activeTab', 'scripting']);
   assert.equal(manifest.browser_specific_settings.gecko.strict_min_version, '121.0');
   assert.equal(/fetch|XMLHttpRequest|postMessage|localStorage|src\s*=/.test(source), false, 'only remembers an object on the video');
+});
+
+test('keys go to the open FilmDeck window first and nowhere before the engine has one', () => {
+  const page = load(), seen = [];
+  assert.deepEqual(page.keys.map(([type]) => type), ['keydown', 'keypress', 'keyup', 'focus', 'focusin']);
+  const event = { type: 'keydown', key: 'a' };
+  for (const [, listener] of page.keys) assert.equal(listener(event), undefined, 'no engine yet');
+  page.window.__nokDialogKeys = item => seen.push(item);
+  page.keys[0][1](event);
+  assert.deepEqual(seen, [event]);
 });

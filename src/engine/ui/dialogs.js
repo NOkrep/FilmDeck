@@ -1,10 +1,10 @@
 import { EXTENSION_VERSION } from '../core/intro.js';
 import { localizeUi, setUiMarkup, setUiText, uiIcon, uiLabel, uiLanguage, uiText } from './messages.js';
 import { decorateUiComponents } from './themes.js';
-import { forceAdapter, GITHUB_REPO_URL, HOSTNAME, userForcedAdapterName } from '../core/state.js';
+import { forceAdapter, GITHUB_REPO_URL, HOSTNAME, UI_DIALOG_SELECTOR, userForcedAdapterName } from '../core/state.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
 import { applyUiAccessibility } from './accessibility.js';
-import { getActiveContainer, showToast } from './fullscreen-toast.js';
+import { placeOnPage, showToast } from './fullscreen-toast.js';
 import { detectDrmStatus } from '../media/drm.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { ALL_ADAPTERS } from '../players/registry.js';
@@ -25,6 +25,23 @@ const UI_DIALOG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disable
 function closeUiDialog(modal) {
   if (modal.__nokClose) modal.__nokClose(); else modal.remove();
 }
+// Keys belong to the open window. Stopping them on the window's own element is too late: a site that listens in the
+// capture phase has already had them, paused the video and swallowed the space. So they are taken on the browser window
+// and handed over here. early-hooks.js calls this first; a browser without it still has the listeners below.
+function guardDialogKeys(event) {
+  const modal = [...document.querySelectorAll(UI_DIALOG_SELECTOR)].at(-1);
+  if (!modal?.__nokKeydown) return;
+  const inside = modal.contains(event.target);
+  if (event.type.startsWith('focus')) { if (inside) event.stopImmediatePropagation(); return; } // A site's own focus trap would pull it back.
+  if (!inside && !event.isTrusted) return; // The site's own synthetic events stay its own.
+  event.stopImmediatePropagation();
+  // The browser types the key into whatever has the focus after this, so the first key after a theft is not lost.
+  if (!inside) modal.__nokTakeFocus();
+  if (event.type === 'keydown') modal.__nokKeydown(event);
+}
+window.__nokDialogKeys = guardDialogKeys;
+for (const type of ['keydown', 'keypress', 'keyup', 'focus', 'focusin']) window.addEventListener(type, guardDialogKeys, true);
+
 function activateUiDialog(modal, { initial = null, keepOnEscape = () => false } = {}) {
   const opener = document.activeElement;
   const title = modal.querySelector('.pvc-modal-header > span');
@@ -38,8 +55,7 @@ function activateUiDialog(modal, { initial = null, keepOnEscape = () => false } 
     modal.remove();
     if (opener?.isConnected && opener !== document.body) { try { opener.focus({ preventScroll: true }); } catch (_) {} }
   };
-  modal.addEventListener('keydown', e => {
-    e.stopPropagation();
+  modal.__nokKeydown = e => {
     if (e.key === 'Escape') {
       if (!keepOnEscape()) { e.preventDefault(); closeUiDialog(modal); }
       return;
@@ -52,8 +68,19 @@ function activateUiDialog(modal, { initial = null, keepOnEscape = () => false } 
       e.preventDefault();
       items[e.shiftKey ? items.length - 1 : 0].focus();
     }
+  };
+  // The window covers the page, so only a script can take the focus out of it: a player that wants its keys back, or an
+  // embedded one, whose keys never reach this page. At most three returns a second, so two scripts cannot fight forever.
+  let last = null, returns = [];
+  modal.__nokTakeFocus = () => (last?.isConnected ? last : modal).focus({ preventScroll: true });
+  modal.addEventListener('focusout', e => {
+    last = e.target;
+    setTimeout(() => {
+      if (!modal.isConnected || modal.contains(document.activeElement)) return;
+      returns = returns.filter(time => Date.now() - time < 1000);
+      if (returns.length < 3 && returns.push(Date.now())) modal.__nokTakeFocus();
+    }, 0);
   });
-  modal.addEventListener('keyup', e => e.stopPropagation());
   (modal.querySelector(initial || UI_DIALOG_FOCUSABLE) || modal).focus();
 }
 
@@ -132,10 +159,10 @@ function showErrorModal(payload) {
 
   mountUiDialog(modal);
 
-  ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick', 'keydown', 'keypress', 'keyup'].forEach(evtType => {
+  ['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'dblclick'].forEach(evtType => {
     modal.addEventListener(evtType, (e) => {
       e.stopPropagation();
-      if (e.target === modal && !e.type.startsWith('key')) closeUiDialog(modal);
+      if (e.target === modal) closeUiDialog(modal);
     });
   });
 
@@ -208,7 +235,7 @@ function showErrorModal(payload) {
 }
 
 function mountUiDialog(modal) {
-  getActiveContainer().appendChild(modal);
+  placeOnPage(modal);
   modal.setAttribute('lang', uiLanguage);
   localizeUi(modal);
   applyUiAccessibility(modal);
