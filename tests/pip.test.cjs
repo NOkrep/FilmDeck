@@ -8,7 +8,7 @@ function harness(){
   const video={readyState:4,isConnected:true,currentSrc:'blob:PRIVATE_SOURCE',ownerDocument:document,removeAttribute(){}};
   const {world:context,run}=engine.start({document,video,selected:video,remotePresentation:null,remoteSourceSession:'session',navigator:{userAgent:'Firefox'},
     findVideoAndPlayer:()=>({video:context.selected}),showToast:text=>toasts.push(text),setUiText(el,text){if(el)el.textContent=text;},
-    applyUiTheme(){},applyUiAccessibility(){},
+    applyUiTheme(){},applyUiAccessibility(){},placeOnPage:node=>document.body.appendChild(node),
     addDiagnosticLog:(level,event,details)=>logs.push({level,event,details}),
     setTimeout:fn=>{timers.set(++next,fn);return next;},clearTimeout:id=>timers.delete(id)});
   return {context,video,document,elements,timers,logs,toasts,run};

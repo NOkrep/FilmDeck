@@ -5,7 +5,7 @@ import {
   publishRemoteSourceState, releaseDetachedRemoteSource, renderRemoteQualities, renderRemoteTargets,
   retryPendingRemoteSource
 } from '../frames/remote.js';
-import { showToast } from '../ui/fullscreen-toast.js';
+import { showToast, syncSiteLayer } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import { invalidateQualityVideo, releaseDetachedQualityContext } from '../quality/context.js';
 import { updateCollapsedSummaryBar } from '../quality/summary-bar.js';
@@ -30,7 +30,8 @@ import { renderRemoteHud, syncRemoteFullscreen } from '../frames/panel.js';
 const publishToTopPanel = () => { if (remoteSourceSession) publishRemoteSourceState(); };
 onEngineEvent('loopChanged', updateLoopControls, publishToTopPanel);
 onEngineEvent('sourcesChanged', updateSourceControls, publishSourcesSoon);
-onEngineEvent('mediaWatchTick', () => { if (!toolbarShown || sharedControlsOpen('loop')) updateLoopControls(); },
+// Older browsers do not say that a site opened a dialog, so the watch looks as well.
+onEngineEvent('mediaWatchTick', () => syncSiteLayer(), () => { if (!toolbarShown || sharedControlsOpen('loop')) updateLoopControls(); },
   () => { if (!toolbarShown || sharedControlsOpen('sources')) updateSourceControls(); });
 onEngineEvent('playbackChanged', updateCollapsedSummaryBar);
 onEngineEvent('volumeRequested', adLifecycle.levelRequested);

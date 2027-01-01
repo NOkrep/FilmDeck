@@ -6,7 +6,7 @@ import {
 } from './state.js';
 import { remoteControl, remotePresentation } from '../frames/link.js';
 import { addDiagnosticLog } from '../report/log.js';
-import { getActiveContainer, showToast } from '../ui/fullscreen-toast.js';
+import { placeOnPage, showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 import {
   clampSubtitleOffset, findSubtitleLines, formatCueDelay, formatCueTime, parseSubtitleOffsetInput, subtitleClockAt,
@@ -19,7 +19,7 @@ function ensureSubtitleOverlayElement() {
   if (!overlay) {
     overlay = document.createElement('div');
     overlay.id = 'pvc-subtitle-overlay';
-    getActiveContainer().appendChild(overlay);
+    placeOnPage(overlay);
   }
   return overlay;
 }

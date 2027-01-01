@@ -12,7 +12,7 @@ function wired(state={}) {
   const calls=[],record=name=>(...details)=>{calls.push(details.length&&details[0]!==undefined?[name,details[0]]:name);};
   const names=['updateLoopControls','publishRemoteSourceState','updateSourceControls','publishSourcesSoon','updateCollapsedSummaryBar','renderRemoteLoop','scheduleToolbarSync','applyToolbarLayout','redrawSubtitleLine',
     'syncRemoteFullscreen','releaseDetachedVideoFilter','releaseDetachedRemoteSource','releaseDetachedQualityContext','retryPendingRemoteSource','invalidateQualityVideo','renderDynamicQualityButtons','renderRemoteHud','renderRemoteQualities','renderRemoteTargets',
-    'updateMediaTrackControls','redrawMediaTrackControls','placeToastUnderToolbar','showToast','releaseDetachedAudioSources','syncToolbar','dropLoopDrag','updateRealtimeResolutionBadge','setToolbarGroup','showPanelTab'];
+    'updateMediaTrackControls','redrawMediaTrackControls','placeToastUnderToolbar','showToast','releaseDetachedAudioSources','syncToolbar','dropLoopDrag','updateRealtimeResolutionBadge','setToolbarGroup','showPanelTab','syncSiteLayer'];
   const {world,run}=table.start({...Object.fromEntries(names.map(name=>[name,record(name)])),remoteSourceSession:null,toolbarShown:false,adLifecycle:{levelRequested:record('levelRequested')},sharedControlsOpen:()=>false,findVideoAndPlayer:()=>({video:'selected'}),...state});
   return (name,detail)=>{calls.length=0;world.detail=detail;run(`announceEvent('${name}', detail)`);return [...calls];};
 }
@@ -38,9 +38,9 @@ test('a page without a frame session publishes nothing; a frame with one publish
   assert.deepEqual(page('sourcesChanged'),['updateSourceControls','publishSourcesSoon'],'publishSourcesSoon checks the session itself');
 });
 test('the watch refreshes the toolbar lists only while they are open',()=>{
-  assert.deepEqual(wired()('mediaWatchTick'),['updateLoopControls','updateSourceControls'],'Easy-read shows both');
-  assert.deepEqual(wired({toolbarShown:true})('mediaWatchTick'),[]);
-  assert.deepEqual(wired({toolbarShown:true,sharedControlsOpen:name=>name==='sources'})('mediaWatchTick'),['updateSourceControls']);
+  assert.deepEqual(wired()('mediaWatchTick'),['syncSiteLayer','updateLoopControls','updateSourceControls'],'Easy-read shows both');
+  assert.deepEqual(wired({toolbarShown:true})('mediaWatchTick'),['syncSiteLayer']);
+  assert.deepEqual(wired({toolbarShown:true,sharedControlsOpen:name=>name==='sources'})('mediaWatchTick'),['syncSiteLayer','updateSourceControls']);
 });
 test('order and detail of the other listeners',()=>{
   const fire=wired();

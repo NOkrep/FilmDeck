@@ -16,6 +16,7 @@ import './frames/remote.js';
 import './players/libraries.js';
 import './net/stream-hooks.js';
 import './report/log.js';
+import './ui/top-layer.js';
 import './ui/fullscreen-toast.js';
 import './ui/switches.js';
 import './media/drm.js';

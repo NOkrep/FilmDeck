@@ -1,9 +1,10 @@
 /*
  * early-hooks.js - FilmDeck by NOk (Main World, document_start)
  * The engine loads asynchronously, so a page can attach its player first. Hls.js has no
- * registry to find it afterwards. This only remembers which player owns a video; the engine
- * reads the same field. No network, storage or messaging. Below Firefox 128 the manifest
- * "world" key is ignored, this runs in the isolated world and sees no page library.
+ * registry to find it afterwards. This remembers which player owns a video; the engine reads
+ * the same field. It also lets an open FilmDeck window have its keys before the page. No network,
+ * storage or messaging. Below Firefox 128 the manifest "world" key is ignored, this runs in the
+ * isolated world and sees no page library.
  */
 (() => {
   'use strict';
@@ -31,4 +32,8 @@
     remember(shaka, 'load', '__nokShakaPlayer', player => player.getMediaElement?.());
   };
   document.addEventListener('load', onLoad, true);
+  // Keys typed into a FilmDeck window must reach it before the page, and only the listener added first can do that.
+  // Nothing is read here: until such a window is open the engine's function returns at once.
+  const keys = event => window.__nokDialogKeys?.(event);
+  for (const type of ['keydown', 'keypress', 'keyup', 'focus', 'focusin']) window.addEventListener(type, keys, true);
 })();

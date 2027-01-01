@@ -1,6 +1,7 @@
 import { setUiLanguage } from '../ui/messages.js';
 import { isFullscreenMode } from '../ui/viewport.js';
-import { frameProtocol, remoteSourceSession, setRemoteAncestorFullscreen } from '../frames/link.js';
+import { resetIdleTimer } from '../ui/idle.js';
+import { frameProtocol, remotePresentationSession, remoteSourceSession, setRemoteAncestorFullscreen } from '../frames/link.js';
 import { acceptRemoteReply, acceptRemoteState, clearRemoteSession, executeRemoteCommand, startRemoteSource } from '../frames/remote.js';
 import { deepFindMediaElements, findVideoAndPlayer, invalidateMediaDiscovery } from '../media/discovery.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
@@ -28,6 +29,11 @@ window.addEventListener('message', (event) => {
   }
   if (event.data.type === 'PVC_REMOTE_SOURCE_SUSPEND') { clearRemoteSession(false); return; }
   if (event.data.type === 'PVC_REMOTE_STATE') { acceptRemoteState(event.data.payload); return; }
+  if (event.data.type === 'PVC_FRAME_POINTER') { // The mouse moved over the embedded player.
+    const popup = document.getElementById('pvc-controller-popup');
+    if (remotePresentationSession && event.data.payload?.session === remotePresentationSession && popup?.style.display === 'block') resetIdleTimer(popup);
+    return;
+  }
   if (event.data.type === 'PVC_REMOTE_REPLY') { acceptRemoteReply(event.data.payload); return; }
   if (event.data.type === 'PVC_EXEC_REMOTE_COMMAND') { executeRemoteCommand(event.data.payload); return; }
   if (event.data.type === 'PVC_SOURCE_FULLSCREEN' && remoteSourceSession === event.data.payload?.session

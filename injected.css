@@ -1,5 +1,5 @@
 /**
- * injected.css - FilmDeck by NOk v0.9.0.4
+ * injected.css - FilmDeck by NOk v0.9.0.5
  * Gezdirilebilir (Draggable), Mıknatıslı Kenar Hizalamalı, Tam Ekran Uyumlu & 2-Kademeli Akıllı Saydam HUD
  * Geliştirici: NOkrep
  */
@@ -565,6 +565,20 @@
 }
 
 /* 5. Harici Altyazı Overlay Katmanı */
+/* While a site's dialog or popover is open these become popovers as well (ui/top-layer.js). The browser gives a popover a
+   frame, a background and a centred place; no rule of FilmDeck's own may lose to this one, so it has no weight. */
+:where(#pvc-controller-popup, #pvc-error-modal, #pvc-permissions-modal, #pvc-adapter-modal, #pvc-drm-modal,
+  #pvc-subtitle-overlay, #pvc-pip-activation-container, #pvc-quick-toast):where([popover]) {
+  inset: auto !important;
+  margin: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  width: auto !important;
+  height: auto !important;
+  color: inherit !important;
+}
+
 #pvc-subtitle-overlay {
   position: fixed !important;
   bottom: 9% !important;

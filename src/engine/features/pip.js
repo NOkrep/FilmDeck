@@ -3,7 +3,7 @@ import { applyUiTheme } from '../ui/themes.js';
 import { remoteControl, remotePresentation, remoteSourceSession } from '../frames/link.js';
 import { applyUiAccessibility } from '../ui/accessibility.js';
 import { addDiagnosticLog } from '../report/log.js';
-import { showToast } from '../ui/fullscreen-toast.js';
+import { placeOnPage, showToast } from '../ui/fullscreen-toast.js';
 import { findVideoAndPlayer } from '../media/discovery.js';
 
 // =========================================================================
@@ -50,7 +50,8 @@ function showPipActivationPrompt(video) {
     container.addEventListener(type, event => { event.stopPropagation(); if (type === 'keydown' && event.key === 'Escape') clearPipActivationPrompt(); });
   }
   container.append(label, confirm, cancel);
-  (ownerDocument.fullscreenElement || ownerDocument.body || ownerDocument.documentElement).appendChild(container);
+  if (ownerDocument === document) placeOnPage(container);
+  else (ownerDocument.fullscreenElement || ownerDocument.body || ownerDocument.documentElement).appendChild(container);
   applyUiTheme(container); applyUiAccessibility(container);
   pipActivationPrompt = { element: container, timer: setTimeout(clearPipActivationPrompt, 30000) };
 }

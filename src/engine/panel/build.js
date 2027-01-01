@@ -4,7 +4,7 @@ import { resetIdleTimer } from '../ui/idle.js';
 import { bindTooltips } from '../ui/tooltip.js';
 import { remotePresentation } from '../frames/link.js';
 import { syncLocalMediaHud } from '../frames/remote.js';
-import { getActiveContainer } from '../ui/fullscreen-toast.js';
+import { placeOnPage } from '../ui/fullscreen-toast.js';
 import { updateCollapsedSummaryBar } from '../quality/summary-bar.js';
 import { updateSubtitleAppearanceControls } from '../subtitles/parse-look.js';
 import { renderDynamicQualityButtons } from '../quality/control.js';
@@ -93,7 +93,7 @@ export function buildPvcPopup() {
     + panelFiltersMarkup() + panelSubtitlesMarkup() + panelSettingsMarkup());
   showPanelLogos(popup);
 
-  getActiveContainer().appendChild(popup);
+  placeOnPage(popup);
   popup.setAttribute('lang', uiLanguage);
   localizeUi(popup);
 
