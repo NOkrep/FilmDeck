@@ -85,3 +85,40 @@ test('Kick speed fallback navigates two real menu levels and clicks the exact ra
   assert.equal(h.logs.filter(log => log.event === 'KICK_SPEED_UI_INVOKED').length, 1);
   assert.equal(h.timers.size, 0);
 });
+
+// Kick's own controls draw the values of one store. Components hold it as [selection, [getState, getInitialState, selector, isEqual]].
+function kickStore(h, player) {
+  const state = { ivsLivestreamPlayer: player, volume: 0.5, playbackRate: 1,
+    setVolume: value => { state.volume = value; }, setPlaybackRate: rate => { state.playbackRate = rate; } };
+  const store = { getState: () => state, getInitialState: () => state }; let strangers = 0;
+  const hook = (deps, next = null) => ({ memoizedState: [[() => {}, () => {}], deps], next });
+  const component = { memoizedState: hook([() => { strangers++; }, 1], hook([store.getState, store.getInitialState, () => {}, undefined])) };
+  h.context.video.__reactFiber$sample = { memoizedState: null, return: { memoizedState: null, return: component } };
+  h.context.player = h.context.ivs;
+  h.run('KickAdapter.findIvsPlayer = () => player');
+  return { state, strangers: () => strangers };
+}
+
+test('Kick volume goes through the store its own slider draws, also while the controls are hidden', () => {
+  const h = harness(), kick = kickStore(h, h.context.ivs);
+  for (const [percent, volume] of [[30, 0.3], [0, 0], [65, 0.65], [180, 1]]) {
+    h.run(`KickAdapter.syncKickPlayerVolume(${percent}, video)`);
+    assert.equal(kick.state.volume, volume);
+  }
+  assert.equal(kick.strangers(), 0, 'functions of other hooks are not called');
+});
+
+test('Kick speed goes through the store its own menu draws, and no site menu is opened', () => {
+  const h = harness(), kick = kickStore(h, h.context.ivs); h.context.video.duration = 600;
+  h.run('KickAdapter.syncKickPlayerSpeed(1.5, video)');
+  assert.equal(kick.state.playbackRate, 1.5); assert.equal(h.context.video.playbackRate, 1.5);
+  assert.equal(h.timers.size, 0); assert.equal(h.logs.some(log => log.event === 'KICK_SPEED_UI_UNAVAILABLE'), false);
+});
+
+test('a Kick store that holds another player is left alone and the player API is used', () => {
+  const h = harness(), kick = kickStore(h, {}), levels = [];
+  h.context.ivs.setVolume = value => levels.push(value);
+  h.run('KickAdapter.syncKickPlayerVolume(40, video); KickAdapter.syncKickPlayerSpeed(1.25, video)');
+  assert.deepEqual([kick.state.volume, kick.state.playbackRate], [0.5, 1]);
+  assert.deepEqual([levels, h.ivsRates], [[0.4], [1.25]]);
+});

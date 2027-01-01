@@ -16,8 +16,8 @@ const DIAGNOSTIC_EVENT_FIELDS = Object.freeze({
   SPEED_REQUESTED: ['rate'], SPEED_FAILED: [],
   VOLUME_REQUESTED: ['percent'], AUDIO_MODE_CHANGED: ['mono'], SEEK_REQUESTED: ['delta'],
   QUALITY_REQUESTED: ['height'],
-  KICK_SPEED_SYNC: ['reactInvoked', 'ivsInvoked'],
-  KICK_VOLUME_SYNC: ['reactInvoked', 'ivsInvoked'],
+  KICK_SPEED_SYNC: ['storeInvoked', 'reactInvoked', 'ivsInvoked'],
+  KICK_VOLUME_SYNC: ['storeInvoked', 'reactInvoked', 'ivsInvoked'],
   KICK_SPEED_UI_INVOKED: ['rate'], KICK_SPEED_UI_UNAVAILABLE: [],
   KICK_SYNC_FAILED: [], QUALITY_REJECTED: [],
   TRT_RATE_REAPPLIED: ['rate'], TRT_RATE_GAVE_UP: [], TRT_RATE_INTERCEPTED: ['rate'],
@@ -39,7 +39,7 @@ export function addDiagnosticLog(level, event, details = {}) {
   const ranges = {
     rate: [0.25, 3, 0.01], percent: [0, 300, 1], mono: [0, 1, 1],
     delta: [-60, 60, 1], height: [0, 4320, 1],
-    reactInvoked: [0, 1, 1], ivsInvoked: [0, 1, 1],
+    storeInvoked: [0, 1, 1], reactInvoked: [0, 1, 1], ivsInvoked: [0, 1, 1],
     offsetMs: [-21600000, 21600000, 10], driftMsPerMinute: [-3000, 3000, 1]
   };
   for (const key of DIAGNOSTIC_EVENT_FIELDS[event]) {
